@@ -10,6 +10,7 @@ export const OPS = {
   joinTable: (d: DB, a: { storeId: StoreId; tableNo: number; profile: L.GroupProfile; id?: string }, now: number) => L.joinTable(d, a, now),
   updateGroup: (d: DB, a: { groupId: GroupId; patch: L.GroupPatch }) => L.updateGroup(d, a.groupId, a.patch),
   leaveTable: (d: DB, a: { groupId: GroupId }, now: number) => L.leaveTable(d, a.groupId, now),
+  clearTable: (d: DB, a: { groupId: GroupId }, now: number) => L.leaveTable(d, a.groupId, now, 'staff'),
   postNote: (d: DB, a: { groupId: GroupId; text: string; showTable: boolean; toTable?: number; paper: NotePaper }, now: number) =>
     L.postNote(d, a, now),
   hideNote: (d: DB, a: { noteId: string; hidden: boolean }) => L.hideNote(d, a.noteId, a.hidden),

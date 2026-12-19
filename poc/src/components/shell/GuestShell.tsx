@@ -191,7 +191,7 @@ function EntryGate({ storeId, lost }: { storeId: string; lost?: boolean }) {
     <div className={s.gate}>
       {lost && (
         <p className="patch" style={{ color: 'var(--ink)', fontWeight: 600 }}>
-          이 폰의 테이블 등록이 끝났어요. 매장에서 테스트 데이터를 지웠거나, 같은 테이블 일행이 ‘테이블 나가기’를 눌렀을 수 있어요. 테이블 QR을 다시 찍으면 이어서 쓸 수 있어요.
+          이 폰의 테이블 등록이 끝났어요. 매장에서 계산 후 자리를 정리했거나, 같은 테이블 일행이 ‘테이블 나가기’를 눌렀을 수 있어요. 아직 매장에 있다면 테이블 QR을 다시 찍어 새로 등록하세요.
         </p>
       )}
       <h1>{store.name} 트리는 테이블 QR로 들어와요</h1>

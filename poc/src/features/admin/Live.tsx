@@ -1,11 +1,11 @@
 // 실시간 참여 관리 (시우 W14: 참여 테이블·솔로 그룹 수·당일/누적 매칭, 성빈 S3·S4)
 // + 트리 쪽지 숨김 (PoC 보완 P5). 익명 쪽지는 관리자에게도 작성 테이블을 드러내지 않는다(결정 8).
 
-import { Coins, Eye, EyeOff, Flag, Heart, MessageCircle } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { BrushCleaning, Coins, Eye, EyeOff, Flag, Heart, MessageCircle } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Mark } from '../../components/mark/Mark'
-import { Button, Countdown, CreditPill, cx, Empty, GenderBar, Pill, Segmented, TableTag } from '../../components/ui'
+import { Button, Countdown, CreditPill, cx, Empty, GenderBar, Pill, Segmented, Sheet, TableTag } from '../../components/ui'
 import { paperStyle } from '../../data/catalog'
 import { activeGroups, notesOf, storeLive } from '../../domain/selectors'
 import type { DB, Group, TableSpot, TreeNote } from '../../domain/types'
@@ -163,9 +163,24 @@ function TableCard({ spot, info, storeId, now }: { spot: TableSpot; info?: Table
       </div>
     )
   }
+  return <BusyTable spot={spot} info={info} storeId={storeId} now={now} />
+}
+
+function BusyTable({ spot, info, storeId, now }: { spot: TableSpot; info: TableInfo; storeId: string; now: number }) {
   const g = info.group
   const male = g.members.filter((m) => m.gender === '남').length
   const female = g.members.length - male
+  const [confirm, setConfirm] = useState(false)
+  const close = useCallback(() => setConfirm(false), [])
+  const clear = () => {
+    const r = actions.clearTable(g.id)
+    if (!r.ok) {
+      toast(r.error, 'error')
+      return
+    }
+    setConfirm(false)
+    toast(`${spot.no}번 테이블 자리를 정리했어요`, 'success')
+  }
   return (
     <article className={cx(l.table, info.rooms.length > 0 && l.tableChat)} aria-label={`${spot.no}번 테이블, 참여 중`}>
       <div className={l.tableTop}>
@@ -219,10 +234,34 @@ function TableCard({ spot, info, storeId, now }: { spot: TableSpot; info?: Table
           )}
         </div>
       )}
-      <Link to={`/admin/${storeId}/credits?table=${spot.no}`} className={l.orderLink}>
-        <Coins aria-hidden />
-        주문 입력하기
-      </Link>
+      <div className={l.tableActions}>
+        <Link to={`/admin/${storeId}/credits?table=${spot.no}`} className={l.orderLink}>
+          <Coins aria-hidden />
+          주문 입력하기
+        </Link>
+        <button type="button" className={l.clearBtn} onClick={() => setConfirm(true)}>
+          <BrushCleaning aria-hidden />
+          자리 정리
+        </button>
+      </div>
+      <Sheet open={confirm} onClose={close} title={`${spot.no}번 테이블 자리 정리`}>
+        <div className="section">
+          <p style={{ color: 'var(--ink-2)', lineHeight: 1.6 }}>
+            계산이 끝난 테이블을 비워요. 이 테이블의 채팅과 합석이 끝나고, 손님 폰에는 테이블 등록이 끝났다고 안내돼요. 다음 손님은 같은 QR로 새로 등록할 수 있어요.
+          </p>
+          {(info.rooms.length > 0 || info.matches > 0) && (
+            <p style={{ color: 'var(--berry-600)', fontWeight: 700 }}>지금 채팅 중이거나 합석 중인 테이블이에요. 손님이 아직 자리에 있는지 확인해 주세요.</p>
+          )}
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <Button variant="ghost" onClick={close}>
+              취소
+            </Button>
+            <Button variant="berry" onClick={clear}>
+              자리 정리하기
+            </Button>
+          </div>
+        </div>
+      </Sheet>
     </article>
   )
 }

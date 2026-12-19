@@ -330,3 +330,34 @@
   background: var(--ink-3);
   color: #fff;
 }
+
+/* 카드 하단: 주문 입력 + 자리 정리 */
+.tableActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+.clearBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wool);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 800;
+}
+.clearBtn:hover {
+  background: var(--berry-100);
+  color: var(--berry-600);
+}
+.clearBtn svg {
+  width: 16px;
+  height: 16px;
+}

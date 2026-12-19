@@ -138,6 +138,10 @@ export const actions = {
     if (r.ok && useDB.getState().me === groupId) setMe(undefined)
     return r
   },
+  /** 매장용: 계산이 끝난 테이블 자리 정리 (그 테이블 손님 폰은 등록이 끝났다고 안내된다) */
+  clearTable(groupId: GroupId): Result {
+    return run('clearTable', { groupId })
+  },
   postNote(groupId: GroupId, text: string, opts: { showTable: boolean; toTable?: number; paper: NotePaper }): Result<string> {
     return run('postNote', { groupId, text, ...opts })
   },

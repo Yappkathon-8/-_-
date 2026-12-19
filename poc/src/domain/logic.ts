@@ -130,8 +130,9 @@ export function updateGroup(d: DB, groupId: GroupId, patch: GroupPatch): Result 
   return ok(undefined)
 }
 
-/** 퇴장. 남은 신청은 취소하고(환불 없음) 열린 채팅은 닫는다. */
-export function leaveTable(d: DB, groupId: GroupId, now: number): Result {
+/** 퇴장. 남은 신청은 취소하고(환불 없음) 열린 채팅은 닫는다.
+ *  by 'staff' 는 매장에서 계산이 끝난 테이블의 자리를 정리한 경우 (손님이 '테이블 나가기'를 안 눌러도 다음 손님이 앉을 수 있게). */
+export function leaveTable(d: DB, groupId: GroupId, now: number, by: 'guest' | 'staff' = 'guest'): Result {
   const g = d.groups[groupId]
   if (!g || !g.active) return fail('no-group', '이미 퇴장한 테이블이에요.')
   g.active = false
@@ -147,7 +148,7 @@ export function leaveTable(d: DB, groupId: GroupId, now: number): Result {
       systemMessage(room, `${t(g.tableNo)}이 퇴장해서 대화가 끝났어요.`, now)
     }
   }
-  pushEvent(d, g.storeId, 'leave', `${t(g.tableNo)}이 퇴장했어요`, now)
+  pushEvent(d, g.storeId, 'leave', by === 'staff' ? `${t(g.tableNo)} 자리를 정리했어요 (계산 완료)` : `${t(g.tableNo)}이 퇴장했어요`, now)
   return ok(undefined)
 }
 
