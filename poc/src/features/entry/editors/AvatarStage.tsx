@@ -2,7 +2,6 @@
 // 따뜻한 조명 아래 털 러그 위에 멤버들이 나란히 선다. 좌우로 밀거나 버튼을 누르면 돌아가고,
 // onSelect 를 주면 아바타를 눌러 그 멤버를 고를 수 있다.
 
-import { Html } from '@react-three/drei'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
@@ -16,6 +15,8 @@ export interface StageMember {
   id: string
   outfit: Outfit
   name: string
+  /** 2.5차 수정사항: 남녀 구분 아바타 */
+  gender?: '남' | '여'
 }
 
 interface Spin {
@@ -61,9 +62,22 @@ export const AvatarStage = memo(function AvatarStage({ members, selectedId, onSe
     spin.current.dragging = false
   }
   const describe = members.map((m) => `${m.name} ${m.outfit.top}`).join(', ')
+  // 이름표는 3D 안이 아니라 화면 요소로 아바타 발밑에 맞춰 둔다 (2.5차: 일부 닉네임만 보이던 문제 — 3D 라벨끼리 겹쳐 가려졌다)
+  const wrap = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(0)
+  useLayoutEffect(() => {
+    const el = wrap.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth))
+    ro.observe(el)
+    setWidth(el.clientWidth)
+    return () => ro.disconnect()
+  }, [])
+  const step = width ? (SPACING * (height / 2)) / (fitDistance(n, width / height) * TAN_HALF_FOV) : 0
 
   return (
     <div
+      ref={wrap}
       className={cx(s.stage, 'snowdots', className)}
       style={{ height }}
       onPointerDown={(e) => {
@@ -89,7 +103,7 @@ export const AvatarStage = memo(function AvatarStage({ members, selectedId, onSe
         shadows
         flat
         frameloop={paused ? 'never' : 'always'}
-        camera={{ fov: 30, near: 0.1, far: 60, position: [0, 1.45, 6] }}
+        camera={{ fov: FOV, near: 0.1, far: 60, position: [0, 1.45, 6] }}
         role="img"
         aria-label={`아바타 미리보기: ${describe}`}
       >
@@ -110,19 +124,28 @@ export const AvatarStage = memo(function AvatarStage({ members, selectedId, onSe
             <group key={m.id} position={[(i - (n - 1) / 2) * SPACING, 0, 0]}>
               <Spinner spin={spin}>
                 <group {...pick}>
-                  <Avatar3D outfit={m.outfit} highlight={m.id === selectedId} idle={!reduced} />
+                  <Avatar3D outfit={m.outfit} gender={m.gender} highlight={m.id === selectedId} idle={!reduced} />
                 </group>
               </Spinner>
-              {labels && (
-                <Html position={[0, -0.02, 0.45]} center zIndexRange={[4, 0]} pointerEvents="none">
-                  <span className={cx(s.stageName, m.id === selectedId && s.stageNameOn)}>{m.name}</span>
-                </Html>
-              )}
             </group>
           )
         })}
         <Rug halfWidth={((n - 1) * SPACING) / 2} />
       </Canvas>
+      {labels && step > 0 && (
+        <div className={s.stageNames} aria-hidden>
+          {members.map((m, i) => (
+            <span
+              key={m.id}
+              className={cx(s.stageName, m.id === selectedId && s.stageNameOn)}
+              style={{ left: width / 2 + (i - (n - 1) / 2) * step, maxWidth: Math.max(44, step - 6) }}
+              title={m.name}
+            >
+              {m.name}
+            </span>
+          ))}
+        </div>
+      )}
       <div className={s.stageBtns}>
         <button
           type="button"
@@ -165,6 +188,16 @@ function Spinner({ spin, children }: { spin: RefObject<Spin>; children: ReactNod
   return <group ref={ref}>{children}</group>
 }
 
+const FOV = 30
+const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+
+/** 모든 멤버가 한 화면에 들어오는 카메라 거리 (카메라와 이름표 위치가 같이 쓴다) */
+function fitDistance(count: number, aspect: number): number {
+  const needW = (Math.max(1, count) - 1) * SPACING + 1.3
+  const needH = 2.25
+  return Math.max(needW / (2 * TAN_HALF_FOV * Math.max(0.1, aspect)), needH / (2 * TAN_HALF_FOV), 3.4)
+}
+
 /** 멤버 수와 캔버스 비율에 맞춰 모두 한 화면에 들어오게 카메라를 물린다. */
 function FitCamera({ count }: { count: number }) {
   const camera = useThree((st) => st.camera)
@@ -172,11 +205,7 @@ function FitCamera({ count }: { count: number }) {
   const height = useThree((st) => st.size.height)
   useLayoutEffect(() => {
     if (!(camera instanceof THREE.PerspectiveCamera)) return
-    const aspect = width / Math.max(1, height)
-    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
-    const needW = (Math.max(1, count) - 1) * SPACING + 1.3
-    const needH = 2.25
-    const d = Math.max(needW / (2 * t * aspect), needH / (2 * t), 3.4)
+    const d = fitDistance(count, width / Math.max(1, height))
     camera.position.set(0, 1.4, d)
     camera.lookAt(0, 0.78, 0)
     camera.updateProjectionMatrix()

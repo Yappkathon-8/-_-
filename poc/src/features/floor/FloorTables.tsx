@@ -112,7 +112,7 @@ function FloorTableImpl({ geo, group, mine, awayId, joined, onPick }: TableProps
           if (!seat || m.id === awayId) return null
           return (
             <group key={m.id} position={[seat.x, geo.lift, seat.z]} rotation={[0, seat.yaw, 0]}>
-              <Avatar3D outfit={m.outfit} pose="sit" seat={false} scale={AV} idle />
+              <Avatar3D outfit={m.outfit} gender={m.gender} pose="sit" seat={false} scale={AV} idle />
             </group>
           )
         })}

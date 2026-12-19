@@ -2,6 +2,7 @@
 
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import type { Coupon } from '../../domain/types'
 import { couponState } from '../../domain/selectors'
@@ -84,7 +85,9 @@ export function Sheet({ open, onClose, title, children, light }: { open: boolean
   const dragProps = { onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp }
 
   if (!open) return null
-  return (
+  // 시트는 항상 body 에 그린다. 헤더·트리 HUD 처럼 겹침 순서를 따로 갖는 요소 안에서 열려도
+  // 하단 탭 같은 다른 요소 아래로 깔리지 않게 (2.5차 수정사항)
+  return createPortal(
     <div className={s.backdrop} onClick={onClose}>
       <div
         ref={ref}
@@ -111,7 +114,8 @@ export function Sheet({ open, onClose, title, children, light }: { open: boolean
         )}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

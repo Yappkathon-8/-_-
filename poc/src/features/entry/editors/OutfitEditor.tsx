@@ -28,7 +28,7 @@ export function OutfitEditor({ members, onChange, stickyTop, stageHeight = 230, 
   const [selectedId, setSelectedId] = useState<string | undefined>(members[0]?.id)
   const sel = members.find((m) => m.id === selectedId) ?? members[0]
   const stageMembers = useMemo(
-    () => members.map((m, i) => ({ id: m.id, outfit: m.outfit, name: memberName(m, i) })),
+    () => members.map((m, i) => ({ id: m.id, outfit: m.outfit, name: memberName(m, i), gender: m.gender })),
     [members],
   )
   if (!sel) return null

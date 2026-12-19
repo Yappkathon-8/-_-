@@ -54,7 +54,7 @@ export function FloorPage() {
   // 조이스틱으로 걷는 사람 = 우리 일행 첫 번째. 일행 정보가 없으면 기본 착장으로 걷고 테이블에는 아무도 앉지 않는다.
   const first = me?.members?.[0]
   const walker = useMemo<WalkerLook | undefined>(
-    () => (me ? (first ? { memberId: first.id, outfit: first.outfit } : { outfit: DEFAULT_OUTFIT }) : undefined),
+    () => (me ? (first ? { memberId: first.id, outfit: first.outfit, gender: first.gender } : { outfit: DEFAULT_OUTFIT }) : undefined),
     [me, first],
   )
   const [picked, setPicked] = useState<string | null>(null)

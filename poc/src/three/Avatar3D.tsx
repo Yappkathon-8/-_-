@@ -25,6 +25,8 @@ export interface Avatar3DProps {
   seat?: boolean
   /** 그림자 드리우기 (기본 true) */
   shadow?: boolean
+  /** 2.5차 수정사항: 남녀 구분 — 여자는 어깨까지 오는 긴 머리와 리본, 남자는 짧은 머리 */
+  gender?: '남' | '여'
 }
 
 /** 인원·착장을 아직 정하지 않은 테이블의 기본 착장 (예: 일행 정보가 없을 때 3D 매장에서 걷는 내 아바타) */
@@ -121,6 +123,8 @@ const G = {
   tail: new THREE.CapsuleGeometry(0.068, 0.2, 4, 12),
   toggle: new THREE.CapsuleGeometry(0.02, 0.07, 3, 8),
   curl: new THREE.TorusGeometry(0.055, 0.02, 8, 18, Math.PI * 1.35),
+  longHair: new THREE.CapsuleGeometry(0.3, 0.26, 8, 24),
+  lock: new THREE.CapsuleGeometry(0.07, 0.2, 6, 12),
   heart: heartGeometry(),
   ring: new THREE.RingGeometry(0.34, 0.42, 48),
   glow: new THREE.CircleGeometry(0.78, 40),
@@ -162,7 +166,10 @@ function Stool({ shadow }: { shadow: boolean }) {
   )
 }
 
-function Avatar3DImpl({ outfit, pose = 'stand', scale = 1, highlight, idle = true, onClick, seat = true, shadow = true }: Avatar3DProps) {
+const BOW = '#e0282e'
+
+function Avatar3DImpl({ outfit, pose = 'stand', scale = 1, highlight, idle = true, onClick, seat = true, shadow = true, gender }: Avatar3DProps) {
+  const female = gender === '여'
   const root = useRef<THREE.Group>(null)
   const torso = useRef<THREE.Group>(null)
   const head = useRef<THREE.Group>(null)
@@ -190,6 +197,7 @@ function Avatar3DImpl({ outfit, pose = 'stand', scale = 1, highlight, idle = tru
       pants: fabric('denim', PANTS),
       shoes: plainMaterial(SHOES, 0.55),
       toggle: plainMaterial(TOGGLE, 0.5),
+      bow: fabric('plush', BOW),
     }
   }, [top, topColor, skin, hair, accColor])
 
@@ -347,7 +355,25 @@ function Avatar3DImpl({ outfit, pose = 'stand', scale = 1, highlight, idle = tru
           <group ref={head} position={[0, HEAD_Y, 0]}>
             <mesh geometry={G.head} material={m.face} scale={[0.37, 0.35, 0.35]} castShadow={shadow} />
             <mesh geometry={G.hair} material={m.hair} scale={[0.385, 0.37, 0.37]} rotation={[-0.38, 0, 0]} position={[0, 0.012, -0.008]} />
-            {!hasCap && <mesh geometry={G.curl} material={m.hair} position={[0.01, 0.41, -0.03]} rotation={[0, 0.4, -Math.PI / 2]} />}
+            {female ? (
+              <>
+                {/* 여자: 어깨까지 내려오는 뒷머리 + 얼굴 옆머리 + 리본 */}
+                <mesh geometry={G.longHair} material={m.hair} position={[0, -0.17, -0.13]} scale={[1.13, 1, 0.8]} castShadow={shadow} />
+                {SIDES.map((side) => (
+                  <mesh key={side} geometry={G.lock} material={m.hair} position={[side * 0.29, -0.13, 0.09]} rotation={[0.12, 0, side * 0.1]} scale={[1, 1, 0.8]} />
+                ))}
+                {!hasCap && (
+                  <group position={[0.2, 0.25, 0.19]} rotation={[0.3, 0.45, -0.45]}>
+                    {SIDES.map((side) => (
+                      <mesh key={side} geometry={G.ball} material={m.bow} position={[side * 0.06, 0, 0]} rotation={[0, 0, side * 0.5]} scale={[0.07, 0.05, 0.035]} />
+                    ))}
+                    <mesh geometry={G.ball} material={m.bow} scale={0.03} />
+                  </group>
+                )}
+              </>
+            ) : (
+              !hasCap && <mesh geometry={G.curl} material={m.hair} position={[0.01, 0.41, -0.03]} rotation={[0, 0.4, -Math.PI / 2]} />
+            )}
             {hasCap && (
               <>
                 <mesh geometry={G.crown} material={m.acc} scale={[0.395, 0.36, 0.39]} rotation={[-0.2, 0, 0]} position={[0, 0.035, -0.01]} />

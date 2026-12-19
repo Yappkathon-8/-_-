@@ -41,6 +41,7 @@ export interface WalkInput {
 export interface WalkerLook {
   memberId?: string
   outfit: Outfit
+  gender?: '남' | '여'
 }
 
 interface SceneProps {
@@ -100,6 +101,7 @@ export function FloorScene({ store, groups, meId, walker, input, keys, onPick, j
         <Walker
           key={`${store.id}:${meId}`}
           outfit={walker.outfit}
+          gender={walker.gender}
           start={start}
           placed={placed}
           meId={meId}
@@ -162,6 +164,7 @@ function CameraRig({ tables, focusX, focusZ }: { tables: TableSpot[]; focusX?: n
 
 interface WalkerProps {
   outfit: Outfit
+  gender?: '남' | '여'
   start: { x: number; z: number }
   placed: Placed[]
   meId: string
@@ -173,7 +176,7 @@ interface WalkerProps {
   onPick: (groupId: string) => void
 }
 
-function Walker({ outfit, start, placed, meId, obstacles, bounds, input, keys, joined, onPick }: WalkerProps) {
+function Walker({ outfit, gender, start, placed, meId, obstacles, bounds, input, keys, joined, onPick }: WalkerProps) {
   const body = useRef<THREE.Group>(null)
   const pos = useRef({ x: start.x, z: start.z, yaw: CAM_AZ })
   const [moving, setMoving] = useState(false)
@@ -271,7 +274,7 @@ function Walker({ outfit, start, placed, meId, obstacles, bounds, input, keys, j
   return (
     <>
       <group ref={body}>
-        <Avatar3D outfit={outfit} pose={moving ? 'walk' : 'stand'} scale={AV} highlight={COLORS.gold} idle />
+        <Avatar3D outfit={outfit} gender={gender} pose={moving ? 'walk' : 'stand'} scale={AV} highlight={COLORS.gold} idle />
       </group>
       {near && near.group && (
         <Html position={[near.geo.x, near.geo.topY + near.geo.lift + 1.6, near.geo.z]} center zIndexRange={[40, 0]}>

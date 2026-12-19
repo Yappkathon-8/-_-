@@ -227,6 +227,9 @@ const TYPES: Record<string, string> = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.gif': 'image/gif',
 }
 const COMPRESS = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt'])
 
@@ -253,6 +256,24 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse, url: URL) 
     'cache-control': file.includes(`${sep}assets${sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache',
   }
   const gzip = COMPRESS.has(ext) && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''))
+  // 영상은 부분 요청(Range)으로 받는다 (iOS Safari 는 이게 없으면 mp4 를 재생하지 않는다)
+  const range = !gzip ? /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? '')) : null
+  if (!gzip) headers['accept-ranges'] = 'bytes'
+  if (range && (range[1] || range[2])) {
+    let start = range[1] ? Number(range[1]) : info.size - Number(range[2])
+    let end = range[1] && range[2] ? Number(range[2]) : info.size - 1
+    start = Math.max(0, start)
+    end = Math.min(info.size - 1, end)
+    if (start > end) {
+      res.writeHead(416, { 'content-range': `bytes */${info.size}` })
+      return res.end()
+    }
+    headers['content-range'] = `bytes ${start}-${end}/${info.size}`
+    headers['content-length'] = String(end - start + 1)
+    res.writeHead(206, headers)
+    if (req.method === 'HEAD') return res.end()
+    return createReadStream(file, { start, end }).pipe(res)
+  }
   if (gzip) headers['content-encoding'] = 'gzip'
   else headers['content-length'] = String(info.size)
   res.writeHead(200, headers)

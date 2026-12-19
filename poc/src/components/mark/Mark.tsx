@@ -8,6 +8,7 @@
 
 import { X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { DECISIONS, PROPOSERS, planItem, proposerStyle, type PlanItem } from '../../data/planItems'
 import type { Proposer } from '../../domain/types'
@@ -100,7 +101,7 @@ function MarkPopover({ anchor, items, onClose }: { anchor: HTMLElement | null; i
     }
   }, [anchor, onClose])
 
-  return (
+  return createPortal(
     <div ref={ref} className={s.pop} style={pos} role="dialog" aria-label="기획 출처" onClick={(e) => e.stopPropagation()}>
       <div className={s.popHead}>
         <span>노션 기획 원문</span>
@@ -129,7 +130,8 @@ function MarkPopover({ anchor, items, onClose }: { anchor: HTMLElement | null; i
       <Link to="/plan" className={s.planLink} onClick={onClose}>
         기획 반영표 전체 보기
       </Link>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

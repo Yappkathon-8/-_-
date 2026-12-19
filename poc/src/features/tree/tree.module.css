@@ -48,11 +48,24 @@
 }
 
 .topRow {
+  /* 2.5차 수정사항: clipToPadding=false — 스크롤 영역은 화면 끝까지, 칩은 여백만큼 안쪽에서 시작 */
   align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin: -4px -12px -10px;
+  padding: 4px 12px 10px;
+  scroll-padding-inline: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.topRow::-webkit-scrollbar {
+  display: none;
+}
+.topRow > * {
+  flex: none;
 }
 .stats,
 .notesBtn,

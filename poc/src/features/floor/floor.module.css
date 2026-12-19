@@ -34,16 +34,31 @@
 /* ───────── HUD — 장면을 가리지 않게 위쪽 한 줄 ───────── */
 
 .hud {
+  /* 2.5차 수정사항: clipToPadding=false — 스크롤 영역은 화면 끝까지, 칩은 여백만큼 안쪽에서 시작 */
   position: absolute;
-  top: var(--stack-gap);
-  left: var(--stack-gap);
+  top: calc(var(--stack-gap) - 4px);
+  left: 0;
+  right: 0;
   z-index: 2;
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: calc(100% - var(--stack-gap) * 2);
+  padding: 4px var(--stack-gap) 10px;
+  scroll-padding-inline: var(--stack-gap);
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
+  pointer-events: none;
+}
+.hud > * {
+  flex: none;
+  pointer-events: auto;
+}
+.hud::after {
+  /* 마지막 칩 뒤에도 오른쪽 여백이 남게 (스크롤 끝에서 padding-right 가 무시되는 브라우저 대비) */
+  content: '';
+  flex: none;
+  width: 1px;
 }
 .hud::-webkit-scrollbar {
   display: none;

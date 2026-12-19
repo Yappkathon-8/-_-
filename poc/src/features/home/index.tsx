@@ -1,9 +1,10 @@
 // 홈 (/) — 해커톤 제출 링크의 첫 화면 (랜딩).
 // 손님용·매장용 버튼은 그대로 두고, 실제 화면을 녹화한 GIF 로 "폰으로 무엇을 하는지", "매장에는 무엇이 뜨는지" 한눈에 보여준다.
-// GIF 는 public/landing/ 에 있다 (scripts 없이 로컬 서버에서 시연 데이터로 녹화).
+// 2.5차 수정사항: GIF 가 버벅여서 같은 장면을 GPU 로 다시 녹화한 30fps 영상(mp4)으로 바꿨다. 소리 없이 자동 반복 재생된다.
+// 영상과 첫 장면 이미지는 public/landing/ 에 있다 (로컬 서버에 시연 데이터를 넣고 녹화).
 
 import { ChartColumn, Map as MapIcon, MapPin, MessageCircle, QrCode, Store as StoreIcon, Ticket, TreePine, Users } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { HOME_STORE_ID, IS_LIVE, modeUrl } from '../../app/mode'
 import { Mark } from '../../components/mark/Mark'
@@ -12,43 +13,76 @@ import s from './home.module.css'
 
 const asset = (name: string) => `./landing/${name}`
 
-function Phone({ src, alt, eager }: { src: string; alt: string; eager?: boolean }) {
+/** GIF 처럼 소리 없이 반복되는 화면 녹화 영상. 화면에 보일 때만 재생하고, '동작 줄이기' 설정이면 첫 장면만 보여준다. */
+function Clip({ name, alt, className, eager }: { name: string; alt: string; className: string; eager?: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    v.muted = true
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) v.play().catch(() => {})
+        else v.pause()
+      },
+      { threshold: 0.15 },
+    )
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <video
+      ref={ref}
+      className={className}
+      src={asset(`${name}.mp4`)}
+      poster={asset(`${name}.jpg`)}
+      muted
+      loop
+      playsInline
+      preload={eager ? 'auto' : 'metadata'}
+      aria-label={alt}
+    />
+  )
+}
+
+function Phone({ name, alt, eager }: { name: string; alt: string; eager?: boolean }) {
   return (
     <div className={s.phone}>
       <span className={s.notch} aria-hidden />
-      <img className={s.screen} src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <Clip name={name} alt={alt} className={s.screen} eager={eager} />
     </div>
   )
 }
 
-function Tablet({ src, alt }: { src: string; alt: string }) {
+function Tablet({ children }: { children: ReactNode }) {
   return (
     <div className={s.tablet}>
       <span className={s.camera} aria-hidden />
-      <img className={s.tabletScreen} src={src} alt={alt} loading="lazy" decoding="async" />
+      {children}
     </div>
   )
 }
 
-const STEPS: { title: string; text: string; gif: string; alt: string; marks: string[] }[] = [
+const STEPS: { title: string; text: string; clip: string; alt: string; marks: string[] }[] = [
   {
     title: 'QR 찍고 바로 쪽지',
     text: '테이블 QR을 찍고 등록하기를 누르면 바로 트리에 쪽지를 걸어요. 쪽지는 무료고, 익명으로도 쓸 수 있어요.',
-    gif: 'step-1.gif',
+    clip: 'step-1',
     alt: '폰에서 등록하기를 누르고 트리에 쪽지를 쓰는 화면',
     marks: ['D1', 'S6', 'D2'],
   },
   {
     title: '오너먼트 보고 채팅 걸기',
     text: '오너먼트 하나가 테이블 하나예요. 눌러서 소개를 보고, 마음에 들면 크레딧으로 5분 채팅을 걸어요.',
-    gif: 'step-2.gif',
+    clip: 'step-2',
     alt: '트리의 오너먼트를 눌러 테이블 소개를 보고 채팅을 거는 화면',
     marks: ['W5', 'H7'],
   },
   {
     title: '둘 다 합석하면 쿠폰',
     text: '채팅 중에 두 테이블이 모두 합석하기를 누르면 합석 성사! 두 테이블 모두 매장 쿠폰을 받아요.',
-    gif: 'step-3.gif',
+    clip: 'step-3',
     alt: '두 테이블이 합석하기를 눌러 합석이 성사되고 쿠폰을 받는 화면',
     marks: ['D4', 'D3'],
   },
@@ -97,7 +131,7 @@ export function HomePage() {
           </div>
         </div>
         <div className={s.heroVisual}>
-          <Phone src={asset('hero.gif')} alt="폰에서 보는 얍식당 크리스마스 트리. 테이블마다 오너먼트가 걸려 있고 쪽지가 달린다" eager />
+          <Phone name="hero" alt="폰에서 보는 얍식당 크리스마스 트리. 테이블마다 오너먼트가 걸려 있고 쪽지가 달린다" eager />
         </div>
       </header>
 
@@ -111,8 +145,8 @@ export function HomePage() {
         </div>
         <ol className={s.steps}>
           {STEPS.map((st, i) => (
-            <li key={st.gif} className={s.step}>
-              <Phone src={asset(st.gif)} alt={st.alt} />
+            <li key={st.clip} className={s.step}>
+              <Phone name={st.clip} alt={st.alt} />
               <div className={s.stepText}>
                 <span className={s.stepNo}>{i + 1}</span>
                 <h3 className={s.h3}>
@@ -136,7 +170,13 @@ export function HomePage() {
             손님들이 건 쪽지와 합석 소식이 실시간으로 올라와요. 화면의 QR을 찍으면 누구나 바로 참여해요. <Mark items={['H3', 'W19']} />
           </p>
         </div>
-        <Tablet src={asset('tablet.gif')} alt="얍식당 매장 화면. 크리스마스 트리 옆에 오늘 합석 수, 참여 중인 솔로 팀, 최근 쪽지가 실시간으로 바뀐다" />
+        <Tablet>
+          <Clip
+            name="tablet"
+            className={s.tabletScreen}
+            alt="얍식당 매장 화면. 크리스마스 트리 옆에 오늘 합석 수, 참여 중인 솔로 팀, 최근 쪽지가 실시간으로 바뀐다"
+          />
+        </Tablet>
       </section>
 
       {/* 매장 밖 + 사장님 */}
@@ -175,7 +215,9 @@ export function HomePage() {
           </div>
         </div>
         <div className={s.ownerShot}>
-          <Tablet src={asset('admin.jpg')} alt="매장용 화면. 참여 중인 테이블과 쪽지를 실시간으로 관리한다" />
+          <Tablet>
+            <img className={s.tabletScreen} src={asset('admin.jpg')} alt="매장용 화면. 참여 중인 테이블과 쪽지를 실시간으로 관리한다" loading="lazy" decoding="async" />
+          </Tablet>
         </div>
       </section>
 
