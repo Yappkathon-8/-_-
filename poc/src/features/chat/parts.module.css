@@ -145,12 +145,12 @@
   white-space: nowrap;
 }
 .gm {
-  background: #dcedf9;
-  color: #24557b;
+  background: color-mix(in srgb, var(--sky) 28%, transparent);
+  color: color-mix(in srgb, var(--sky) 40%, var(--ink));
 }
 .gf {
-  background: #ffe3ea;
-  color: #933049;
+  background: color-mix(in srgb, var(--blush) 30%, transparent);
+  color: color-mix(in srgb, var(--berry) 70%, var(--ink));
 }
 .gone {
   padding: 1px 8px;
@@ -331,5 +331,38 @@
   font-size: 13px;
   line-height: 1.5;
   color: var(--ink-2);
+  word-break: keep-all;
+}
+
+/* ───────── 합석 끝내기 ───────── */
+
+button.endBtn {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.matchOver {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--wool);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.endSheet {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+.endCopy {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.55;
   word-break: keep-all;
 }

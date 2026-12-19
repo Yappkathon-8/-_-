@@ -5,35 +5,36 @@
    매장 TV 화면처럼 어두운 면이 필요하면 .night 안에서 따뜻한 코코아 밤으로 바뀐다. */
 
 :root {
-  --bg: #fff7f2; /* 마시멜로 플리스 — 페이지 바탕 */
-  --surface: #ffffff; /* 펠트 패치 */
-  --wool: #fce9e1; /* 로지 울 — 보조 면 */
-  --wool-2: #f6d9cc; /* 진한 울 — 눌림, 구분 */
-  --ink: #4a2b22; /* 핫코코아 — 본문 */
-  --ink-2: #7a5246;
-  --ink-3: #a5806f;
-  --line: rgba(74, 43, 34, 0.12);
-  --stitch: rgba(74, 43, 34, 0.24);
+  /* 2차 수정사항: 솜사탕 파스텔 → 콜라맛 사탕. 통통 튀는 느낌은 두고 색을 더 선명하고 진하게. */
+  --bg: #faf6f1; /* 캐러멜 크림 — 페이지 바탕 */
+  --surface: #ffffff; /* 카드 */
+  --wool: #f2ebe4; /* 보조 면 */
+  --wool-2: #e6dacd; /* 진한 보조 면 — 눌림, 구분 */
+  --ink: #2a1812; /* 콜라 브라운 — 본문 */
+  --ink-2: #5c4036;
+  --ink-3: #7e655a;
+  --line: rgba(42, 24, 18, 0.12);
+  --stitch: rgba(42, 24, 18, 0.22);
 
-  --berry: #d63447; /* 크랜베리 — 주요 행동, 매칭 */
-  --berry-600: #b02538;
-  --berry-100: #ffe0e3;
-  --pine: #2e7a57; /* 솔잎 */
-  --pine-600: #1f5c41;
-  --pine-100: #dcefe3;
-  --gold: #ffc447; /* 버터 골드 — 크레딧, 별 */
-  --gold-600: #e09e18;
-  --gold-100: #fff0c8;
-  --sky: #86bfe8; /* 성비: 남 */
-  --blush: #ff9fb6; /* 성비: 여, 볼터치 */
-  --cocoa: #3b2119; /* 어두운 면 (PoC 바, 매장 스크린) */
-  --cocoa-2: #5a3529;
-  --cocoa-ink: #4a2b22; /* 밝은 면 위 글자 (테마가 바뀌어도 고정) */
+  --berry: #e0282e; /* 콜라 레드 — 주요 행동, 매칭 */
+  --berry-600: #b51c22;
+  --berry-100: #fde2e1;
+  --pine: #1f7a4d; /* 크리스마스 그린 */
+  --pine-600: #155c39;
+  --pine-100: #ddf1e6;
+  --gold: #ffb020; /* 캐러멜 골드 — 크레딧, 별 */
+  --gold-600: #d98e00;
+  --gold-100: #fff1d0;
+  --sky: #4aa3e8; /* 성비: 남 */
+  --blush: #ff6f8e; /* 성비: 여 */
+  --cocoa: #2a1510; /* 어두운 면 (데모 바, 매장 스크린) */
+  --cocoa-2: #4a2a1e;
+  --cocoa-ink: #2a1812; /* 밝은 면 위 글자 (테마가 바뀌어도 고정) */
   --fur: #ffffff;
   --kraft: #e2bf94;
 
-  --shadow-1: 0 1px 0 rgba(74, 43, 34, 0.05), 0 6px 14px -8px rgba(74, 43, 34, 0.32);
-  --shadow-2: 0 2px 0 rgba(74, 43, 34, 0.05), 0 18px 36px -18px rgba(74, 43, 34, 0.5);
+  --shadow-1: 0 1px 2px rgba(42, 24, 18, 0.08), 0 6px 14px -8px rgba(42, 24, 18, 0.28);
+  --shadow-2: 0 2px 4px rgba(42, 24, 18, 0.08), 0 18px 34px -16px rgba(42, 24, 18, 0.42);
 
   --r-s: 12px;
   --r-m: 18px;
@@ -189,7 +190,7 @@ textarea {
 /* 폼폼 — 털뭉치 배지. 숫자는 또렷하게, 털은 뒤에서만 일어난다. */
 .pom {
   --pom: var(--berry);
-  --pom-hi: #ff8a97;
+  --pom-hi: #ff6b6b;
   --pom-lo: var(--berry-600);
   position: relative;
   isolation: isolate;
@@ -256,12 +257,12 @@ textarea {
 .night {
   color-scheme: dark;
   --bg: var(--cocoa);
-  --surface: #4f2e24;
-  --wool: #5a3529;
-  --wool-2: #6d4334;
-  --ink: #fff7f2;
-  --ink-2: #f0dbd2;
-  --ink-3: #c8a698;
+  --surface: #3d2219;
+  --wool: #4a2a1e;
+  --wool-2: #5c3627;
+  --ink: #fff8f2;
+  --ink-2: #ecd9cf;
+  --ink-3: #c2a598;
   --line: rgba(255, 247, 242, 0.14);
   --stitch: rgba(255, 247, 242, 0.28);
   background: var(--bg);

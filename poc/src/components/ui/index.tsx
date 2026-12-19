@@ -1,7 +1,7 @@
 // 공용 UI 컴포넌트. 기능 화면은 여기 것을 우선 쓰고, 화면 고유 스타일은 각자 *.module.css 로.
 
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Coupon } from '../../domain/types'
 import { couponState } from '../../domain/selectors'
@@ -58,23 +58,49 @@ export function Sheet({ open, onClose, title, children, light }: { open: boolean
     ref.current?.focus()
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
+
+  // 2차 수정사항: 손잡이·제목 줄을 아래로 끌어서 닫기
+  const [drag, setDrag] = useState(0)
+  const start = useRef<{ y: number; t: number; id: number } | null>(null)
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button, a, input, select, textarea')) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    start.current = { y: e.clientY, t: performance.now(), id: e.pointerId }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!start.current || e.pointerId !== start.current.id) return
+    setDrag(Math.max(0, e.clientY - start.current.y))
+  }
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
+    const st = start.current
+    if (!st || e.pointerId !== st.id) return
+    start.current = null
+    const dy = e.clientY - st.y
+    const fast = dy > 40 && performance.now() - st.t < 220
+    setDrag(0)
+    if (dy > 110 || fast) closeRef.current()
+  }
+  const dragProps = { onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp }
+
   if (!open) return null
   return (
     <div className={s.backdrop} onClick={onClose}>
       <div
         ref={ref}
-        className={cx(s.sheet, light && s.lightSheet)}
+        className={cx(s.sheet, light && s.lightSheet, drag > 0 && s.sheetDragging)}
+        style={drag > 0 ? { transform: `translateY(${drag}px)` } : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={s.sheetFur} aria-hidden>
+        <div className={s.sheetFur} aria-hidden {...dragProps}>
           <span className={s.grab} />
         </div>
         {title && (
-          <div className={s.sheetHead}>
+          <div className={s.sheetHead} {...dragProps}>
             <h2 id={titleId} className={s.sheetTitle}>
               {title}
             </h2>

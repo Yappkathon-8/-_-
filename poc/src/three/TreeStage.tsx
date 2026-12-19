@@ -253,6 +253,13 @@ function Celebration({ at, still }: { at?: number; still: boolean }) {
 
 // ───────────────────────── 무대 ─────────────────────────
 
+/** 글로벌 색 토큰을 3D 배경·안개 색으로 (팔레트가 바뀌면 무대도 따라간다). three 가 못 읽는 표기면 기본값. */
+function tokenColor(name: string, fallback: string): string {
+  if (typeof document === 'undefined') return fallback
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  return /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\(.*\)|hsla?\(.*\))$/i.test(v) ? v : fallback
+}
+
 export const TreeStage = memo(function TreeStage({
   ornaments,
   notes,
@@ -275,6 +282,8 @@ export const TreeStage = memo(function TreeStage({
   const still = useReducedMotion()
   const night = mood === 'night'
   const [openedAt] = useState(() => Date.now())
+  const [dayBg] = useState(() => tokenColor('--wool-2', '#f6d6c8'))
+  const sky = night ? '#2a140e' : dayBg
 
   // 테이블 번호 → 오너먼트 자리 (몸통이 표면에서 살짝 떨어지게)
   const ornamentSlots = useMemo(
@@ -310,8 +319,8 @@ export const TreeStage = memo(function TreeStage({
           }
         }}
       >
-        <color attach="background" args={[night ? '#2a140e' : '#f6d6c8']} />
-        <fog attach="fog" args={[night ? '#2a140e' : '#f6d6c8', 12, 34]} />
+        <color attach="background" args={[sky]} />
+        <fog attach="fog" args={[sky, 12, 34]} />
         <CameraRig base={night ? 9.6 : 8.2} />
         <Lights night={night} />
         <TreeRoom mood={mood} />

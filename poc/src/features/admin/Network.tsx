@@ -328,7 +328,7 @@ function NetworkMap({ home, partners }: { home: Store; partners: Partner[] }) {
           <path d="M1.5 1.5 L8.5 5 L1.5 8.5 Z" fill="#2e7a57" stroke="#2e7a57" strokeWidth="1.5" strokeLinejoin="round" />
         </marker>
       </defs>
-      <rect x={minX} y={minY} width={w} height={h} rx="34" fill="#fce9e1" />
+      <rect x={minX} y={minY} width={w} height={h} rx="34" fill="#f2ebe4" />
       <rect x={minX} y={minY} width={w} height={h} rx="34" fill={`url(#dots${uid})`} />
 
       {/* 털실 */}

@@ -1,5 +1,7 @@
 // 3D 매장 장면 — 방, 트리, 테이블, 조이스틱으로 걷는 내 아바타, 카메라(OrbitControls)와 '말 걸기' 말풍선.
 // 수정사항(대현·성빈): 조이스틱으로 걷는 일행은 우리 테이블에 앉아 있지 않는다. 카메라는 화면 비율(세로 폰)에 맞춰 잡는다.
+// 2차 수정사항: 조이스틱과 화면 돌리기를 동시에 — 카메라는 아바타를 따라 '자리'만 옮기고(target·position 을 같은 만큼 이동)
+// 사용자가 돌려 둔 방위·기울기·거리는 건드리지 않는다. 합석 중인 테이블(또는 합석 중인 우리)에는 '말 걸기'를 띄우지 않는다.
 
 import { Html, OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -49,6 +51,8 @@ interface SceneProps {
   input: MutableRefObject<WalkInput>
   keys: MutableRefObject<Set<string>>
   onPick: (groupId: string) => void
+  /** 지금 합석 중인 그룹 id (isJoined) */
+  joined: ReadonlySet<string>
 }
 
 interface Placed {
@@ -60,7 +64,7 @@ const SPEED = 2.1
 
 type Controls = { target: THREE.Vector3; update: () => void }
 
-export function FloorScene({ store, groups, meId, walker, input, keys, onPick }: SceneProps) {
+export function FloorScene({ store, groups, meId, walker, input, keys, onPick, joined }: SceneProps) {
   const room = useMemo(() => roomFor(store), [store])
   const placed = useMemo<Placed[]>(() => {
     const byNo = new Map(groups.map((g) => [g.tableNo, g]))
@@ -88,6 +92,7 @@ export function FloorScene({ store, groups, meId, walker, input, keys, onPick }:
           group={p.group}
           mine={!!meId && p.group?.id === meId}
           awayId={!!meId && p.group?.id === meId ? walker?.memberId : undefined}
+          joined={!!p.group && joined.has(p.group.id)}
           onPick={onPick}
         />
       ))}
@@ -102,6 +107,7 @@ export function FloorScene({ store, groups, meId, walker, input, keys, onPick }:
           bounds={bounds}
           input={input}
           keys={keys}
+          joined={joined}
           onPick={onPick}
         />
       )}
@@ -163,16 +169,19 @@ interface WalkerProps {
   bounds: ReturnType<typeof walkBounds>
   input: MutableRefObject<WalkInput>
   keys: MutableRefObject<Set<string>>
+  joined: ReadonlySet<string>
   onPick: (groupId: string) => void
 }
 
-function Walker({ outfit, start, placed, meId, obstacles, bounds, input, keys, onPick }: WalkerProps) {
+function Walker({ outfit, start, placed, meId, obstacles, bounds, input, keys, joined, onPick }: WalkerProps) {
   const body = useRef<THREE.Group>(null)
   const pos = useRef({ x: start.x, z: start.z, yaw: CAM_AZ })
   const [moving, setMoving] = useState(false)
   const movingRef = useRef(false)
   const [near, setNear] = useState<Placed | null>(null)
   const nearRef = useRef<Placed | null>(null)
+  /** 한 번 걷기 시작하면 카메라가 아바타를 계속 따라간다 (그 전에는 처음 잡은 구도를 지킨다) */
+  const follow = useRef(false)
   const controls = useThree((st) => st.controls) as unknown as Controls | null
   const still = calm()
 
@@ -226,23 +235,27 @@ function Walker({ outfit, start, placed, meId, obstacles, bounds, input, keys, o
       body.current.position.set(p.x, 0, p.z)
       body.current.rotation.y = p.yaw
     }
-    // 카메라가 내 아바타를 부드럽게 따라온다 (움직일 때만)
-    if (controls && isMoving) {
+    // 카메라가 내 아바타를 부드럽게 따라온다. target 과 카메라를 같은 만큼 옮기기만 해서 사용자가 다른 손가락으로
+    // 돌리고 있는 방위·기울기·확대는 그대로 둔다. controls.update() 는 OrbitControls 가 매 프레임 직접 부른다
+    // (여기서 한 번 더 부르면 회전 관성이 두 번 적용돼 사용자 손가락과 어긋난다).
+    if (isMoving) follow.current = true
+    if (controls && follow.current) {
       const f = still ? 1 : Math.min(1, d * 2.4)
       const dx = (p.x - controls.target.x) * f
       const dz = (p.z - controls.target.z) * f
-      controls.target.x += dx
-      controls.target.z += dz
-      state.camera.position.x += dx
-      state.camera.position.z += dz
-      controls.update()
+      if (Math.abs(dx) + Math.abs(dz) > 1e-5) {
+        controls.target.x += dx
+        controls.target.z += dz
+        state.camera.position.x += dx
+        state.camera.position.z += dz
+      }
     }
-    // 가장 가까운 다른 솔로 테이블
+    // 가장 가까운 다른 솔로 테이블 — 합석 중인 테이블은 말을 걸 수 없고, 우리가 합석 중이면 아무 데도 걸 수 없다
     let best: Placed | null = null
     let bestD = TALK_RANGE
-    for (let i = 0; i < placed.length; i++) {
+    for (let i = 0; i < placed.length && !joined.has(meId); i++) {
       const pl = placed[i]
-      if (!pl.group || pl.group.id === meId) continue
+      if (!pl.group || pl.group.id === meId || joined.has(pl.group.id)) continue
       const dd = distTo(pl.geo.top, p.x, p.z)
       if (dd < bestD) {
         bestD = dd

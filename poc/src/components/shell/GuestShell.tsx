@@ -1,10 +1,11 @@
 // 손님 앱 셸 (모바일 폭 컬럼). 매장 안(/s/:storeId/*)에서는 매장 헤더 + 하단 탭 + 입장 확인을 더한다.
-// 수정사항(사용자): 채팅은 하단 탭이 아니라 상단 헤더에서 연다. 하단 탭은 트리·매장·쿠폰·내 테이블.
+// 수정사항(사용자): 채팅·쿠폰은 하단 탭이 아니라 상단 헤더에서 연다. 하단 탭은 트리·매장·내 테이블.
 
 import { Armchair, Bell, MessageCircle, QrCode, Ticket, TreePine, UserRound } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router-dom'
 import { IS_LIVE } from '../../app/mode'
+import { useLive } from '../../store/live'
 import { activeGroups, notisOf, unreadCount } from '../../domain/selectors'
 import type { DB, GroupId, NotiKind } from '../../domain/types'
 import { ago } from '../../lib/time'
@@ -29,6 +30,16 @@ export function StoreShell() {
   const { storeId = '' } = useParams()
   const me = useMe()
   const store = useDB((st) => st.db.stores[storeId])
+  const ready = useLive((l) => l.ready)
+  // 이 폰이 기억하는 테이블이 있는데 데이터에서 사라졌거나 나간 경우 (테스트 데이터 지우기, 일행의 테이블 나가기)
+  const lost = useDB((st) => !!st.me && !(st.db.groups[st.me]?.active ?? false))
+  if (IS_LIVE && !ready) {
+    return (
+      <div className={s.gate} role="status">
+        <p style={{ color: 'var(--ink-2)', textAlign: 'center' }}>매장에 연결하는 중이에요</p>
+      </div>
+    )
+  }
   if (!store) {
     return (
       <div className={s.gate}>
@@ -36,7 +47,7 @@ export function StoreShell() {
       </div>
     )
   }
-  if (!me || me.storeId !== storeId) return <EntryGate storeId={storeId} />
+  if (!me || me.storeId !== storeId) return <EntryGate storeId={storeId} lost={lost} />
   return (
     <>
       <StoreHeader storeId={storeId} />
@@ -50,10 +61,11 @@ export function StoreShell() {
 }
 
 const CHAT_KINDS: NotiKind[] = ['chat-request', 'chat-accepted', 'join-pressed', 'matched']
+const COUPON_KINDS: NotiKind[] = ['coupon']
 
-function unreadChats(db: DB, groupId: GroupId): number {
+function unreadOf(db: DB, groupId: GroupId, kinds: NotiKind[]): number {
   let n = 0
-  for (const x of Object.values(db.notis)) if (x.groupId === groupId && !x.read && CHAT_KINDS.includes(x.kind)) n++
+  for (const x of Object.values(db.notis)) if (x.groupId === groupId && !x.read && kinds.includes(x.kind)) n++
   return n
 }
 
@@ -61,7 +73,8 @@ function StoreHeader({ storeId }: { storeId: string }) {
   const me = useMe()!
   const store = useDB((st) => st.db.stores[storeId])
   const unread = useDB((st) => unreadCount(st.db, me.id))
-  const chats = useDB((st) => unreadChats(st.db, me.id))
+  const chats = useDB((st) => unreadOf(st.db, me.id, CHAT_KINDS))
+  const coupons = useDB((st) => unreadOf(st.db, me.id, COUPON_KINDS))
   const [open, setOpen] = useState(false)
   return (
     <div className={s.storeHead}>
@@ -75,6 +88,14 @@ function StoreHeader({ storeId }: { storeId: string }) {
         {chats > 0 && (
           <Pom tone="white" className={s.dot}>
             {chats}
+          </Pom>
+        )}
+      </Link>
+      <Link to={`/s/${storeId}/coupons`} className={s.bell} aria-label={coupons ? `쿠폰, 새 쿠폰 ${coupons}개` : '쿠폰'}>
+        <Ticket size={22} />
+        {coupons > 0 && (
+          <Pom tone="white" className={s.dot}>
+            {coupons}
           </Pom>
         )}
       </Link>
@@ -146,7 +167,6 @@ function TabBar({ storeId }: { storeId: string }) {
   const tabs = [
     { to: `${base}/tree`, label: '트리', icon: <TreePine /> },
     { to: `${base}/floor`, label: '매장', icon: <Armchair /> },
-    { to: `${base}/coupons`, label: '쿠폰', icon: <Ticket /> },
     { to: `${base}/me`, label: '내 테이블', icon: <UserRound /> },
   ]
   return (
@@ -161,14 +181,19 @@ function TabBar({ storeId }: { storeId: string }) {
   )
 }
 
-/** 등록하지 않고 매장 화면으로 들어왔을 때 */
-function EntryGate({ storeId }: { storeId: string }) {
+/** 등록하지 않고 매장 화면으로 들어왔을 때. lost: 이 폰의 테이블 등록이 끝난 경우 */
+function EntryGate({ storeId, lost }: { storeId: string; lost?: boolean }) {
   const store = useDB((st) => st.db.stores[storeId])
   const db = useDB((st) => st.db)
   const me = useMe()
   const used = useMemo(() => new Set(activeGroups(db, storeId).map((g) => g.tableNo)), [db, storeId])
   return (
     <div className={s.gate}>
+      {lost && (
+        <p className="patch" style={{ color: 'var(--ink)', fontWeight: 600 }}>
+          이 폰의 테이블 등록이 끝났어요. 매장에서 테스트 데이터를 지웠거나, 같은 테이블 일행이 ‘테이블 나가기’를 눌렀을 수 있어요. 테이블 QR을 다시 찍으면 이어서 쓸 수 있어요.
+        </p>
+      )}
       <h1>{store.name} 트리는 테이블 QR로 들어와요</h1>
       <p style={{ color: 'var(--ink-2)' }}>
         자리에 붙은 QR을 폰 카메라로 찍으면 등록하자마자 트리에 쪽지를 쓸 수 있어요. 같은 테이블 일행은 같은 QR을 찍으면 함께 쓸 수 있어요.{' '}

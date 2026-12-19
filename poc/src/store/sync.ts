@@ -9,6 +9,8 @@ import { KEYS, safeLocal, saveDBSoon } from './persist'
 import { useDB } from './useDB'
 
 export const WINDOW_ID = Math.random().toString(36).slice(2, 10)
+/** 창끼리 주고받는 데이터 형식 버전. 형식이 바뀌면 올린다. */
+const SYNC_VER = 2
 
 let channel: BroadcastChannel | undefined
 let applyingRemote = false
@@ -43,8 +45,10 @@ export function startSync() {
   if (IS_LIVE) return
   try {
     channel = new BroadcastChannel('tabletree')
-    channel.onmessage = (e: MessageEvent<{ t: 'db'; db: DB; from: string }>) => {
+    channel.onmessage = (e: MessageEvent<{ t: 'db'; db: DB; from: string; ver?: number }>) => {
       if (e.data?.t !== 'db' || e.data.from === WINDOW_ID) return
+      // 예전 버전 화면이 열려 있는 창의 데이터는 받지 않는다 (형식이 달라 화면이 초기화될 수 있다)
+      if (e.data.ver !== SYNC_VER || !Object.values(e.data.db?.stores ?? {}).every((st) => st.geo)) return
       applyingRemote = true
       useDB.setState({ db: e.data.db })
       applyingRemote = false
@@ -58,7 +62,7 @@ export function startSync() {
     saveDBSoon(s.db)
     if (!applyingRemote) {
       try {
-        channel?.postMessage({ t: 'db', db: s.db, from: WINDOW_ID })
+        channel?.postMessage({ t: 'db', db: s.db, from: WINDOW_ID, ver: SYNC_VER })
       } catch {
         /* noop */
       }

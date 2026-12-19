@@ -166,6 +166,10 @@ export const actions = {
   chooseSecondStore(matchId: string, by: GroupId, storeId: StoreId): Result {
     return run('chooseSecondStore', { matchId, by, storeId })
   },
+  /** 합석 끝내기 — 끝나면 두 테이블 모두 다시 다른 테이블과 채팅할 수 있다 */
+  endMatch(matchId: string, by: GroupId): Result {
+    return run('endMatch', { matchId, by })
+  },
   redeemCoupon(code: string, storeId: StoreId) {
     return run('redeemCoupon', { code, storeId })
   },

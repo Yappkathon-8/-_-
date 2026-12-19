@@ -25,6 +25,22 @@
   margin-top: -4px;
   padding: 0 4px;
 }
+.linkBtn {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--berry);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.linkBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .counter {
   margin-left: auto;
   font-size: 13px;

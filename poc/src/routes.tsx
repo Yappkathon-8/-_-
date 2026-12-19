@@ -100,10 +100,11 @@ export const router = createHashRouter([
     element: <Root />,
     errorElement: <RouteError />,
     children: [
+      // 랜딩은 넓은 화면을 쓴다 (손님 앱의 폰 폭 컬럼 밖)
+      { path: '/', element: page(P.Home) },
       {
         element: <GuestShell />,
         children: [
-          { path: '/', element: page(P.Home) },
           { path: '/map', element: page(P.Map) },
           { path: '/store/:storeId', element: page(P.Store) },
           // 매장 테이블에 붙는 QR 모음 (행사장·심사용: 폰으로 찍거나 눌러서 입장)

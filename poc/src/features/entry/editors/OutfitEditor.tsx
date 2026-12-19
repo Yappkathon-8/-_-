@@ -18,9 +18,13 @@ interface Props {
   /** 3D 미리보기를 스크롤해도 위에 붙여 둘 위치 (예: 'calc(var(--bar-h) + 4px)') */
   stickyTop?: string
   stageHeight?: number
+  /** false 면 3D 캔버스 대신 같은 크기의 빈 무대만 그린다 (화면에 들어올 때까지 미루기) */
+  stageMounted?: boolean
+  /** 3D 렌더 루프 멈춤 (화면 밖이거나 시트에 가려졌을 때) */
+  stagePaused?: boolean
 }
 
-export function OutfitEditor({ members, onChange, stickyTop, stageHeight = 230 }: Props) {
+export function OutfitEditor({ members, onChange, stickyTop, stageHeight = 230, stageMounted = true, stagePaused = false }: Props) {
   const [selectedId, setSelectedId] = useState<string | undefined>(members[0]?.id)
   const sel = members.find((m) => m.id === selectedId) ?? members[0]
   const stageMembers = useMemo(
@@ -40,7 +44,11 @@ export function OutfitEditor({ members, onChange, stickyTop, stageHeight = 230 }
         className={cx(s.stageWrap, stickyTop !== undefined && s.stageSticky)}
         style={stickyTop !== undefined ? ({ '--stage-top': stickyTop } as CSSProperties) : undefined}
       >
-        <AvatarStage members={stageMembers} selectedId={sel.id} onSelect={setSelectedId} height={stageHeight} />
+        {stageMounted ? (
+          <AvatarStage members={stageMembers} selectedId={sel.id} onSelect={setSelectedId} height={stageHeight} paused={stagePaused} />
+        ) : (
+          <div className={cx(s.stage, 'snowdots')} style={{ height: stageHeight }} aria-hidden />
+        )}
       </div>
       <p className={s.hint}>
         {members.length > 1

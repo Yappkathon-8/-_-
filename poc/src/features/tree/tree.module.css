@@ -143,7 +143,7 @@
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.3),
     0 3px 0 var(--berry-600),
-    0 14px 26px -10px rgba(176, 37, 56, 0.7);
+    0 14px 26px -10px color-mix(in srgb, var(--berry-600) 70%, transparent);
 }
 
 /* ───────── 시트 공통 ───────── */
@@ -319,12 +319,12 @@
   font-weight: 800;
 }
 .countM {
-  background: rgba(134, 191, 232, 0.28);
-  color: #2a5f86;
+  background: color-mix(in srgb, var(--sky) 28%, transparent);
+  color: color-mix(in srgb, var(--sky) 40%, var(--ink));
 }
 .countF {
-  background: rgba(255, 159, 182, 0.3);
-  color: #a13a58;
+  background: color-mix(in srgb, var(--blush) 30%, transparent);
+  color: color-mix(in srgb, var(--berry) 70%, var(--ink));
 }
 .countUnknown {
   background: var(--wool);
@@ -431,6 +431,24 @@
 .chatHintWarn {
   color: var(--berry-600);
   font-weight: 700;
+}
+/* 합석 중이라 채팅을 걸 수 없을 때 한 줄 */
+.chatHintJoined {
+  color: var(--ink);
+  font-weight: 700;
+}
+/* 합석 중 표시 (2차 수정사항) */
+.joinedBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 /* ───────── 쪽지 ───────── */
@@ -593,13 +611,169 @@
   font-weight: 700;
   white-space: nowrap;
 }
-.select {
-  width: auto;
-  min-width: 0;
-  flex: 0 1 190px;
-  min-height: 44px;
-  padding-top: 8px;
-  padding-bottom: 8px;
+/* ───────── 받는 테이블: 매장 평면도 ───────── */
+
+.toBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.noTarget {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.noTargetOn {
+  background: var(--berry);
+  color: #fff;
+  box-shadow: none;
+}
+.floor {
+  position: relative;
+  width: 100%;
+  border-radius: var(--r-l);
+  background:
+    radial-gradient(circle, var(--line) 1.2px, transparent 1.7px) 0 0 / 18px 18px,
+    var(--wool);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.floorTree {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--pine);
+  transform: translate(-50%, -50%);
+  box-shadow: var(--shadow-1);
+  pointer-events: none;
+}
+.spot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    inset 0 0 0 2px var(--line),
+    var(--shadow-1);
+  transition: transform 0.12s ease;
+}
+.spot:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.94);
+}
+.spotRound {
+  border-radius: 50%;
+}
+.spotBar {
+  width: 58px;
+  border-radius: 999px;
+}
+.spotOn {
+  background: var(--berry);
+  color: #fff;
+  box-shadow:
+    0 0 0 3px var(--wool),
+    0 0 0 5px var(--berry);
+}
+.spotMine {
+  background: var(--pine);
+  color: #fff;
+  box-shadow: none;
+}
+.spotEmpty {
+  background: transparent;
+  color: var(--ink-3);
+  box-shadow: none;
+  border: 2px dashed var(--stitch);
+}
+.spot:disabled {
+  cursor: default;
+}
+.spotTag,
+.spotBusy {
+  position: absolute;
+  left: 50%;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.spotTag {
+  top: -10px;
+  background: var(--surface);
+  color: var(--pine);
+  box-shadow: inset 0 0 0 1.5px var(--pine);
+}
+.spotBusy {
+  bottom: -10px;
+  background: var(--gold);
+  color: var(--ink);
+}
+.spotDot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--surface);
+}
+.offPlan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.floorLegend {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+.floorLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.floorLegend svg {
+  color: var(--pine);
+}
+.legendOpen,
+.legendEmpty {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+.legendOpen {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--ink-3);
+}
+.legendEmpty {
+  border: 1.5px dashed var(--stitch);
 }
 .papers {
   display: flex;
@@ -687,6 +861,12 @@
 .pickWho b {
   font-size: 16px;
   font-weight: 800;
+}
+.pickName {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .pickMore {
   flex: none;

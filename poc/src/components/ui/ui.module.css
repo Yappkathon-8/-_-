@@ -146,14 +146,23 @@
     padding-bottom: 26px;
   }
 }
-/* 시트 윗단 손잡이 */
+/* 시트 윗단 손잡이 — 끌어 내리면 닫힌다 */
 .sheetFur {
   position: sticky;
   top: 0;
   z-index: 2;
-  height: 22px;
-  margin: 0 -20px 6px;
+  height: 28px;
+  margin: 0 -20px 2px;
   background: var(--bg);
+  touch-action: none;
+  cursor: grab;
+}
+.sheetDragging {
+  transition: none !important;
+  animation: none;
+}
+.sheet {
+  transition: transform 0.2s ease;
 }
 .grab {
   position: absolute;
@@ -171,6 +180,7 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 14px;
+  touch-action: none;
 }
 .sheetTitle {
   font-family: var(--font-body);

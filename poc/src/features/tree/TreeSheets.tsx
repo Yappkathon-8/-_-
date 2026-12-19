@@ -1,17 +1,18 @@
-// 트리 화면의 시트들 — 쪽지 보기, 쪽지 모아보기, 쪽지 쓰기, AI 산타. (오너먼트 시트는 TableSheet.tsx)
+// 트리 화면의 시트들 — 쪽지 보기, 쪽지 모아보기, 쪽지 쓰기(받는 테이블은 매장 평면도에서), AI 산타. (오너먼트 시트는 TableSheet.tsx)
 
-import { Flag, Send, Sparkles } from 'lucide-react'
+import { Flag, Send, Sparkles, TreePine } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { noteSuggestions, santaRecommend } from '../../ai'
 import { Mark } from '../../components/mark/Mark'
-import { Button, Empty, Segmented, Sheet, cx, inputClass } from '../../components/ui'
+import { Button, Empty, Segmented, Sheet, cx } from '../../components/ui'
 import { NOTE_PAPERS, NOTE_PROMPTS, colorName, paperStyle } from '../../data/catalog'
 import { DEFAULT_POLICY, NOTE_MAX } from '../../domain/policy'
-import type { Group, NotePaper, TreeNote } from '../../domain/types'
+import { isJoined } from '../../domain/selectors'
+import type { Group, NotePaper, TableSpot, TreeNote } from '../../domain/types'
 import { ago, useNow } from '../../lib/time'
 import { toast } from '../../lib/toast'
 import { actions, useDB } from '../../store/useDB'
-import { ChatAction, Headcount, TableAvatar } from './TableSheet'
+import { ChatAction, Headcount, JoinedBadge, TableAvatar } from './TableSheet'
 import s from './tree.module.css'
 
 // ───────── 쪽지 한 장 (쪽지 위 글씨만 손글씨) ─────────
@@ -177,9 +178,8 @@ function ComposeForm({
   const [text, setText] = useState('')
   const [paper, setPaper] = useState<NotePaper>('kraft')
   const [author, setAuthor] = useState<'anon' | 'table'>('anon')
-  const [to, setTo] = useState<string>(initialTo != null ? String(initialTo) : '')
-  const others = groups.filter((g) => g.id !== me.id)
-  const target = to ? others.find((g) => g.tableNo === Number(to)) : undefined
+  const [to, setTo] = useState<number | undefined>(initialTo)
+  const target = to != null ? groups.find((g) => g.id !== me.id && g.tableNo === to) : undefined
 
   // AI 추천 + 예시 문구를 한 줄로. 모르는 정보(빈 분위기, 모르는 옷차림)로 지어낸 문구는 뺀다.
   const chips = useMemo(() => {
@@ -271,19 +271,7 @@ function ComposeForm({
         />
       </div>
 
-      <div className={s.row}>
-        <label className={s.rowLabel} htmlFor="tree-to">
-          받는 테이블
-        </label>
-        <select id="tree-to" className={cx(inputClass, s.select)} value={to} onChange={(e) => setTo(e.target.value)}>
-          <option value="">지목 안 함</option>
-          {others.map((g) => (
-            <option key={g.id} value={g.tableNo}>
-              {g.tableNo}번 테이블
-            </option>
-          ))}
-        </select>
-      </div>
+      <FloorPicker me={me} groups={groups} value={target?.tableNo} onChange={setTo} />
       {target && <p className={s.subNote}>{target.tableNo}번 테이블 폰에 진동과 알림이 가요.</p>}
 
       <div className={s.actions}>
@@ -296,6 +284,133 @@ function ComposeForm({
           <span className={s.newBadge}>NEW</span>
         </Button>
       </div>
+    </div>
+  )
+}
+
+// ───────── 받는 테이블: 매장 평면도 (2차 수정사항: 쪽지 걸기 전에 테이블 번호를 한눈에) ─────────
+// 위에서 내려다본 매장. 트리가 안쪽 벽에 서 있고, 손님이 앉은 테이블만 고를 수 있다.
+// 합석 중인 테이블에도 쪽지는 걸 수 있다 (쪽지는 무료이고 모두가 보는 공개 쪽지라서).
+
+const NO_TABLES: TableSpot[] = []
+const EDGE = 1.6 // 평면 가장자리 여백(m)
+
+function FloorPicker({
+  me,
+  groups,
+  value,
+  onChange,
+}: {
+  me: Group
+  /** 참여 중인 테이블 (우리 포함) */
+  groups: Group[]
+  value?: number
+  onChange: (tableNo: number | undefined) => void
+}) {
+  const db = useDB((st) => st.db)
+  const store = db.stores[me.storeId]
+  const tables = store?.tables ?? NO_TABLES
+  const tree = store?.treeSpot
+  const byNo = useMemo(() => new Map(groups.map((g) => [g.tableNo, g])), [groups])
+  const joined = useMemo(() => new Set(groups.filter((g) => isJoined(db, g.id)).map((g) => g.id)), [db, groups])
+
+  // 매장 평면(가로 14m × 세로 10m)을 기본으로, 밖에 놓인 테이블이 있으면 넓힌다
+  const box = useMemo(() => {
+    let x0 = -7
+    let x1 = 7
+    let z0 = -5
+    let z1 = 5
+    for (const p of tree ? [...tables, tree] : tables) {
+      x0 = Math.min(x0, p.x - EDGE)
+      x1 = Math.max(x1, p.x + EDGE)
+      z0 = Math.min(z0, p.z - EDGE)
+      z1 = Math.max(z1, p.z + EDGE)
+    }
+    return { x0, z0, w: x1 - x0, h: z1 - z0 }
+  }, [tables, tree])
+  const at = (p: { x: number; z: number }) => ({ left: `${((p.x - box.x0) / box.w) * 100}%`, top: `${((p.z - box.z0) / box.h) * 100}%` })
+
+  // 평면에 자리가 없는 테이블 번호(테이블 수를 줄인 뒤 남은 손님 등)는 아래에 칩으로
+  const offPlan = groups.filter((g) => g.id !== me.id && !tables.some((t) => t.no === g.tableNo))
+  const pick = (no: number) => onChange(value === no ? undefined : no)
+
+  return (
+    <div className={s.toBlock} role="radiogroup" aria-labelledby="tree-to">
+      <div className={s.row}>
+        <span className={s.rowLabel} id="tree-to">
+          받는 테이블
+        </span>
+        <button role="radio" aria-checked={value == null} className={cx(s.noTarget, value == null && s.noTargetOn)} onClick={() => onChange(undefined)}>
+          지목 안 함
+        </button>
+      </div>
+
+      {tables.length > 0 && (
+        <div className={s.floor} style={{ aspectRatio: `${box.w} / ${box.h}` }}>
+          {tree && (
+            <span className={s.floorTree} style={at(tree)} aria-hidden>
+              <TreePine size={22} />
+            </span>
+          )}
+          {tables.map((t) => {
+            const g = byNo.get(t.no)
+            const mine = g?.id === me.id
+            const open = !!g && !mine
+            const on = open && value === t.no
+            const busy = !!g && joined.has(g.id)
+            const label = `${t.no}번 테이블${mine ? ', 우리 테이블' : !g ? ', 빈 자리' : ''}${busy ? ', 합석 중' : ''}`
+            return (
+              <button
+                key={t.no}
+                role="radio"
+                aria-checked={on}
+                aria-label={label}
+                disabled={!open}
+                className={cx(
+                  s.spot,
+                  t.shape === 'round' && s.spotRound,
+                  t.shape === 'bar' && s.spotBar,
+                  !g && s.spotEmpty,
+                  mine && s.spotMine,
+                  on && s.spotOn,
+                )}
+                style={at(t)}
+                onClick={() => pick(t.no)}
+              >
+                {mine && <span className={s.spotTag}>우리</span>}
+                <span className="num">{t.no}</span>
+                {g && !mine && <span className={s.spotDot} style={{ background: g.ornament.color }} aria-hidden />}
+                {busy && <span className={s.spotBusy}>합석 중</span>}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {offPlan.length > 0 && (
+        <div className={s.offPlan}>
+          {offPlan.map((g) => (
+            <button key={g.id} role="radio" aria-checked={value === g.tableNo} className={cx(s.noTarget, value === g.tableNo && s.noTargetOn)} onClick={() => pick(g.tableNo)}>
+              {g.tableNo}번{joined.has(g.id) ? ' · 합석 중' : ''}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <p className={s.floorLegend} aria-hidden>
+        <span>
+          <i className={s.legendOpen} />
+          손님 있는 테이블
+        </span>
+        <span>
+          <i className={s.legendEmpty} />
+          빈 자리
+        </span>
+        <span>
+          <TreePine size={14} />
+          트리
+        </span>
+      </p>
     </div>
   )
 }
@@ -395,7 +510,10 @@ function SantaBody({
                   <span className={s.rank}>{i + 1}</span>
                   <TableAvatar group={g} small />
                   <span className={s.pickWho}>
-                    <b>{g.tableNo}번 테이블</b>
+                    <span className={s.pickName}>
+                      <b>{g.tableNo}번 테이블</b>
+                      {g.active && <JoinedBadge groupId={g.id} />}
+                    </span>
                     <Headcount group={g} />
                   </span>
                   <span className={s.pickMore}>소개 보기</span>

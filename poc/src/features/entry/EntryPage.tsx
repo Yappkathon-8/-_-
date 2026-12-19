@@ -5,7 +5,7 @@
 // 결정: 테이블 하나 = 그룹 하나. 이미 등록된 테이블이면 같은 테이블 일행으로 함께 쓴다.
 
 import { Gift, TriangleAlert, Users } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { IS_DEMO, IS_LIVE } from '../../app/mode'
 import { Mark } from '../../components/mark/Mark'
@@ -75,13 +75,21 @@ export function EntryPage() {
       </Problem>
     )
   }
-  // 이 폰이 이미 이 테이블이면 바로 트리로
-  if (me && me.storeId === store.id && me.tableNo === tableNo) return <Navigate to={`/s/${store.id}/tree`} replace />
+  // 이 폰이 이미 이 테이블이면 바로 트리로. 방금 등록했다면 쪽지 쓰기를 열어 둔다 (예원: 등록하면 바로 쪽지)
+  if (me && me.storeId === store.id && me.tableNo === tableNo)
+    return <Navigate to={`/s/${store.id}/tree${composeNext ? '?compose=1' : ''}`} replace />
   return <Entry key={`${store.id}-${tableNo}`} store={store} tableNo={tableNo} me={me} occupant={occupant} />
 }
 
+/** 방금 '등록하기'를 눌렀는지. 등록하면 이 화면이 다시 그려지며 위의 Navigate 가 먼저 트리로 보내기 때문에 여기서 표시해 둔다. */
+let composeNext = false
+
 function Entry({ store, tableNo, me, occupant }: { store: Store; tableNo: number; me?: Group; occupant?: Group }) {
   const nav = useNavigate()
+  useEffect(() => {
+    composeNext = false
+  }, [])
+
   // 등록하면 걸릴 오너먼트를 미리 골라 화면에 그대로 보여준다
   const [ornament] = useState(randomOrnament)
   const shown = occupant?.ornament ?? ornament
@@ -89,8 +97,10 @@ function Entry({ store, tableNo, me, occupant }: { store: Store; tableNo: number
   const credits = store.policy.entryCredits
 
   const register = () => {
+    composeNext = true
     const r = actions.joinTable(store.id, tableNo, oneTapProfile(ornament))
     if (!r.ok) {
+      composeNext = false
       toast(r.error, 'error')
       return
     }

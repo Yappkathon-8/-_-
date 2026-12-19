@@ -8,6 +8,7 @@ import { MESSAGE_MAX, NOTE_MAX, POLICY_LIMITS } from './policy'
 import type {
   ActivityKind,
   ChatRoom,
+  Match,
   Coupon,
   CouponKind,
   CouponTemplate,
@@ -137,6 +138,9 @@ export function leaveTable(d: DB, groupId: GroupId, now: number): Result {
   for (const r of Object.values(d.requests)) {
     if (r.status === 'pending' && (r.from === groupId || r.to === groupId)) r.status = 'cancelled'
   }
+  for (const m of Object.values(d.matches)) {
+    if (!m.endedAt && (m.a === groupId || m.b === groupId)) m.endedAt = now
+  }
   for (const room of Object.values(d.rooms)) {
     if (room.status === 'open' && (room.a === groupId || room.b === groupId)) {
       room.status = 'ended'
@@ -219,6 +223,15 @@ export function reportNote(d: DB, noteId: string): Result {
  * 신청하면 크레딧이 들어가고 바로 두 테이블만 보는 채팅방이 열린다. 상대 폰에는 진동·알림이 간다.
  * 돌려주는 값은 채팅방 id.
  */
+/** 지금 합석 중인 매칭 (2차 수정사항: 합석 중인 테이블에는 채팅을 걸 수 없다) */
+export function activeMatch(d: DB, groupId: GroupId): Match | undefined {
+  for (const m of Object.values(d.matches)) {
+    if (m.endedAt || (m.a !== groupId && m.b !== groupId)) continue
+    if (d.groups[m.a]?.active && d.groups[m.b]?.active) return m
+  }
+  return undefined
+}
+
 export function requestChat(d: DB, args: { from: GroupId; to: GroupId }, now: number): Result<string> {
   const a = d.groups[args.from]
   const b = d.groups[args.to]
@@ -226,6 +239,8 @@ export function requestChat(d: DB, args: { from: GroupId; to: GroupId }, now: nu
   if (!b || !b.active) return fail('no-target', '상대 테이블이 지금 참여 중이 아니에요.')
   if (a.id === b.id) return fail('self', '우리 테이블에는 신청할 수 없어요.')
   if (a.storeId !== b.storeId) return fail('other-store', '같은 매장 안의 테이블에만 신청할 수 있어요.')
+  if (activeMatch(d, a.id)) return fail('joined-self', '합석 중에는 다른 테이블에 채팅을 걸 수 없어요. 합석을 끝내면 다시 걸 수 있어요.')
+  if (activeMatch(d, b.id)) return fail('joined', `${t(b.tableNo)}은 지금 합석 중이에요.`)
   const existing = openRoomBetween(d, a.id, b.id)
   if (existing) return fail('open', '이미 대화 중인 테이블이에요. 채팅 목록에서 이어서 이야기해요.')
   const policy = d.stores[a.storeId].policy
@@ -427,6 +442,20 @@ function issueCoupon(
 
 // ───────────────────────── 2차 송객 (초안·시우) ─────────────────────────
 
+
+/** 합석 끝내기 (2차 수정사항). 두 테이블 중 누구나 누를 수 있고, 끝나면 다시 다른 테이블과 채팅할 수 있다. */
+export function endMatch(d: DB, args: { matchId: string; by: GroupId }, now: number): Result {
+  const m = d.matches[args.matchId]
+  if (!m) return fail('no-match', '합석 기록을 찾을 수 없어요.')
+  if (m.a !== args.by && m.b !== args.by) return fail('forbidden', '합석한 테이블만 끝낼 수 있어요.')
+  if (m.endedAt) return fail('ended', '이미 끝난 합석이에요.')
+  m.endedAt = now
+  const by = d.groups[args.by]
+  const other = args.by === m.a ? m.b : m.a
+  notify(d, other, 'matched', `${t(by?.tableNo ?? 0)}이 합석을 끝냈어요`, '이제 다른 테이블과 다시 채팅할 수 있어요.', now, false, { matchId: m.id })
+  pushEvent(d, m.storeId, 'match', `${t(by?.tableNo ?? 0)}과 ${t(d.groups[other]?.tableNo ?? 0)}의 합석이 끝났어요`, now)
+  return ok(undefined)
+}
 export function chooseSecondStore(
   d: DB,
   args: { matchId: string; by: GroupId; storeId: StoreId },

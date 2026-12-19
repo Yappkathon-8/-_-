@@ -20,6 +20,7 @@ export const OPS = {
   sendMessage: (d: DB, a: { roomId: string; from: GroupId; text: string }, now: number) => L.sendMessage(d, a, now),
   pressJoin: (d: DB, a: { roomId: string; by: GroupId }, now: number) => L.pressJoin(d, a, now),
   chooseSecondStore: (d: DB, a: { matchId: string; by: GroupId; storeId: StoreId }, now: number) => L.chooseSecondStore(d, a, now),
+  endMatch: (d: DB, a: { matchId: string; by: GroupId }, now: number) => L.endMatch(d, a, now),
   redeemCoupon: (d: DB, a: { code: string; storeId: StoreId }, now: number) => L.redeemCoupon(d, a, now),
   staffOrder: (d: DB, a: { storeId: StoreId; tableNo: number; items: OrderLine[] }, now: number) => L.staffOrder(d, a, now),
   updatePolicy: (d: DB, a: { storeId: StoreId; patch: Partial<Policy> }) => L.updatePolicy(d, a.storeId, a.patch),

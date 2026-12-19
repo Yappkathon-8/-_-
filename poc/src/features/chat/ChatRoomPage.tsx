@@ -10,13 +10,13 @@ import { Mark } from '../../components/mark/Mark'
 import { Button, ButtonLink, Empty, Sheet, cx, inputClass } from '../../components/ui'
 import { questionById } from '../../data/catalog'
 import { DEFAULT_POLICY, MESSAGE_MAX } from '../../domain/policy'
-import { openRoomWith, otherSide } from '../../domain/selectors'
+import { activeMatchOf, isJoined, openRoomWith, otherSide } from '../../domain/selectors'
 import type { ChatMessage, ChatRoom, Coupon, Group, Match } from '../../domain/types'
 import { toast } from '../../lib/toast'
 import { safeSession } from '../../store/persist'
 import { actions, useDB, useMe } from '../../store/useDB'
 import { Celebration } from './Celebration'
-import { Appeal, Contacts, People, TableAvatar, TableLine, TimerRing, useHasSecondStore } from './parts'
+import { Appeal, Contacts, EndMatch, People, TableAvatar, TableLine, TimerRing, useHasSecondStore } from './parts'
 import p from './parts.module.css'
 import s from './room.module.css'
 
@@ -241,7 +241,7 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
         )}
 
         {match ? (
-          <MatchedBar match={match} base={base} secondTo={secondTo} />
+          <MatchedBar match={match} meId={me.id} base={base} secondTo={secondTo} />
         ) : open ? (
           <JoinBar room={room} meId={me.id} otherId={otherId} />
         ) : null}
@@ -281,7 +281,9 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
             </p>
             {match ? (
               <p className={s.endedText}>
-                즐거운 합석 되세요! {secondTo ? '쿠폰과 2차 가게는 위 버튼에서 볼 수 있어요.' : '쿠폰은 위 버튼에서 볼 수 있어요.'}
+                {match.endedAt
+                  ? '합석이 끝났어요. 이제 두 테이블 모두 다른 테이블과 다시 채팅할 수 있어요.'
+                  : `즐거운 합석 되세요! ${secondTo ? '쿠폰과 2차 가게는 위 버튼에서 볼 수 있어요.' : '쿠폰은 위 버튼에서 볼 수 있어요.'}`}
               </p>
             ) : other ? (
               <Again me={me} other={other} base={base} storeId={storeId} />
@@ -408,14 +410,18 @@ function JoinBar({ room, meId, otherId }: { room: ChatRoom; meId: string; otherI
   )
 }
 
-function MatchedBar({ match, base, secondTo }: { match: Match; base: string; secondTo: string | undefined }) {
+function MatchedBar({ match, meId, base, secondTo }: { match: Match; meId: string; base: string; secondTo: string | undefined }) {
   return (
     <div className={s.matched}>
-      <p className={s.matchedTitle}>
-        <Heart fill="currentColor" strokeWidth={0} aria-hidden />
-        합석 성공
-        <Mark items={['D6', 'W8']} />
-      </p>
+      <div className={s.matchedHead}>
+        <p className={s.matchedTitle}>
+          <Heart fill="currentColor" strokeWidth={0} aria-hidden />
+          합석 성공
+          <Mark items={['D6', 'W8']} />
+        </p>
+        {/* 2차 수정사항: 합석 끝내기 → 두 테이블 모두 다시 다른 테이블과 채팅할 수 있다 */}
+        <EndMatch match={match} meId={meId} />
+      </div>
       <div className={cx(s.matchedBtns, !secondTo && s.matchedOne)}>
         <ButtonLink to={`${base}/coupons`} icon={<TicketIcon />}>
           쿠폰 보기
@@ -443,6 +449,15 @@ function Again({ me, other, base, storeId }: { me: Group; other: Group; base: st
   const cost = (db.stores[storeId]?.policy ?? DEFAULT_POLICY).chatCost
   if (!other.active) return <p className={s.endedText}>상대 테이블이 퇴장해서 다시 채팅을 걸 수 없어요.</p>
   const fresh = openRoomWith(db, me.id, other.id)
+  // 합석 규칙: 합석 중인 테이블은 채팅을 걸 수도 받을 수도 없다 (2차 수정사항)
+  const mine = activeMatchOf(db, me.id)
+  const blocked = mine
+    ? otherSide(mine, me.id) === other.id
+      ? '지금 이 테이블과 합석 중이에요.'
+      : '합석 중에는 다른 테이블에 채팅을 걸 수 없어요. 합석을 끝내면 다시 걸 수 있어요.'
+    : isJoined(db, other.id)
+      ? '지금 합석 중인 테이블이에요. 합석이 끝나면 다시 채팅을 걸 수 있어요.'
+      : undefined
   if (fresh) {
     return (
       <ButtonLink to={`${base}/chat/${fresh.id}`} variant="berry" icon={<MessageCircleHeart />}>
@@ -460,11 +475,12 @@ function Again({ me, other, base, storeId }: { me: Group; other: Group; base: st
   return (
     <>
       <p className={s.endedText}>
-        {short
-          ? `크레딧이 모자라요. 채팅 1회에 ${cost}크레딧이 필요해요. 술이나 안주를 주문하면 직원이 크레딧을 넣어줘요.`
-          : `다시 이야기하려면 채팅을 새로 걸어요. 크레딧 ${cost}개가 들어가요.`}
+        {blocked ??
+          (short
+            ? `크레딧이 모자라요. 채팅 1회에 ${cost}크레딧이 필요해요. 술이나 안주를 주문하면 직원이 크레딧을 넣어줘요.`
+            : `다시 이야기하려면 채팅을 새로 걸어요. 크레딧 ${cost}개가 들어가요.`)}
       </p>
-      <Button variant="berry" icon={<MessageCircleHeart />} onClick={again} disabled={short}>
+      <Button variant="berry" icon={<MessageCircleHeart />} onClick={again} disabled={short || !!blocked}>
         다시 채팅 걸기 (크레딧 {cost})
       </Button>
     </>

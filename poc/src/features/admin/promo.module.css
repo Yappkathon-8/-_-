@@ -319,7 +319,7 @@
 }
 .medal {
   --c: var(--berry);
-  --hi: #ff8a97;
+  --hi: #ff6b6b;
   --lo: var(--berry-600);
   position: relative;
   isolation: isolate;

@@ -238,6 +238,8 @@ export interface Match {
   at: number
   /** 2차 가게 선택 (초안·시우) */
   second?: { storeId: StoreId; by: GroupId; at: number }
+  /** 2차 수정사항: 합석이 끝난 시각 (합석 끝내기 또는 한쪽 테이블 나가기). 없으면 합석 중 */
+  endedAt?: number
 }
 
 export type CouponKind = 'match' | 'welcome'

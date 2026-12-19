@@ -112,7 +112,7 @@ export function ScreenPage() {
             <Snowflake size={22} aria-hidden />
           </span>
           <div>
-            <p className={css.event}>{store.event.active ? store.event.name : '테이블 트리'}</p>
+            <p className={css.event}>{store.event.active ? store.event.name : '술로지옥'}</p>
             <h1 className={`display ${css.storeName}`}>{store.name}</h1>
           </div>
         </header>

@@ -20,8 +20,8 @@ export function PocBar() {
 
   return (
     <header className={s.bar}>
-      <Link to="/" className={s.brand} aria-label="테이블 트리 홈">
-        <span className={s.brandName}>테이블 트리</span>
+      <Link to="/" className={s.brand} aria-label="술로지옥 홈">
+        <span className={s.brandName}>술로지옥</span>
         <span className={s.poc}>PoC</span>
       </Link>
       <nav className={s.nav} aria-label="PoC 화면 전환">

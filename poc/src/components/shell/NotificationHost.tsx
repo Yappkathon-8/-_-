@@ -88,7 +88,7 @@ export function NotificationHost() {
                 <NotiIcon kind={n.kind} />
               </span>
               <span>
-                <span className={s.pushApp}>테이블 트리</span>
+                <span className={s.pushApp}>술로지옥</span>
                 <span className={s.pushTitle} style={{ display: 'block' }}>
                   {n.title}
                 </span>

@@ -206,6 +206,16 @@ export function TableQrPage() {
         </div>
       </header>
 
+      <section className="patch section" aria-label="QR은 이렇게 써요">
+        <h2>실제 매장에서는 이렇게 써요</h2>
+        <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 6, color: 'var(--ink-2)', fontSize: 15 }}>
+          <li>사장님이 매장용 화면(이벤트·매장 설정)에서 테이블별 QR을 인쇄해 각 테이블에 붙여요. 기존 테이블오더 QR 옆에 함께 두면 돼요.</li>
+          <li>손님은 자리에 앉아 폰 카메라로 QR을 찍어요. 앱 설치 없이 바로 그 테이블로 등록되고 트리가 열려요.</li>
+          <li>같은 테이블 일행은 같은 QR을 찍으면 한 테이블로 함께 써요.</li>
+        </ol>
+        <p style={{ margin: 0, color: 'var(--ink-3)', fontSize: 13 }}>이 페이지는 행사장과 심사용으로 모든 테이블의 QR을 모아 둔 화면이에요.</p>
+      </section>
+
       <ul className={s.grid}>
         {nos.map((no) => {
           const busy = joined.has(no)

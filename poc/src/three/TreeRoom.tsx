@@ -26,7 +26,7 @@ export function TreeRoom({ mood = 'day' }: { mood?: 'day' | 'night' }) {
       {/* 아랫벽 판넬 */}
       <mesh position={[0, 0.7, 0]}>
         <cylinderGeometry args={[R - 0.04, R - 0.04, 1.4, 72, 1, true]} />
-        <meshStandardMaterial color={night ? '#3d2118' : '#f2b9a8'} side={THREE.BackSide} roughness={0.9} />
+        <meshStandardMaterial color={night ? '#3d2118' : '#e9d9c6'} side={THREE.BackSide} roughness={0.9} />
       </mesh>
       {/* 크림색 몰딩 */}
       <mesh position={[0, 1.42, 0]} rotation={[Math.PI / 2, 0, 0]}>

@@ -12,7 +12,7 @@ import { couponsOf, matchesOf, otherSide, roomsOf } from '../../domain/selectors
 import type { ChatRoom, Coupon, DB, Group, Match } from '../../domain/types'
 import { hm } from '../../lib/time'
 import { useDB, useMe } from '../../store/useDB'
-import { TableAvatar, useHasSecondStore } from './parts'
+import { EndMatch, TableAvatar, useHasSecondStore } from './parts'
 import p from './parts.module.css'
 import s from './list.module.css'
 import { withRo } from './text'
@@ -186,8 +186,11 @@ function OpenRoomRow({ room, me, other, to }: { room: ChatRoom; me: Group; other
   const theyJoined = !!room.join[otherId]
   const iJoined = !!room.join[me.id]
   const fresh = theyStarted && !room.messages.some((m) => m.from === me.id)
+  const matchEnded = useDB((st) => !!(room.matchId && st.db.matches[room.matchId]?.endedAt))
   const flag = room.matchId
-    ? { text: '합석 확정', cls: s.flagPine }
+    ? matchEnded
+      ? { text: '합석 끝남', cls: undefined }
+      : { text: '합석 확정', cls: s.flagPine }
     : theyJoined && !iJoined
       ? { text: '합석하자고 했어요', cls: s.flagHot }
       : iJoined
@@ -280,6 +283,11 @@ function MatchCard({
             2차 가게 고르기
           </ButtonLink>
         )}
+      </div>
+
+      {/* 2차 수정사항: 합석 끝내기 (끝난 합석은 '합석 끝남 · 시각') */}
+      <div className={s.matchFoot}>
+        <EndMatch match={match} meId={me.id} />
       </div>
     </li>
   )

@@ -5,15 +5,17 @@
 //   <TimerRing from={a} until={b} />     남은 시간 링
 //   <Contacts meId={id} other={g} />     공개 범위에 맞춘 연락처 (시우 W6)
 //   useHasSecondStore(storeId)           2차로 갈 다른 제휴 매장이 있는지 (라이브는 얍식당 한 곳이라 없다)
+//   <EndMatch match={m} meId={id} />     합석 끝내기(확인 시트) 또는 '합석 끝남 · 시각'
 
-import { AtSign, Cake, Link as LinkIcon, Phone } from 'lucide-react'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { AtSign, Cake, DoorOpen, Link as LinkIcon, Phone } from 'lucide-react'
+import { useCallback, useState, type CSSProperties, type ReactNode } from 'react'
 import { Mark } from '../../components/mark/Mark'
-import { TableTag, cx } from '../../components/ui'
+import { Button, Sheet, TableTag, cx } from '../../components/ui'
 import { canSee, relation, visibleMeta, type Relation } from '../../domain/selectors'
-import type { Group, GroupId, MetaKey } from '../../domain/types'
-import { clock, useNow } from '../../lib/time'
-import { useDB } from '../../store/useDB'
+import type { Group, GroupId, Match, MetaKey } from '../../domain/types'
+import { clock, hm, useNow } from '../../lib/time'
+import { toast } from '../../lib/toast'
+import { actions, useDB } from '../../store/useDB'
 import s from './parts.module.css'
 
 // ───────── 2차로 갈 다른 매장 ─────────
@@ -199,5 +201,47 @@ export function Contacts({ meId, other, title }: { meId: GroupId; other: Group; 
       )}
       <p className={s.contactsNote}>{contactsNote(rel, any)} 공개 범위는 각 테이블이 직접 정해요.</p>
     </div>
+  )
+}
+
+// ───────── 합석 끝내기 (2차 수정사항) ─────────
+
+/** 합석 중이면 '합석 끝내기' 버튼(누르면 확인 시트), 끝난 합석이면 '합석 끝남 · 시각'. */
+export function EndMatch({ match, meId, className }: { match: Match; meId: GroupId; className?: string }) {
+  const [ask, setAsk] = useState(false)
+  const close = useCallback(() => setAsk(false), [])
+  if (match.endedAt) {
+    return (
+      <p className={cx(s.matchOver, className)}>
+        합석 끝남 · <span className="num">{hm(match.endedAt)}</span>
+      </p>
+    )
+  }
+  const end = () => {
+    const r = actions.endMatch(match.id, meId)
+    if (!r.ok) {
+      toast(r.error, 'error')
+      return
+    }
+    setAsk(false)
+    toast('합석을 끝냈어요. 다시 다른 테이블과 채팅할 수 있어요.', 'success')
+  }
+  return (
+    <>
+      <Button className={cx(s.endBtn, className)} icon={<DoorOpen />} onClick={() => setAsk(true)}>
+        합석 끝내기
+      </Button>
+      <Sheet open={ask} onClose={close} title="합석을 끝낼까요?">
+        <div className={s.endSheet}>
+          <p className={s.endCopy}>합석이 끝나면 두 테이블 모두 다시 다른 테이블과 채팅할 수 있어요. 테이블을 나가도 합석이 끝나요.</p>
+          <Button variant="berry" block icon={<DoorOpen />} onClick={end}>
+            합석 끝내기
+          </Button>
+          <Button variant="ghost" block onClick={close}>
+            계속 합석할게요
+          </Button>
+        </div>
+      </Sheet>
+    </>
   )
 }

@@ -13,7 +13,7 @@ import { setOpSender, useDB } from './useDB'
 export const LIVE_API = '/api/live'
 
 export type LiveStatus = 'connecting' | 'online' | 'offline'
-export const useLive = create<{ status: LiveStatus }>(() => ({ status: 'connecting' }))
+export const useLive = create<{ status: LiveStatus; ready: boolean }>(() => ({ status: 'connecting', ready: false }))
 
 interface Snapshot {
   v: number
@@ -36,6 +36,7 @@ function adopt(j: Snapshot, sentAt: number) {
     version = j.v
     useDB.setState({ db: j.db })
   }
+  if (!useLive.getState().ready) useLive.setState({ ready: true })
 }
 
 function setStatus(status: LiveStatus) {

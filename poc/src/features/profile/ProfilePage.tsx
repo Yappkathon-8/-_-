@@ -1,5 +1,6 @@
 // 내 테이블 (/s/:storeId/me) — 매장 셸 안.
-// 우리 테이블 카드(사진, 번호, 인원, 소개, SNS) + 어필 고치기 → 크레딧(잔액, 내역, 채팅 비용, 주문 적립) → 테이블 나가기.
+// 우리 테이블 카드(사진, 번호, 인원, 소개, SNS) + 어필 고치기 → 아바타 꾸미기(바로 저장)
+// → 크레딧(잔액, 내역, 채팅 비용, 주문 적립) → 테이블 나가기.
 
 import { Camera, LogOut, PenLine } from 'lucide-react'
 import { useCallback, useState } from 'react'
@@ -10,6 +11,7 @@ import type { Group, Store } from '../../domain/types'
 import { useMe, useStore } from '../../store/useDB'
 import { AppealSheet } from '../entry/AppealSheet'
 import { genderCounts } from '../entry/appeal'
+import { AvatarSection, useAvatarDraft } from './AvatarSection'
 import { CreditsSection } from './CreditsSection'
 import { LeaveSheet } from './LeaveSheet'
 import s from './profile.module.css'
@@ -28,13 +30,28 @@ function MyTable({ me, store }: { me: Group; store: Store }) {
   const [leave, setLeave] = useState(false)
   const closeAppeal = useCallback(() => setAppeal(false), [])
   const closeLeave = useCallback(() => setLeave(false), [])
+  const avatar = useAvatarDraft(me)
+  // 시트는 열릴 때의 멤버로 시작하니, 기다리던 아바타 저장을 먼저 보낸다
+  const openAppeal = () => {
+    avatar.flush()
+    setAppeal(true)
+  }
 
   return (
     <div className="page">
-      <TableCard me={me} store={store} onEdit={() => setAppeal(true)} />
+      <TableCard me={me} store={store} onEdit={openAppeal} />
+      <AvatarSection avatar={avatar} covered={appeal || leave} onSetHeadcount={openAppeal} />
       <CreditsSection me={me} store={store} />
       <section className="section">
-        <Button variant="ghost" block icon={<LogOut />} onClick={() => setLeave(true)}>
+        <Button
+          variant="ghost"
+          block
+          icon={<LogOut />}
+          onClick={() => {
+            avatar.flush()
+            setLeave(true)
+          }}
+        >
           테이블 나가기
         </Button>
       </section>

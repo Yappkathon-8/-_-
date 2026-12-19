@@ -1,10 +1,12 @@
 // 어필하기 모달 (예원 수정사항: 쪽지 아래 '어필하기' → 사진, SNS, 인원, 테이블 번호).
 // 트리 화면과 내 테이블 화면이 같이 쓴다:  <AppealSheet open={open} onClose={() => setOpen(false)} />
 // 꼭 채워야 하는 칸은 없다. 사진, 남/여 인원(매장 성비), 한 줄 소개, SNS 를 먼저 보여주고
-// 관심사, 오늘의 목표, 질문, 아바타는 '더 알려주기'에 접어 둔다.
+// 관심사, 오늘의 목표, 질문은 '더 알려주기'에 접어 둔다.
+// 아바타 꾸미기는 내 테이블 화면으로 옮겼다 (2차 리뷰) — 여기서는 그쪽으로 가는 링크만 둔다.
 
 import { Camera, ChevronDown, Minus, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useId, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Mark } from '../../components/mark/Mark'
 import { Button, Segmented, Sheet, TableTag, cx, inputClass } from '../../components/ui'
 import { GOALS, INTERESTS, QUESTIONS } from '../../data/catalog'
@@ -30,7 +32,7 @@ import {
   toHandle,
 } from './appeal'
 import s from './appeal.module.css'
-import { Chip, OutfitEditor } from './editors'
+import { Chip } from './editors'
 
 export function AppealSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const me = useMe()
@@ -69,15 +71,16 @@ function draftOf(g: Group): Draft {
   }
 }
 
-type MoreTab = 'interests' | 'questions' | 'avatar'
+type MoreTab = 'interests' | 'questions'
 const MORE_TABS: { value: MoreTab; label: string }[] = [
   { value: 'interests', label: '관심사' },
   { value: 'questions', label: '질문' },
-  { value: 'avatar', label: '아바타' },
 ]
 
 function AppealForm({ me, onClose }: { me: Group; onClose: () => void }) {
   const uid = useId()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [d, setD] = useState(() => draftOf(me))
   const [uploading, setUploading] = useState(false)
   const [more, setMore] = useState(false)
@@ -124,8 +127,7 @@ function AppealForm({ me, onClose }: { me: Group; onClose: () => void }) {
     set({ answers: answerOf(qid) === option ? rest : sortAnswers([...rest, { qid, answer: option }]) })
   }
 
-  const save = () => {
-    if (uploading) return
+  const commit = (): boolean => {
     // 사진·SNS 를 지울 때도 빈 값으로 보낸다 (logic.GroupPatch 참고)
     const patch: GroupPatch = {
       photo: d.photo,
@@ -139,10 +141,24 @@ function AppealForm({ me, onClose }: { me: Group; onClose: () => void }) {
     const r = actions.updateGroup(me.id, patch)
     if (!r.ok) {
       toast(r.error, 'error')
-      return
+      return false
     }
     toast('어필을 걸었어요', 'success')
+    return true
+  }
+
+  const save = () => {
+    if (uploading || !commit()) return
     onClose()
+  }
+
+  // 내 테이블의 아바타 꾸미기로. 고친 게 있으면 (예: 인원) 먼저 저장해야 멤버 아바타가 맞게 나온다
+  const goAvatar = () => {
+    if (uploading) return
+    if (JSON.stringify(d) !== JSON.stringify(draftOf(me)) && !commit()) return
+    onClose()
+    const to = `/s/${me.storeId}/me`
+    navigate(`${to}#avatar`, { replace: pathname === to })
   }
 
   return (
@@ -188,7 +204,17 @@ function AppealForm({ me, onClose }: { me: Group; onClose: () => void }) {
             <Stepper value={female} label="여자 인원" onStep={(n) => step('여', n)} />
           </div>
         </section>
-        <p className={cx(s.hint, s.after)}>인원은 매장 성비에 함께 보여요. 멤버마다 아바타도 생겨요.</p>
+        <p className={cx(s.hint, s.after)}>
+          인원은 매장 성비에 함께 보여요. 멤버마다 아바타도 생겨요.
+          {d.members.length > 0 && (
+            <>
+              {' '}
+              <button type="button" className={s.linkBtn} disabled={uploading} onClick={goAvatar}>
+                내 테이블에서 아바타 꾸미기
+              </button>
+            </>
+          )}
+        </p>
 
         {/* 한 줄 소개 (시우 W5) */}
         <section className={cx(s.card, s.field)}>
@@ -320,18 +346,6 @@ function AppealForm({ me, onClose }: { me: Group; onClose: () => void }) {
                 ))}
               </>
             )}
-
-            {tab === 'avatar' &&
-              (d.members.length ? (
-                <>
-                  <p className={s.hint}>
-                    3D 매장에서 이 모습으로 보여요. <Mark items={['S9']} />
-                  </p>
-                  <OutfitEditor members={d.members} onChange={(members) => set({ members })} stageHeight={200} />
-                </>
-              ) : (
-                <p className={s.empty}>위에서 인원을 정하면 멤버마다 아바타를 꾸밀 수 있어요.</p>
-              ))}
           </div>
         )}
       </div>

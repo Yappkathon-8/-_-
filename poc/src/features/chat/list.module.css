@@ -203,6 +203,10 @@
   display: grid;
   gap: 8px;
 }
+.matchFoot {
+  display: flex;
+  justify-content: flex-start;
+}
 .matchActionsTwo {
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 }

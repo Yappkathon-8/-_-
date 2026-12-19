@@ -1,6 +1,8 @@
 // 테이블을 누르면 뜨는 그룹 시트 — 테이블 사진·SNS·인원과 크레딧 채팅 걸기 (성빈 S8 조정, 결정 3·4·7).
 // 수정사항(사용자): 수락·거절 단계가 없다. 채팅을 걸면 크레딧을 쓰고 바로 5분 채팅방이 열린다.
 // 인원은 선택 입력이라 비어 있을 수 있다 → '인원 미정'.
+// 2차 수정사항: 합석 중인 테이블에는 채팅을 걸 수 없고, 우리가 합석 중이면 다른 테이블에 채팅을 걸 수 없다
+// → 채팅 걸기 버튼을 막고 이유를 한 줄로 보여준다. 그래도 실패하면(동기화 지연) requestChat 의 오류를 토스트로 띄운다.
 
 import { AtSign, MessageCircle } from 'lucide-react'
 import { useMemo } from 'react'
@@ -8,7 +10,7 @@ import { useNavigate } from 'react-router-dom'
 import { Mark } from '../../components/mark/Mark'
 import { Button, ButtonLink, Countdown, CreditPill, GenderBar, Sheet } from '../../components/ui'
 import { questionById } from '../../data/catalog'
-import { canSee, openRoomWith, relation, visibleMeta } from '../../domain/selectors'
+import { activeMatchOf, canSee, isJoined, openRoomWith, relation, visibleMeta } from '../../domain/selectors'
 import type { DB, Group, Store } from '../../domain/types'
 import { toast } from '../../lib/toast'
 import { actions, useDB } from '../../store/useDB'
@@ -33,6 +35,7 @@ export function GroupSheet({ db, store, me, groupId, onClose }: Props) {
         g ? (
           <span className={s.sheetTitle}>
             {g.tableNo}번 테이블
+            {isJoined(db, g.id) && <span className={s.joinedTag}>합석 중</span>}
             <Mark items={['S8', 'S9']} />
           </span>
         ) : undefined
@@ -55,6 +58,19 @@ function Body({ db, store, me, g, onClose }: { db: DB; store: Store; me?: Group;
   const sns = g.sns && g.sns.value.trim() && canSee(g.sns.scope, rel) ? g.sns.value.trim() : undefined
   const { chatCost, chatMinutes } = store.policy
   const short = !!me && me.credits < chatCost
+  // 합석 규칙: 우리와 합석 중 / 우리가 다른 테이블과 합석 중 / 상대가 합석 중
+  const theirMatch = activeMatchOf(db, g.id)
+  const withUs = !!me && !!theirMatch && (theirMatch.a === me.id || theirMatch.b === me.id)
+  const blocked =
+    !me || self
+      ? undefined
+      : withUs
+        ? '지금 우리와 합석 중인 테이블이에요'
+        : isJoined(db, me.id)
+          ? '합석 중에는 다른 테이블에 채팅을 걸 수 없어요'
+          : theirMatch
+            ? '지금 합석 중인 테이블이에요'
+            : undefined
 
   const goRoom = (roomId: string) => {
     onClose()
@@ -180,6 +196,13 @@ function Body({ db, store, me, g, onClose }: { db: DB; store: Store; me?: Group;
           <p className={s.hint}>
             지금 이 테이블과 대화 중이에요. 남은 시간 <Countdown until={room.endsAt} />
           </p>
+        </div>
+      ) : blocked ? (
+        <div className={s.ask}>
+          <Button variant="berry" block size="l" disabled icon={<MessageCircle size={18} aria-hidden />}>
+            채팅 걸기 (크레딧 {chatCost})
+          </Button>
+          <p className={s.hint}>{blocked}</p>
         </div>
       ) : (
         <div className={s.ask}>

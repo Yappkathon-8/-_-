@@ -326,6 +326,13 @@
   display: grid;
   gap: 8px;
 }
+.matchedHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
 .matchedTitle {
   display: flex;
   align-items: center;

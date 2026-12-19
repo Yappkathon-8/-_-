@@ -265,3 +265,14 @@ export function walkMeters(a: Store, b: Store | { map: { x: number; y: number } 
 export function walkMinutes(meters: number): number {
   return Math.max(1, Math.round(meters / 70))
 }
+
+/** 지금 합석 중인 매칭 (2차 수정사항). 합석 중인 테이블은 채팅을 걸거나 받을 수 없다. */
+export function activeMatchOf(db: DB, groupId: GroupId): Match | undefined {
+  for (const m of Object.values(db.matches)) {
+    if (m.endedAt || (m.a !== groupId && m.b !== groupId)) continue
+    if (db.groups[m.a]?.active && db.groups[m.b]?.active) return m
+  }
+  return undefined
+}
+
+export const isJoined = (db: DB, groupId: GroupId) => !!activeMatchOf(db, groupId)

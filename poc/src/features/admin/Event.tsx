@@ -561,7 +561,7 @@ function QrCard({ storeName, tableNo, src, print }: { storeName: string; tableNo
       <div className={es.qrImg}>
         {src ? <img src={src} alt={print ? '' : `${tableNo}번 테이블 입장 QR`} /> : <span className={es.qrLoading}>QR 만드는 중</span>}
       </div>
-      <p className={es.qrCaption}>QR을 찍고 우리 테이블 트리에 들어와요</p>
+      <p className={es.qrCaption}>QR을 찍고 매장 트리에 들어와요</p>
     </div>
   )
 }

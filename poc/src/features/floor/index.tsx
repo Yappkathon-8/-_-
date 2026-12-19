@@ -2,13 +2,14 @@
 // 테이블을 누르면 크레딧 채팅 걸기(S8 조정), 조이스틱으로 걸어가 말 걸기(S11 조정), 상대 진동·푸시(S12).
 // 수정사항(대현·성빈): 모바일에서 3D 화면이 작게 나오던 문제 — 헤더와 하단 탭 사이를 꽉 채우고,
 // 통계는 화면 위에 작은 칩으로 띄운다.
+// 2차 수정사항: 합석 중인 테이블 표시(isJoined), 3D 바탕색은 전역 토큰(--bg)을 따른다.
 
 import { Canvas } from '@react-three/fiber'
 import { Heart, Sparkles, Users } from 'lucide-react'
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Mark } from '../../components/mark/Mark'
-import { activeGroups, storeLive } from '../../domain/selectors'
+import { activeGroups, isJoined, storeLive } from '../../domain/selectors'
 import { useDB, useMe } from '../../store/useDB'
 import { DEFAULT_OUTFIT } from '../../three/Avatar3D'
 import { FloorScene, type WalkerLook, type WalkInput } from './FloorScene'
@@ -18,6 +19,13 @@ import { FOV } from './layout'
 import s from './floor.module.css'
 
 const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'])
+const BG_FALLBACK = '#fff7f2'
+
+/** 3D 바탕·안개 색 — CSS 토큰 --bg 를 읽는다 (three 가 읽을 수 있는 hex·rgb·hsl 일 때만) */
+function readBg(el: HTMLElement | null): string {
+  const v = el ? getComputedStyle(el).getPropertyValue('--bg').trim() : ''
+  return /^(#[0-9a-f]{3,8}|rgba?\(|hsla?\()/i.test(v) ? v : BG_FALLBACK
+}
 
 export function FloorPage() {
   const { storeId = '' } = useParams()
@@ -25,6 +33,14 @@ export function FloorPage() {
   const me = useMe()
   const store = db.stores[storeId]
   const groups = useMemo(() => activeGroups(db, storeId), [db, storeId])
+  const joined = useMemo(() => {
+    const ids = new Set(groups.filter((g) => isJoined(db, g.id)).map((g) => g.id))
+    if (me && isJoined(db, me.id)) ids.add(me.id)
+    return ids
+  }, [db, groups, me])
+  const pageRef = useRef<HTMLDivElement>(null)
+  const [bg, setBg] = useState(BG_FALLBACK)
+  useLayoutEffect(() => setBg(readBg(pageRef.current)), [storeId, !!store])
   const live = useMemo(() => storeLive(db, storeId), [db, storeId])
   const matches = useMemo(
     () =>
@@ -79,13 +95,13 @@ export function FloorPage() {
   if (!store) return null
 
   return (
-    <div className={s.page}>
+    <div ref={pageRef} className={s.page}>
       <div className={s.stage}>
         <Canvas dpr={[1, 2]} shadows camera={{ fov: FOV, near: 0.1, far: 160, position: [14, 12, 8] }} gl={{ antialias: true }}>
-          <color attach="background" args={['#fff7f2']} />
-          <fog attach="fog" args={['#fff7f2', 36, 90]} />
+          <color attach="background" args={[bg]} />
+          <fog attach="fog" args={[bg, 36, 90]} />
           <Suspense fallback={null}>
-            <FloorScene store={store} groups={groups} meId={me?.id} walker={walker} input={input} keys={keys} onPick={onPick} />
+            <FloorScene store={store} groups={groups} meId={me?.id} walker={walker} input={input} keys={keys} onPick={onPick} joined={joined} />
           </Suspense>
         </Canvas>
       </div>

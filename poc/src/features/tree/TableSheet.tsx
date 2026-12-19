@@ -9,8 +9,8 @@ import { Mark } from '../../components/mark/Mark'
 import { Button, Empty, Sheet, cx } from '../../components/ui'
 import { questionById } from '../../data/catalog'
 import { DEFAULT_POLICY } from '../../domain/policy'
-import { canSee, openRoomWith, relation, visibleMeta } from '../../domain/selectors'
-import type { Group } from '../../domain/types'
+import { activeMatchOf, canSee, isJoined, openRoomWith, otherSide, relation, visibleMeta } from '../../domain/selectors'
+import type { DB, Group, GroupId } from '../../domain/types'
 import { toast } from '../../lib/toast'
 import { actions, useDB } from '../../store/useDB'
 import s from './tree.module.css'
@@ -41,16 +41,41 @@ export function TableAvatar({ group, small }: { group: Group; small?: boolean })
   return <span className={cx(s.avatar, s.avatarOrn, small && s.avatarS)} style={{ background: group.ornament.color }} aria-hidden />
 }
 
+/** 합석 중 표시 (2차 수정사항) */
+export function JoinedBadge({ groupId }: { groupId: GroupId }) {
+  const joined = useDB((st) => isJoined(st.db, groupId))
+  return joined ? <span className={s.joinedBadge}>합석 중</span> : null
+}
+
+/** 합석 규칙 — 지금 채팅을 걸 수 없으면 그 이유 한 줄. 합석 중인 테이블은 채팅을 걸 수도 받을 수도 없다. */
+function joinBlock(db: DB, me: GroupId, other: GroupId): string | undefined {
+  const mine = activeMatchOf(db, me)
+  if (mine) return otherSide(mine, me) === other ? '우리와 합석 중인 테이블이에요' : '합석 중에는 다른 테이블에 채팅을 걸 수 없어요'
+  if (isJoined(db, other)) return '지금 합석 중인 테이블이에요'
+  return undefined
+}
+
 /** 채팅 걸기 — 크레딧을 쓰고 바로 채팅방이 열린다(거절·환불 없음). 이미 열려 있으면 채팅방 열기. */
 export function ChatAction({ me, other, storeId, hint = true }: { me: Group; other: Group; storeId: string; hint?: boolean }) {
   const nav = useNavigate()
   const policy = useDB((st) => st.db.stores[storeId]?.policy) ?? DEFAULT_POLICY
   const room = useDB((st) => openRoomWith(st.db, me.id, other.id))
+  const blocked = useDB((st) => joinBlock(st.db, me.id, other.id))
   if (room) {
     return (
       <Button variant="pine" block icon={<MessageCircle size={18} />} onClick={() => nav(`/s/${storeId}/chat/${room.id}`)}>
         채팅방 열기
       </Button>
+    )
+  }
+  if (blocked) {
+    return (
+      <>
+        <Button variant="berry" block icon={<MessageCircle size={18} />} disabled>
+          채팅 걸기 (크레딧 {policy.chatCost})
+        </Button>
+        <p className={cx(s.chatHint, s.chatHintJoined)}>{blocked}</p>
+      </>
     )
   }
   const start = () => {
@@ -67,6 +92,7 @@ export function ChatAction({ me, other, storeId, hint = true }: { me: Group; oth
         return
       }
     }
+    // 'joined'·'joined-self'(합석 중) 포함, 실패 이유는 토스트로
     toast(r.error, 'error')
   }
   const short = me.credits < policy.chatCost
@@ -129,6 +155,7 @@ export function TableSheet({
         <span className={s.sheetTitle}>
           {g ? `${g.tableNo}번 테이블` : '테이블 소개'}
           {mine && <span className={s.mineBadge}>우리 테이블</span>}
+          {g?.active && <JoinedBadge groupId={g.id} />}
           <Mark items={['H3', 'H4', 'W5']} />
         </span>
       }

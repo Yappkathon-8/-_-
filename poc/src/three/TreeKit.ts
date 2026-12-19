@@ -235,7 +235,7 @@ export function wallpaperTexture(night: boolean): THREE.Texture {
   const hit = wallCache.get(night)
   if (hit) return hit
   const { c, ctx } = canvas(128, 128)
-  const [a, b] = night ? ['#52301f', '#4a2b1d'] : ['#fbe2d7', '#f7d6c9']
+  const [a, b] = night ? ['#52301f', '#4a2b1d'] : ['#f7efe5', '#efe3d4']
   ctx.fillStyle = a
   ctx.fillRect(0, 0, 128, 128)
   ctx.fillStyle = b
@@ -252,7 +252,7 @@ export function wallpaperTexture(night: boolean): THREE.Texture {
     ctx.fill()
   }
   // 작은 하트
-  ctx.fillStyle = night ? 'rgba(255,150,130,0.2)' : 'rgba(214,52,71,0.2)'
+  ctx.fillStyle = night ? 'rgba(255,150,130,0.2)' : 'rgba(224,40,46,0.22)'
   const heart = (x: number, y: number, s: number) => {
     ctx.beginPath()
     ctx.moveTo(x, y + s * 0.35)

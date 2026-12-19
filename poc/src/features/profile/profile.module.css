@@ -90,12 +90,12 @@
   overflow-wrap: anywhere;
 }
 .fact .male {
-  background: #dcecf9;
-  color: #0f3a5c;
+  background: color-mix(in srgb, var(--sky) 28%, var(--surface));
+  color: var(--ink);
 }
 .fact .female {
-  background: #ffe3ea;
-  color: #6b1830;
+  background: color-mix(in srgb, var(--blush) 30%, var(--surface));
+  color: var(--ink);
 }
 .sns {
   font-weight: 700;
@@ -113,6 +113,16 @@
   font-size: 13px;
   font-weight: 700;
   line-height: 1.4;
+}
+
+/* ───────── 아바타 꾸미기 ───────── */
+.avatarSection {
+  scroll-margin-top: calc(var(--bar-h) + 12px);
+}
+.avatarEmpty {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
 }
 
 /* ───────── 크레딧 지갑 ───────── */

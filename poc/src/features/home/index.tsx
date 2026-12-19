@@ -1,7 +1,8 @@
-// 홈 (/) — 해커톤 제출 링크의 첫 화면. 헤더 없이 서비스 소개, 손님용·매장용 입구, B2C·B2B 핵심 기능만.
-// 시연 가이드·기획 반영표·매장 스크린 링크는 넣지 않는다 (팀 수정사항).
+// 홈 (/) — 해커톤 제출 링크의 첫 화면 (랜딩).
+// 손님용·매장용 버튼은 그대로 두고, 실제 화면을 녹화한 GIF 로 "폰으로 무엇을 하는지", "매장에는 무엇이 뜨는지" 한눈에 보여준다.
+// GIF 는 public/landing/ 에 있다 (scripts 없이 로컬 서버에서 시연 데이터로 녹화).
 
-import { ChartColumn, Map as MapIcon, MapPin, MessageCircle, QrCode, Star, Store as StoreIcon, Ticket, TreePine, Users } from 'lucide-react'
+import { ChartColumn, Map as MapIcon, MapPin, MessageCircle, QrCode, Store as StoreIcon, Ticket, TreePine, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { HOME_STORE_ID, IS_LIVE, modeUrl } from '../../app/mode'
@@ -9,170 +10,193 @@ import { Mark } from '../../components/mark/Mark'
 import { ButtonLink, cx } from '../../components/ui'
 import s from './home.module.css'
 
-interface Feature {
-  icon: ReactNode
-  title: string
-  text: string
-  marks?: string[]
-}
+const asset = (name: string) => `./landing/${name}`
 
-const OUTSIDE: Feature[] = [
-  {
-    icon: <MapPin />,
-    title: '지금 솔로가 모인 매장 지도',
-    text: '매장마다 솔로 테이블 수, 남녀 성비, 오늘 합석 수를 지도에서 봐요.',
-    marks: ['D5', 'W2', 'H11'],
-  },
-]
-
-const INSIDE: Feature[] = [
-  {
-    icon: <TreePine />,
-    title: '테이블 QR로 트리에 쪽지',
-    text: '테이블 QR을 찍으면 바로 매장 트리에 쪽지를 걸 수 있어요.',
-    marks: ['D1', 'S6'],
-  },
-  {
-    icon: <Star />,
-    title: '오너먼트로 테이블 어필',
-    text: '우리 테이블 사진과 소개를 오너먼트에 담아 트리에 달아요.',
-  },
-  {
-    icon: <MessageCircle />,
-    title: '크레딧으로 5분 채팅, 합석하면 쿠폰',
-    text: '마음에 드는 테이블과 바로 5분 채팅해요. 둘 다 합석을 누르면 두 테이블 모두 쿠폰을 받아요.',
-    marks: ['H7', 'D4'],
-  },
-]
-
-const B2B: Feature[] = [
-  {
-    icon: <QrCode />,
-    title: '이벤트 열기와 테이블 QR 발급',
-    text: '트리 이벤트를 켜고, 테이블마다 붙일 QR을 바로 뽑아요.',
-    marks: ['H1', 'H2'],
-  },
-  {
-    icon: <Users />,
-    title: '실시간 참여 관리',
-    text: '참여 중인 테이블과 쪽지를 실시간으로 보고, 문제 쪽지는 바로 숨겨요.',
-  },
-  {
-    icon: <Ticket />,
-    title: '쿠폰 확인과 주문 크레딧',
-    text: '손님 쿠폰 코드를 확인하고, 주문이 들어오면 크레딧을 줘요.',
-  },
-  {
-    icon: <ChartColumn />,
-    title: '성과 대시보드와 매장 TV 화면',
-    text: '참여율, 매칭 수, 쿠폰 사용률을 보고 매장 TV에 트리를 띄워요.',
-    marks: ['W13'],
-  },
-]
-
-function FeatureList({ items, tone }: { items: Feature[]; tone: 'berry' | 'pine' }) {
+function Phone({ src, alt, eager }: { src: string; alt: string; eager?: boolean }) {
   return (
-    <ul className={cx(s.list, s[tone])}>
-      {items.map((f) => (
-        <li key={f.title} className={s.item}>
-          <span className={s.icon} aria-hidden>
-            {f.icon}
-          </span>
-          <span className={s.itemBody}>
-            <strong className={s.itemTitle}>
-              {f.title}
-              {f.marks && <Mark items={f.marks} />}
-            </strong>
-            <span className={s.itemText}>{f.text}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className={s.phone}>
+      <span className={s.notch} aria-hidden />
+      <img className={s.screen} src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    </div>
   )
 }
 
+function Tablet({ src, alt }: { src: string; alt: string }) {
+  return (
+    <div className={s.tablet}>
+      <span className={s.camera} aria-hidden />
+      <img className={s.tabletScreen} src={src} alt={alt} loading="lazy" decoding="async" />
+    </div>
+  )
+}
+
+const STEPS: { title: string; text: string; gif: string; alt: string; marks: string[] }[] = [
+  {
+    title: 'QR 찍고 바로 쪽지',
+    text: '테이블 QR을 찍고 등록하기를 누르면 바로 트리에 쪽지를 걸어요. 쪽지는 무료고, 익명으로도 쓸 수 있어요.',
+    gif: 'step-1.gif',
+    alt: '폰에서 등록하기를 누르고 트리에 쪽지를 쓰는 화면',
+    marks: ['D1', 'S6', 'D2'],
+  },
+  {
+    title: '오너먼트 보고 채팅 걸기',
+    text: '오너먼트 하나가 테이블 하나예요. 눌러서 소개를 보고, 마음에 들면 크레딧으로 5분 채팅을 걸어요.',
+    gif: 'step-2.gif',
+    alt: '트리의 오너먼트를 눌러 테이블 소개를 보고 채팅을 거는 화면',
+    marks: ['W5', 'H7'],
+  },
+  {
+    title: '둘 다 합석하면 쿠폰',
+    text: '채팅 중에 두 테이블이 모두 합석하기를 누르면 합석 성사! 두 테이블 모두 매장 쿠폰을 받아요.',
+    gif: 'step-3.gif',
+    alt: '두 테이블이 합석하기를 눌러 합석이 성사되고 쿠폰을 받는 화면',
+    marks: ['D4', 'D3'],
+  },
+]
+
+const OWNER: { icon: ReactNode; text: string }[] = [
+  { icon: <QrCode />, text: '트리 이벤트를 열고, 테이블마다 붙일 QR을 인쇄해요' },
+  { icon: <Users />, text: '참여 중인 테이블과 쪽지를 실시간으로 보고, 문제 쪽지는 숨겨요' },
+  { icon: <Ticket />, text: '손님 쿠폰을 확인하고, 주문이 들어오면 크레딧을 넣어 줘요' },
+  { icon: <ChartColumn />, text: '참여율, 합석 수, 쿠폰 사용률을 대시보드에서 봐요' },
+]
+
 export function HomePage() {
   return (
-    <div className="page">
+    <div className={s.landing}>
+      {/* 첫 화면: 로고 + 들어가기 */}
       <header className={s.hero}>
-        <span className={s.logo} aria-hidden>
-          <TreePine />
-        </span>
-        <h1 className={s.brand}>테이블 트리</h1>
-        <p className={s.pitch}>술집 테이블 QR로 들어와 크리스마스 트리에 쪽지를 걸고, 마음에 드는 테이블과 채팅하고 합석하는 서비스</p>
+        <div className={s.heroText}>
+          <img className={s.logo} src="./logo.png" alt="술로지옥" width={380} height={188} />
+          <h1 className={s.headline}>올해 크리스마스, 옆 테이블과 합석해요</h1>
+          <p className={s.lead}>
+            술집 테이블 QR로 들어와 트리에 쪽지를 걸고, 마음에 드는 테이블과 5분 채팅하고, 둘 다 원하면 합석해요. 앱 설치 없이 폰 카메라면 충분해요.
+          </p>
+
+          <div className={s.entries}>
+            <div className={s.entry}>
+              <p className={s.entryLabel}>
+                <Users aria-hidden /> 손님용
+              </p>
+              <ButtonLink to="/map" variant="berry" size="l" block icon={<MapIcon aria-hidden />}>
+                주변 매장 보기
+              </ButtonLink>
+              <ButtonLink to={`/tables/${HOME_STORE_ID}`} variant="snow" block icon={<QrCode aria-hidden />}>
+                테이블 QR로 입장하기
+              </ButtonLink>
+            </div>
+            <div className={s.entry}>
+              <p className={s.entryLabel}>
+                <StoreIcon aria-hidden /> 매장용
+              </p>
+              <ButtonLink to={`/admin/${HOME_STORE_ID}`} variant="pine" size="l" block icon={<StoreIcon aria-hidden />}>
+                매장 관리 열기
+              </ButtonLink>
+              <p className={s.entryNote}>이벤트, QR, 쿠폰, 성과를 관리해요.</p>
+            </div>
+          </div>
+        </div>
+        <div className={s.heroVisual}>
+          <Phone src={asset('hero.gif')} alt="폰에서 보는 얍식당 크리스마스 트리. 테이블마다 오너먼트가 걸려 있고 쪽지가 달린다" eager />
+        </div>
       </header>
 
-      <section className="section" aria-label="들어가기">
-        <div className={cx('patch', s.entry)}>
-          <div className={s.entryHead}>
-            <span className={cx(s.entryIcon, s.guestIcon)} aria-hidden>
-              <Users />
-            </span>
-            <div>
-              <h2 className={s.entryTitle}>손님용</h2>
-              <p className={s.entryText}>근처 매장 분위기를 보고, 테이블 QR로 트리에 들어가요.</p>
-            </div>
-          </div>
-          <ButtonLink to="/map" variant="berry" size="l" block icon={<MapIcon aria-hidden />}>
-            주변 매장 보기
-          </ButtonLink>
-          <ButtonLink to={`/tables/${HOME_STORE_ID}`} variant="snow" block icon={<QrCode aria-hidden />}>
-            테이블 QR로 입장하기
-          </ButtonLink>
+      {/* 손님 흐름: 폰으로 하는 일 */}
+      <section className={s.block} aria-labelledby="flow-title">
+        <div className={s.blockHead}>
+          <p className={s.kicker}>매장 안, 손님은 폰으로</p>
+          <h2 id="flow-title" className={s.h2}>
+            QR 한 번으로 시작해서 합석까지
+          </h2>
         </div>
+        <ol className={s.steps}>
+          {STEPS.map((st, i) => (
+            <li key={st.gif} className={s.step}>
+              <Phone src={asset(st.gif)} alt={st.alt} />
+              <div className={s.stepText}>
+                <span className={s.stepNo}>{i + 1}</span>
+                <h3 className={s.h3}>
+                  {st.title} <Mark items={st.marks} />
+                </h3>
+                <p>{st.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <div className={cx('patch', s.entry)}>
-          <div className={s.entryHead}>
-            <span className={cx(s.entryIcon, s.ownerIcon)} aria-hidden>
+      {/* 매장 화면: 태블릿 */}
+      <section className={cx(s.block, s.storeBlock)} aria-labelledby="screen-title">
+        <div className={s.blockHead}>
+          <p className={s.kicker}>매장에는</p>
+          <h2 id="screen-title" className={s.h2}>
+            얍식당 TV·태블릿에 트리가 떠요
+          </h2>
+          <p className={s.blockLead}>
+            손님들이 건 쪽지와 합석 소식이 실시간으로 올라와요. 화면의 QR을 찍으면 누구나 바로 참여해요. <Mark items={['H3', 'W19']} />
+          </p>
+        </div>
+        <Tablet src={asset('tablet.gif')} alt="얍식당 매장 화면. 크리스마스 트리 옆에 오늘 합석 수, 참여 중인 솔로 팀, 최근 쪽지가 실시간으로 바뀐다" />
+      </section>
+
+      {/* 매장 밖 + 사장님 */}
+      <section className={s.block} aria-label="매장 밖과 사장님 화면">
+        <div className={s.duo}>
+          <div className={s.duoCard}>
+            <span className={s.duoIcon} aria-hidden>
+              <MapPin />
+            </span>
+            <h3 className={s.h3}>
+              매장 밖에서는 지도로 <Mark items={['D5', 'W2', 'H11']} />
+            </h3>
+            <p>지금 솔로 테이블이 모인 매장과 남녀 성비, 오늘 합석 수, 매장 혜택을 지도에서 봐요.</p>
+            <ButtonLink to="/map" variant="snow" icon={<MapIcon aria-hidden />}>
+              주변 매장 보기
+            </ButtonLink>
+          </div>
+          <div className={s.duoCard}>
+            <span className={cx(s.duoIcon, s.duoOwner)} aria-hidden>
               <StoreIcon />
             </span>
-            <div>
-              <h2 className={s.entryTitle}>매장용</h2>
-              <p className={s.entryText}>트리 이벤트를 열고 참여, 쿠폰, 성과를 관리해요.</p>
-            </div>
+            <h3 className={s.h3}>
+              사장님은 매장용 화면에서 <Mark items={['W12', 'W14', 'W15', 'W17']} />
+            </h3>
+            <ul className={s.ownerList}>
+              {OWNER.map((o) => (
+                <li key={o.text}>
+                  <span aria-hidden>{o.icon}</span>
+                  {o.text}
+                </li>
+              ))}
+            </ul>
+            <ButtonLink to={`/admin/${HOME_STORE_ID}`} variant="pine" icon={<StoreIcon aria-hidden />}>
+              매장 관리 열기
+            </ButtonLink>
           </div>
-          <ButtonLink to={`/admin/${HOME_STORE_ID}`} variant="pine" block icon={<StoreIcon aria-hidden />}>
-            매장 관리 열기
-          </ButtonLink>
         </div>
-      </section>
-
-      <section className="section" aria-labelledby="home-b2c">
-        <h2 id="home-b2c" className={s.h2}>
-          B2C 핵심 기능
-        </h2>
-        <div className={cx('patch', s.features)}>
-          <p className={s.group}>매장 밖</p>
-          <FeatureList items={OUTSIDE} tone="berry" />
-          <p className={s.group}>매장 안</p>
-          <FeatureList items={INSIDE} tone="berry" />
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="home-b2b">
-        <h2 id="home-b2b" className={s.h2}>
-          B2B 핵심 기능
-        </h2>
-        <div className={cx('patch', s.features)}>
-          <FeatureList items={B2B} tone="pine" />
+        <div className={s.ownerShot}>
+          <Tablet src={asset('admin.jpg')} alt="매장용 화면. 참여 중인 테이블과 쪽지를 실시간으로 관리한다" />
         </div>
       </section>
 
       <footer className={s.foot}>
+        <span className={s.footIcons} aria-hidden>
+          <TreePine /> <MessageCircle />
+        </span>
         {IS_LIVE ? (
-          <>
-            <p>가상 매장 여러 곳으로 모든 기능을 둘러볼 수 있어요.</p>
+          <p>
+            가상 매장 여러 곳과 가상 손님으로 모든 기능을 둘러보려면{' '}
             <a href={modeUrl('demo')} className={s.footLink}>
               데모 보기
             </a>
-          </>
+          </p>
         ) : (
-          <>
-            <p>지금은 가상 매장과 가상 손님으로 움직이는 데모 데이터예요.</p>
+          <p>
+            지금은 가상 매장과 가상 손님으로 움직이는 데모예요.{' '}
             <Link to="/guide" className={s.footLink}>
               시연 가이드 보기
             </Link>
-          </>
+          </p>
         )}
       </footer>
     </div>

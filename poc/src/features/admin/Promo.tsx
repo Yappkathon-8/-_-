@@ -171,13 +171,13 @@ function MapPinPreview({ store, live, promo }: { store: Store; live: StoreLive; 
           <path d="M-20 70 C 80 40 170 100 270 72 S 400 40 430 62" stroke="#fff" strokeWidth="24" />
           <path d="M96 -20 C 120 70 84 170 128 290" stroke="#fff" strokeWidth="18" />
           <path d="M300 -20 C 290 90 330 160 300 290" stroke="#fff" strokeWidth="14" />
-          <path d="M-20 70 C 80 40 170 100 270 72 S 400 40 430 62" stroke="#f6d9cc" strokeWidth="2" strokeDasharray="6 9" />
+          <path d="M-20 70 C 80 40 170 100 270 72 S 400 40 430 62" stroke="#e6dacd" strokeWidth="2" strokeDasharray="6 9" />
         </g>
       </svg>
       <svg className={p.pin} viewBox="0 0 52 66" aria-hidden>
         <path d="M26 64 C 20 52 6 44 6 27 a20 20 0 0 1 40 0 c0 17-14 25-20 37z" fill="#d63447" />
         <rect x="19" y="2" width="14" height="8" rx="3" fill="#ffc447" />
-        <circle cx="26" cy="27" r="10" fill="#fff7f2" />
+        <circle cx="26" cy="27" r="10" fill="#faf6f1" />
         <path d="M26 33.5c-4.6-2.8-7-5.2-7-8a3.6 3.6 0 0 1 7-1.3 3.6 3.6 0 0 1 7 1.3c0 2.8-2.4 5.2-7 8z" fill="#d63447" />
         <ellipse cx="16" cy="18" rx="4" ry="6" fill="#fff" opacity=".35" transform="rotate(30 16 18)" />
       </svg>
