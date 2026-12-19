@@ -173,6 +173,21 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     0 8px 16px -10px rgba(42, 24, 18, 0.45);
 }
+/* GNB 바로 밑 흰 털(레이스) 띠 — 헤더에 딱 붙여 본문 위로 살짝 겹친다 */
+.storeHead::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin-top: -1px;
+  height: 22px;
+  background:
+    radial-gradient(circle at 9px 0, var(--fur) 8.5px, transparent 9px) 0 9px / 18px 13px repeat-x,
+    linear-gradient(var(--fur), var(--fur)) 0 0 / 100% 10px no-repeat;
+  filter: url(#fuzz) drop-shadow(0 2px 2px rgba(74, 43, 34, 0.22));
+  pointer-events: none;
+}
 .storeName {
   font-family: var(--font-display);
   font-size: 19px;
