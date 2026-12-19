@@ -4,6 +4,14 @@
    시그니처: 산타 모자 털 장식(.fur)과 폼폼(.pom). 카드 대신 바느질선이 있는 펠트 패치(.patch).
    매장 TV 화면처럼 어두운 면이 필요하면 .night 안에서 따뜻한 코코아 밤으로 바뀐다. */
 
+/* 여기어때 잘난체 — 제목·숫자용 둥근 글씨 (무료·상업 사용 가능, 여기어때컴퍼니) */
+@font-face {
+  font-family: 'Jalnan';
+  src: url('./fonts/Jalnan.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   /* 2차 수정사항: 솜사탕 파스텔 → 콜라맛 사탕. 통통 튀는 느낌은 두고 색을 더 선명하고 진하게. */
   --bg: #faf6f1; /* 캐러멜 크림 — 페이지 바탕 */
@@ -47,7 +55,7 @@
   --card-pad: 16px; /* 카드 안쪽 */
   --stack-gap: 12px; /* 카드·줄 사이 */
 
-  --font-display: 'Bagel Fat One', 'Pretendard Variable', system-ui, sans-serif;
+  --font-display: 'Jalnan', 'Pretendard Variable', system-ui, sans-serif;
   --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
   --font-hand: 'Gaegu', 'Pretendard Variable', cursive;
 

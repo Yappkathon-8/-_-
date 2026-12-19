@@ -1,4 +1,3 @@
-import '@fontsource/bagel-fat-one/400.css'
 import '@fontsource/gaegu/400.css'
 import '@fontsource/gaegu/700.css'
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
