@@ -304,11 +304,13 @@ export interface TreeOrnamentProps {
   /** 새로 걸린 것이면 톡 튀어나오며 등장 */
   appear?: boolean
   still?: boolean
+  /** 번호표 보이기 (메인 미리보기에선 끈다) */
+  showLabel?: boolean
   onSelect?: () => void
 }
 
 /** 테이블 어필 오너먼트 + 펠트 번호표 */
-export function TreeOrnament({ shape, color, position, angle, scale = 1, tableNo, mine, appear = false, still = false, onSelect }: TreeOrnamentProps) {
+export function TreeOrnament({ shape, color, position, angle, scale = 1, tableNo, mine, appear = false, still = false, showLabel = true, onSelect }: TreeOrnamentProps) {
   const root = useRef<THREE.Group>(null)
   const swing = useRef<THREE.Group>(null)
   const body = useRef<THREE.Group>(null)
@@ -341,7 +343,7 @@ export function TreeOrnament({ shape, color, position, angle, scale = 1, tableNo
             <meshBasicMaterial />
           </mesh>
         </group>
-        <Html position={[0, -HOOK - 0.2, 0.06]} center zIndexRange={[30, 0]}>
+        {showLabel && <Html position={[0, -HOOK - 0.2, 0.06]} center zIndexRange={[30, 0]}>
           {onSelect ? (
             <button
               ref={label}
@@ -361,7 +363,7 @@ export function TreeOrnament({ shape, color, position, angle, scale = 1, tableNo
               <small>번</small>
             </span>
           )}
-        </Html>
+        </Html>}
       </group>
     </group>
   )

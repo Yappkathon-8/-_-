@@ -4,7 +4,9 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - var(--bar-h) - var(--tab-h) - 80px);
+  min-height: calc(100dvh - var(--bar-h) - 80px);
+  /* 트리 무대는 글래스 탭바 밑까지 깔린다 */
+  margin-bottom: calc(-1 * (var(--tab-h) + env(safe-area-inset-bottom)));
 }
 
 .empty {
@@ -14,16 +16,70 @@
 .stage {
   position: relative;
   flex: 1;
-  min-height: calc(100dvh - var(--bar-h) - var(--tab-h) - 80px);
-  margin: 0 12px 12px;
-  border-radius: var(--r-l);
+  min-height: calc(100dvh - var(--bar-h) - 80px);
   overflow: hidden;
-  box-shadow: var(--shadow-1);
+  background: #1e0f08;
 }
 
 /* ───────── HUD ───────── */
 
-.hudTop,
+.hudTop {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+.hudTop > * {
+  pointer-events: auto;
+}
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 58, 33, 0.82);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-1);
+  backdrop-filter: blur(6px);
+}
+.chip b {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--berry);
+}
+.chipBerry {
+  background: var(--berry);
+  color: #fff7f2;
+}
+.chipBerry b {
+  color: var(--gold);
+}
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+}
+
 .hudBottom {
   position: absolute;
   left: 12px;
@@ -37,10 +93,6 @@
 .hudTop > *,
 .hudBottom > * {
   pointer-events: auto;
-}
-.hudTop {
-  top: 12px;
-  align-items: flex-start;
 }
 .hudBottom {
   bottom: 16px;
@@ -909,3 +961,207 @@
     transition: none;
   }
 }
+
+/* ───────── Toss 풍 통계 · 목록 행 · 말풍선 ───────── */
+
+.hudTop {
+  top: 34px;
+  left: 20px;
+  right: 20px;
+  gap: 10px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.statLabel {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.66);
+}
+.statValue {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+}
+.statValue b {
+  margin-right: 2px;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.hudBottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  gap: 0;
+  align-items: stretch;
+}
+.listRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 16px 20px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: left;
+}
+.rowIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--gold);
+}
+.rowText {
+  flex: 1;
+}
+.rowValue {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.72);
+}
+.rowValue b {
+  font-size: 18px;
+  color: #fff;
+  margin-right: 1px;
+}
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px 20px calc(16px + var(--tab-h) + env(safe-area-inset-bottom));
+}
+.tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #0e2a1f;
+  color: #8fd8ff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 트리가 위 숫자와 아래 패널에 가리지 않게 캔버스 영역을 좁힌다 */
+.canvasArea {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(60px + var(--tab-h));
+}
+.panel .listRow {
+  padding: 4px 0 6px;
+}
+/* 가운데(트리 꼭대기 별)를 비워 두게 오른쪽 숫자는 오른쪽 끝에 붙인다 */
+.stats {
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+}
+.stat + .stat {
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* 위 숫자는 알약 없이 트리 위에 바로 */
+.stats {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  white-space: normal;
+}
+.stat svg { color: inherit; }
+.stat b { color: #fff; }
+/* 어필 칩 · 힌트 — 어두운 초록 반투명 */
+.appealChip {
+  align-self: flex-start;
+  background: rgba(255, 221, 149, 0.95);
+  color: var(--cocoa-ink);
+  box-shadow: var(--shadow-1);
+  backdrop-filter: none;
+}
+.panel .hint {
+  align-self: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.78);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* 위 HUD — 왼쪽 숫자 두 줄(세로), 오른쪽 쪽지 알약 */
+.topBar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.topBar .stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.topBar .stat + .stat {
+  align-items: flex-start;
+  text-align: left;
+}
+.topBar .statValue b {
+  font-size: 24px;
+}
+.notesPill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: var(--shadow-1);
+}
+.notesPill b {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--berry);
+}
+.notesPill:active {
+  transform: scale(0.97);
+}
+/* 숫자 영역 — 여기어때 잘난체 */
+.topBar .statLabel,
+.topBar .statValue,
+.topBar .statValue b {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.topBar .statLabel { font-size: 12px; }
+.topBar .statValue { font-size: 13px; }
+.topBar .statValue b { font-size: 20px; }
