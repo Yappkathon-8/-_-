@@ -1,0 +1,314 @@
+/* 크레딧·주문 — 정책 스테퍼, 메뉴별 크레딧 표, 직원 주문 입력, 최근 주문 */
+
+/* ───────── 정책 ───────── */
+.policies {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@container (max-width: 780px) {
+  .policies {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.policy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 16px 14px 16px 18px;
+  border-radius: var(--r-m);
+  background: var(--wool);
+}
+@container (max-width: 440px) {
+  .policy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.policyLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 800;
+  font-size: 15.5px;
+}
+.policyHelp {
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.policyDefault {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.policyChanged {
+  color: var(--berry-600);
+}
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--r-m);
+  background: var(--gold-100);
+  color: var(--cocoa-ink);
+  font-weight: 700;
+  font-size: 14.5px;
+}
+.summary svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--gold-600);
+}
+
+/* ───────── 메뉴 표 ───────── */
+.menuTable td {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.cellInput.cellInput {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+.nameInput {
+  min-width: 150px;
+}
+.priceWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.priceInput.priceInput {
+  width: 112px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.removeBtn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+}
+.removeBtn:hover {
+  background: var(--berry-100);
+  color: var(--berry-600);
+}
+.removeBtn svg {
+  width: 19px;
+  height: 19px;
+}
+.addRow {
+  display: grid;
+  grid-template-columns: minmax(160px, 1.4fr) auto minmax(120px, 0.8fr) auto auto;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-m);
+  background: var(--wool);
+}
+@container (max-width: 900px) {
+  .addRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .addName {
+    grid-column: 1 / -1;
+  }
+  .addSubmit {
+    grid-column: 1 / -1;
+  }
+}
+@container (max-width: 440px) {
+  .addRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.addField {
+  display: grid;
+  gap: 6px;
+}
+.addField > span {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+/* ───────── 직원 주문 입력 ───────── */
+.pickHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.tablePick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tableChip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 66px;
+  min-height: 52px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1.15;
+  box-shadow:
+    inset 0 0 0 2px var(--wool-2),
+    0 2px 0 var(--wool-2);
+  transition: transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.tableChip b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19px;
+}
+.tableChip small {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.tableChip:hover {
+  transform: translateY(-1px);
+}
+.tableChip[aria-checked='true'] {
+  background: var(--gold);
+  color: var(--cocoa-ink);
+  box-shadow:
+    inset 0 0 0 2px var(--gold-600),
+    0 2px 0 var(--gold-600);
+}
+.tableChip[aria-checked='true'] small {
+  color: var(--cocoa-ink);
+}
+.orderList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.orderItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 0;
+  border-top: 1.5px dashed var(--line);
+}
+.orderItem:first-child {
+  border-top: 0;
+}
+.orderName {
+  font-weight: 800;
+  font-size: 15px;
+}
+.orderMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.kindTag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--wool);
+  font-size: 12px;
+  font-weight: 800;
+}
+.creditTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 9px 1px 3px;
+  border-radius: 999px;
+  background: var(--gold-100);
+  color: var(--cocoa-ink);
+  font-size: 12.5px;
+  font-weight: 900;
+}
+.coin {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe6a1, var(--gold) 55%, var(--gold-600));
+  box-shadow: inset 0 -1.5px 0 rgba(74, 43, 34, 0.18);
+}
+.total {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: var(--r-m);
+  background: var(--wool);
+}
+.totalRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.totalRow b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.totalCredits b {
+  color: var(--berry);
+}
+.after {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.submitDone {
+  animation: rise 0.36s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes rise {
+  0% {
+    transform: scale(0.97);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ───────── 최근 주문 ───────── */
+.y6 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+.y6Item {
+  display: grid;
+  gap: 2px;
+}
+.items {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}

@@ -1,0 +1,411 @@
+/* 성과 대시보드 — 크랜베리 벨벳 히어로 + 참여 흐름 털실 막대 + 지표 패치 + 활동 피드 */
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.6fr);
+  gap: 20px;
+  align-items: stretch;
+}
+@container (max-width: 760px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ───────── 오늘 합석 매칭 (산타 모자: 크랜베리 벨벳 + 털 장식) ───────── */
+.hero {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 22px 24px 42px;
+  margin-bottom: 14px;
+  border-radius: var(--r-l) var(--r-l) 20px 20px;
+  color: #fff;
+  background: radial-gradient(130% 150% at 12% 0%, #e5505f 0%, var(--berry) 52%, #bd2a3d 100%);
+  box-shadow: var(--shadow-2);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.16) 1.6px, transparent 2.2px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+.heroLabel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: 800;
+  font-size: 15.5px;
+}
+.heroHeart {
+  position: relative;
+  isolation: isolate;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--berry);
+  flex: none;
+}
+.heroHeart::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #fff 55%, #f3d9d2);
+  filter: url(#fuzz);
+}
+.heroHeart svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+.heroNum {
+  position: relative;
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(60px, 9cqi, 86px);
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+.heroNum small {
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 800;
+  margin-left: 6px;
+}
+.heroSub {
+  position: relative;
+  font-size: 14.5px;
+  color: rgba(255, 255, 255, 0.9);
+}
+.heroTotal {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.17);
+  font-weight: 800;
+  font-size: 14px;
+}
+.heroTotal b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1;
+}
+.heroFur {
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  bottom: -14px;
+  border-radius: 16px;
+}
+
+/* ───────── 참여 흐름 ───────── */
+.funnel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.fRow {
+  display: grid;
+  gap: 6px;
+}
+.fTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fLabel {
+  font-weight: 800;
+  font-size: 14.5px;
+}
+.fValue {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.fValue small {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-2);
+  margin-left: 3px;
+}
+.fBar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 118px;
+  align-items: center;
+  gap: 12px;
+}
+.rate {
+  justify-self: end;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--wool);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.rate b {
+  font-size: 16px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.terms {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--line);
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.terms div {
+  display: flex;
+  gap: 8px;
+}
+.terms dt {
+  flex: none;
+  font-weight: 800;
+  color: var(--ink);
+  min-width: 44px;
+}
+.terms dd {
+  margin: 0;
+}
+
+/* ───────── 지표 패치 ───────── */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+@container (max-width: 1020px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 520px) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.kpi {
+  padding: 20px 20px 18px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+}
+.kpiHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.kpiHead h3 {
+  font-size: 15.5px;
+}
+.kpiNote {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  border-top: 1.5px dashed var(--line);
+  padding-top: 10px;
+}
+.kpiBody {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+}
+
+/* 쿠폰 사용률 */
+.ringRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ringPct {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.ringText {
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.ringText b {
+  color: var(--ink);
+}
+
+/* 유입·유출 */
+.flowRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+}
+.flowLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.flowLabel svg {
+  width: 16px;
+  height: 16px;
+}
+.flowNum {
+  font-weight: 900;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.flowRow > :last-child {
+  grid-column: 1 / -1;
+}
+.net {
+  font-weight: 800;
+  font-size: 14.5px;
+}
+
+/* 크레딧 주문 */
+.coins {
+  display: inline-flex;
+  margin-right: 4px;
+}
+.coin {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  margin-left: -7px;
+  background: radial-gradient(circle at 35% 30%, #ffe6a1, var(--gold) 55%, var(--gold-600));
+  box-shadow:
+    inset 0 -2px 0 rgba(74, 43, 34, 0.18),
+    0 0 0 2px var(--surface);
+}
+.coin:first-child {
+  margin-left: 0;
+}
+.money {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.money b {
+  color: var(--ink);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 신규 손님 — 벙어리장갑 10개 */
+.mittens {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 30px));
+  gap: 2px 6px;
+}
+.mittens svg {
+  width: 100%;
+  height: auto;
+}
+
+/* ───────── 아래: 활동 + 지금 매장 ───────── */
+.bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@container (max-width: 860px) {
+  .bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.feedItem {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1.5px dashed var(--line);
+}
+.feedItem:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.feedText {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.feedMatch .feedText {
+  color: var(--berry-600);
+  font-weight: 800;
+}
+.feedTime {
+  display: grid;
+  justify-items: end;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.feedTime small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.more {
+  justify-self: start;
+}
+
+.now {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+.nowItem {
+  display: grid;
+  gap: 2px;
+}
+.nowItem b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.nowItem span {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  font-weight: 600;
+}

@@ -1,0 +1,174 @@
+/* 기획자 마커 — 선물 태그 모양 */
+
+.marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tag {
+  --bg: #efe3d3;
+  --ink: #4a2b22;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px 0 15px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 800 12px/1 var(--font-body);
+  letter-spacing: -0.01em;
+  box-shadow: inset 0 -2px 0 rgba(74, 43, 34, 0.1);
+  white-space: nowrap;
+  clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 50%);
+  border-radius: 0 5px 5px 0;
+  transform: rotate(-2deg);
+}
+.tag::before {
+  /* 태그 구멍 */
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(74, 43, 34, 0.35);
+}
+.tag:nth-child(even) {
+  transform: rotate(2deg);
+}
+
+.dashed {
+  background: transparent;
+  color: var(--ink-3);
+  clip-path: none;
+  box-shadow: none;
+  border: 1.5px dashed currentColor;
+  border-radius: 5px;
+  height: 22px;
+  padding: 0 7px;
+}
+.dashed::before {
+  display: none;
+}
+
+.adjusted {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1.5px solid var(--berry);
+  color: var(--berry-600);
+  background: var(--berry-100);
+  font: 800 11.5px/1 var(--font-body);
+}
+
+.float {
+  position: absolute;
+  z-index: 5;
+}
+
+/* 설명 카드 */
+.pop {
+  position: fixed;
+  z-index: 90;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  padding: 14px 16px 16px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--cocoa-ink);
+  box-shadow:
+    0 0 0 1px rgba(74, 43, 34, 0.06),
+    0 22px 48px -16px rgba(74, 43, 34, 0.55);
+  font-size: 14px;
+  line-height: 1.5;
+  animation: pop 0.14s ease-out;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.popHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.popClose {
+  border: 0;
+  background: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--ink-3);
+}
+.item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-top: 1.5px dashed rgba(74, 43, 34, 0.14);
+}
+.item:first-of-type {
+  border-top: 0;
+  padding-top: 2px;
+}
+.itemTop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.status {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.statusAdj {
+  color: var(--berry-600);
+}
+.quote {
+  color: var(--ink);
+}
+.note {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.decision {
+  font-size: 12.5px;
+  color: var(--berry-600);
+  font-weight: 600;
+}
+.planLink {
+  display: inline-block;
+  margin-top: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--pine-600);
+}
+
+/* 범례 */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}

@@ -1,0 +1,392 @@
+/* 매장 홍보 — 문구 편집 + 지도 핀 카드·매장 상세 미리보기 + 실적 배지 */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 20px;
+  align-items: start;
+}
+@container (max-width: 880px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ───────── 편집 ───────── */
+.editor {
+  display: grid;
+  gap: 10px;
+}
+.textarea.textarea {
+  min-height: 112px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.countRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.countFull {
+  color: var(--berry-600);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ideasHead {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.idea {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 16px 16px 16px 6px;
+  background: var(--wool);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  transition: transform 0.12s ease;
+}
+.idea:hover {
+  background: var(--wool-2);
+  transform: translateY(-1px);
+}
+
+/* ───────── 미리보기 묶음 ───────── */
+.previews {
+  display: grid;
+  gap: 18px;
+}
+.previewLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.previewLabel svg {
+  width: 17px;
+  height: 17px;
+  color: var(--ink-3);
+}
+
+/* 지도 핀 카드 */
+.mapStage {
+  position: relative;
+  display: grid;
+  padding: 78px 16px 16px;
+  border-radius: var(--r-l);
+  overflow: hidden;
+}
+.streets {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pin {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 52px;
+  height: 66px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 6px 6px rgba(74, 43, 34, 0.25));
+}
+.pinCard {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 16px 16px 14px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.pinTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pinName {
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.15;
+}
+.pinTags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pinStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.pinStat {
+  display: grid;
+  gap: 1px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--wool);
+}
+.pinStat b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 23px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.pinStat b small {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  margin-left: 2px;
+}
+.pinStat span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.promoStrip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--gold-100);
+  color: var(--cocoa-ink);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.promoStrip svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  color: var(--gold-600);
+}
+.promoEmpty {
+  background: transparent;
+  border: 1.5px dashed var(--stitch);
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.promoEmpty svg {
+  color: var(--ink-3);
+}
+
+/* 매장 상세 (작은 폰) */
+.phone {
+  width: min(100%, 330px);
+  justify-self: center;
+  padding: 9px;
+  border-radius: 36px;
+  background: var(--cocoa);
+  box-shadow: var(--shadow-2);
+}
+.screen {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.phHead {
+  position: relative;
+  padding: 16px 18px 14px;
+  background: radial-gradient(130% 160% at 20% 0%, #e5505f 0%, var(--berry) 55%, #bd2a3d 100%);
+  color: #fff;
+}
+.phName {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.1;
+}
+.phArea {
+  font-size: 12.5px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+.phFur {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -12px;
+}
+.phBody {
+  display: grid;
+  gap: 12px;
+  padding: 24px 16px 18px;
+}
+.phHero {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.25;
+}
+.phHero svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--berry);
+  fill: var(--berry);
+}
+.phSub {
+  margin-top: -6px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.phCoupons {
+  display: grid;
+  gap: 8px;
+}
+.phCoupon {
+  display: grid;
+  gap: 1px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow:
+    inset 4px 0 0 var(--berry),
+    0 3px 8px -6px rgba(74, 43, 34, 0.5);
+}
+.phCouponWelcome {
+  box-shadow:
+    inset 4px 0 0 var(--pine),
+    0 3px 8px -6px rgba(74, 43, 34, 0.5);
+}
+.phCoupon span {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-3);
+}
+.phCoupon b {
+  font-size: 14.5px;
+}
+.phInfo {
+  display: grid;
+  gap: 3px;
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--line);
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+/* ───────── 실적 배지 ───────── */
+.badges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+.badge {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 18px 10px 14px;
+  border-radius: var(--r-m);
+  background: var(--wool);
+  text-align: center;
+}
+.medal {
+  --c: var(--berry);
+  --hi: #ff8a97;
+  --lo: var(--berry-600);
+  position: relative;
+  isolation: isolate;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.medal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--hi), var(--c) 58%, var(--lo));
+  box-shadow: 0 6px 12px -6px rgba(74, 43, 34, 0.5);
+  filter: url(#fuzz);
+}
+.medal::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.7);
+}
+.medal b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.medalGold {
+  --c: var(--gold);
+  --hi: #ffe6a1;
+  --lo: var(--gold-600);
+  color: var(--cocoa-ink);
+}
+.medalPine {
+  --c: var(--pine);
+  --hi: #5fae86;
+  --lo: var(--pine-600);
+}
+.medalSky {
+  --c: #6aaad8;
+  --hi: #b6dcf5;
+  --lo: #4d8fbf;
+}
+.medalBlush {
+  --c: #f37e9b;
+  --hi: #ffc3d1;
+  --lo: #d65d7c;
+}
+.medalMute {
+  --c: #c9ada0;
+  --hi: #e6d3ca;
+  --lo: #a5806f;
+}
+.badgeLabel {
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.badgeHint {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}

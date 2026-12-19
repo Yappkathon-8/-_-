@@ -1,0 +1,464 @@
+/* QR 입장·등록 — 산타 모자 헤더, 버터 펠트 선물, 털뭉치 단계 표시, 아래에 붙는 펠트 버튼 줄. */
+
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ───────── 산타 모자 헤더 (크랜베리 벨벳 + 흰 털 장식) ───────── */
+.hat {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 96px;
+  padding: 18px 18px 20px 20px;
+  color: #fff;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.16) 1.6px, transparent 2.2px) 0 0 / 26px 26px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.1) 1.2px, transparent 1.8px) 13px 13px / 26px 26px,
+    radial-gradient(130% 150% at 15% 0%, #e5505f 0%, var(--berry) 52%, #b8283b 100%);
+}
+.hat::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -13px;
+  height: 24px;
+  background:
+    radial-gradient(circle at 9px 0, var(--fur) 8.5px, transparent 9px) 0 11px / 18px 13px repeat-x,
+    linear-gradient(var(--fur), var(--fur)) 0 0 / 100% 12px no-repeat;
+  filter: url(#fuzz) drop-shadow(0 2px 2px rgba(74, 43, 34, 0.22));
+  pointer-events: none;
+}
+.hatSpacer {
+  flex: none;
+  height: 24px;
+}
+.hatText {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding-top: 2px;
+}
+.hatStore {
+  font-size: 14px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.86);
+}
+.hatTitle {
+  font-size: 29px;
+  line-height: 1.2;
+  color: #fff;
+  text-wrap: balance;
+}
+.hatNo {
+  color: var(--gold);
+}
+.hatTitleSm {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.2;
+  color: #fff;
+}
+@keyframes hatSwing {
+  0% {
+    transform: rotate(-14deg);
+  }
+  30% {
+    transform: rotate(9deg);
+  }
+  55% {
+    transform: rotate(-5deg);
+  }
+  78% {
+    transform: rotate(2deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+.hatOrnament {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  margin: -18px 0 -30px;
+  transform-origin: 50% 0;
+  animation: hatSwing 1.5s cubic-bezier(0.3, 1.3, 0.5, 1) 0.15s both;
+}
+.hatOrnament svg {
+  display: block;
+  filter: drop-shadow(0 8px 10px rgba(59, 33, 25, 0.35));
+}
+
+/* ───────── 환영 ───────── */
+.welcomeBody {
+  display: grid;
+  gap: 22px;
+  padding: 4px 20px 32px;
+}
+.leadRow {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.lead {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.flow {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.flow b {
+  margin-right: 2px;
+  color: var(--ink);
+}
+.flowIcon {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--berry);
+}
+.flowIcon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, var(--wool) 55%, var(--wool-2));
+  filter: url(#fuzz);
+}
+.flowIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 입장 선물 — 버터 펠트 패치 */
+.gift {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 18px 18px 18px 16px;
+  border-radius: var(--r-l);
+  background: var(--gold-100);
+  box-shadow:
+    0 1px 0 rgba(224, 158, 24, 0.25),
+    0 12px 24px -16px rgba(224, 158, 24, 0.75);
+}
+.gift::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed rgba(224, 158, 24, 0.55);
+  border-radius: calc(var(--r-l) - 5px);
+  pointer-events: none;
+}
+.giftPom {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  color: #fff;
+}
+.giftPom::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a97, var(--berry) 58%, var(--berry-600));
+  filter: url(#fuzz);
+}
+.giftPom svg {
+  width: 26px;
+  height: 26px;
+}
+.giftText {
+  display: grid;
+  gap: 2px;
+}
+.giftLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #8a5a00;
+}
+.giftValue {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--cocoa-ink);
+}
+.giftNote {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #7a5a2a;
+}
+
+/* 다른 테이블로 입장해 있는 창 */
+.warn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--r-m);
+  background: var(--berry-100);
+  color: var(--berry-600);
+}
+.warn > svg {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+}
+.warnBody {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.warnBody > a {
+  margin-top: 6px;
+}
+.warnTitle {
+  font-weight: 800;
+}
+
+.cta {
+  display: grid;
+  gap: 10px;
+  margin-top: 2px;
+}
+.ctaNote {
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink-3);
+}
+.quick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.quick > button {
+  flex: 1;
+}
+.quickNote {
+  font-size: 13px;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+/* ───────── 단계 표시 — 털뭉치 + 바느질 실 ───────── */
+.progress {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0 10px 6px;
+  list-style: none;
+}
+.progStep {
+  position: relative;
+  display: grid;
+}
+.progStep + .progStep::before {
+  content: '';
+  position: absolute;
+  top: 21px;
+  left: calc(-50% + 24px);
+  right: calc(50% + 24px);
+  border-top: 2.5px dashed var(--stitch);
+}
+.progStep.reached + .progStep.reached::before {
+  border-top-style: solid;
+  border-color: var(--berry);
+}
+.progBtn {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 66px;
+  padding: 0 0 2px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 800;
+  -webkit-tap-highlight-color: transparent;
+}
+.progBtn:disabled {
+  cursor: default;
+}
+.progBtn:not(:disabled):hover .progPom::before {
+  transform: scale(1.06);
+}
+.progPom {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  font: 400 17px/1 var(--font-display);
+  color: var(--ink-3);
+}
+.progPom::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--wool);
+  box-shadow: inset 0 0 0 2px var(--wool-2);
+  transition: transform 0.15s ease;
+}
+.progPom svg {
+  width: 18px;
+  height: 18px;
+}
+.done .progBtn {
+  color: var(--ink-2);
+}
+.done .progPom {
+  color: #fff;
+}
+.done .progPom::before {
+  inset: 3px;
+  background: radial-gradient(circle at 35% 30%, #ff8a97, var(--berry) 58%, var(--berry-600));
+  box-shadow: none;
+  filter: url(#fuzz);
+}
+.now .progBtn {
+  color: var(--ink);
+}
+.now .progPom {
+  color: var(--cocoa-ink);
+}
+.now .progPom::before {
+  inset: 0;
+  background: radial-gradient(circle at 35% 30%, #ffe6a1, var(--gold) 58%, var(--gold-600));
+  box-shadow: none;
+  filter: url(#fuzz);
+}
+.progLabel {
+  white-space: nowrap;
+}
+
+/* ───────── 단계 본문 ───────── */
+.step {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 6px 20px 30px;
+}
+.stepHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.stepTitle {
+  font-size: 27px;
+  line-height: 1.15;
+}
+.stepTitle:focus {
+  outline: none;
+}
+.stepTitle:focus-visible {
+  outline: 3px solid var(--berry);
+  outline-offset: 3px;
+}
+.stepLead {
+  margin-bottom: 8px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* ───────── 아래 펠트 버튼 줄 ───────── */
+.actionBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  gap: 8px;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1.5px dashed var(--stitch);
+  box-shadow: 0 -12px 26px -20px rgba(74, 43, 34, 0.5);
+}
+.issue {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--ink-2);
+}
+.issueLoud {
+  color: var(--berry-600);
+}
+.barNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #8a5a00;
+}
+.barNote svg {
+  width: 16px;
+  height: 16px;
+}
+.actionRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+}
+
+/* ───────── 들어갈 수 없을 때 ───────── */
+.problem {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  padding: 10px 20px 48px;
+}
+.problemActions {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}

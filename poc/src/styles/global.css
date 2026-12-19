@@ -1,0 +1,312 @@
+/* 테이블 트리 — 전역 토큰과 기본 스타일.
+   주제: 폭닥폭닥 니트 크리스마스. 마시멜로 플리스 바탕 + 핫코코아 글자 + 크랜베리(행동·매칭)
+   + 솔잎(보조) + 버터 골드(크레딧·별).
+   시그니처: 산타 모자 털 장식(.fur)과 폼폼(.pom). 카드 대신 바느질선이 있는 펠트 패치(.patch).
+   매장 TV 화면처럼 어두운 면이 필요하면 .night 안에서 따뜻한 코코아 밤으로 바뀐다. */
+
+:root {
+  --bg: #fff7f2; /* 마시멜로 플리스 — 페이지 바탕 */
+  --surface: #ffffff; /* 펠트 패치 */
+  --wool: #fce9e1; /* 로지 울 — 보조 면 */
+  --wool-2: #f6d9cc; /* 진한 울 — 눌림, 구분 */
+  --ink: #4a2b22; /* 핫코코아 — 본문 */
+  --ink-2: #7a5246;
+  --ink-3: #a5806f;
+  --line: rgba(74, 43, 34, 0.12);
+  --stitch: rgba(74, 43, 34, 0.24);
+
+  --berry: #d63447; /* 크랜베리 — 주요 행동, 매칭 */
+  --berry-600: #b02538;
+  --berry-100: #ffe0e3;
+  --pine: #2e7a57; /* 솔잎 */
+  --pine-600: #1f5c41;
+  --pine-100: #dcefe3;
+  --gold: #ffc447; /* 버터 골드 — 크레딧, 별 */
+  --gold-600: #e09e18;
+  --gold-100: #fff0c8;
+  --sky: #86bfe8; /* 성비: 남 */
+  --blush: #ff9fb6; /* 성비: 여, 볼터치 */
+  --cocoa: #3b2119; /* 어두운 면 (PoC 바, 매장 스크린) */
+  --cocoa-2: #5a3529;
+  --cocoa-ink: #4a2b22; /* 밝은 면 위 글자 (테마가 바뀌어도 고정) */
+  --fur: #ffffff;
+  --kraft: #e2bf94;
+
+  --shadow-1: 0 1px 0 rgba(74, 43, 34, 0.05), 0 6px 14px -8px rgba(74, 43, 34, 0.32);
+  --shadow-2: 0 2px 0 rgba(74, 43, 34, 0.05), 0 18px 36px -18px rgba(74, 43, 34, 0.5);
+
+  --r-s: 12px;
+  --r-m: 18px;
+  --r-l: 26px;
+
+  --font-display: 'Bagel Fat One', 'Pretendard Variable', system-ui, sans-serif;
+  --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+  --font-hand: 'Gaegu', 'Pretendard Variable', cursive;
+
+  --bar-h: 52px;
+  --tab-h: 66px;
+  --app-w: 440px;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+}
+
+h3,
+h4 {
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px; /* iOS 확대 방지 */
+}
+
+::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--berry);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+::selection {
+  background: var(--berry-100);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.hand {
+  font-family: var(--font-hand);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ───────── 소재 유틸리티 (기능 화면에서 className 으로 그대로 쓴다) ───────── */
+
+/* 산타 모자 털 장식 — 흰 띠 + 아래로 몽글몽글한 가장자리. index.html 의 #fuzz 필터로 털이 일어난다.
+   부모 아래쪽에 붙이려면: position:absolute; left:0; right:0; bottom: calc(var(--fur-h) * -0.6) */
+.fur {
+  --fur-h: 22px;
+  display: block;
+  height: var(--fur-h);
+  background:
+    radial-gradient(circle at 9px 0, var(--fur) 8.5px, transparent 9px) 0 calc(var(--fur-h) - 13px) / 18px 13px repeat-x,
+    linear-gradient(var(--fur), var(--fur)) 0 0 / 100% calc(var(--fur-h) - 12px) no-repeat;
+  filter: url(#fuzz) drop-shadow(0 2px 2px rgba(74, 43, 34, 0.2));
+  pointer-events: none;
+}
+.fur-up {
+  transform: scaleY(-1);
+}
+
+/* 폼폼 — 털뭉치 배지. 숫자는 또렷하게, 털은 뒤에서만 일어난다. */
+.pom {
+  --pom: var(--berry);
+  --pom-hi: #ff8a97;
+  --pom-lo: var(--berry-600);
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pom::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, var(--pom-hi), var(--pom) 58%, var(--pom-lo));
+  filter: url(#fuzz);
+}
+
+/* 펠트 패치 — 흰 펠트에 안쪽 바느질선 */
+.patch {
+  position: relative;
+  background: var(--surface);
+  border-radius: var(--r-l);
+  box-shadow: var(--shadow-1);
+}
+.patch::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed var(--stitch);
+  border-radius: calc(var(--r-l) - 5px);
+  pointer-events: none;
+}
+
+/* 눈송이 물방울 무늬 바탕 */
+.snowdots {
+  background-color: var(--wool);
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 2.2px, transparent 2.8px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 1.4px, transparent 2px);
+  background-size: 38px 38px, 26px 26px;
+  background-position: 0 0, 13px 19px;
+}
+
+/* 바느질 구분선 */
+.seam {
+  border: 0;
+  border-top: 1.5px dashed var(--stitch);
+  margin: 0;
+}
+
+/* 따뜻한 코코아 밤 (매장 TV 화면, 어두운 면) */
+.night {
+  color-scheme: dark;
+  --bg: var(--cocoa);
+  --surface: #4f2e24;
+  --wool: #5a3529;
+  --wool-2: #6d4334;
+  --ink: #fff7f2;
+  --ink-2: #f0dbd2;
+  --ink-3: #c8a698;
+  --line: rgba(255, 247, 242, 0.14);
+  --stitch: rgba(255, 247, 242, 0.28);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* 이전 이름 호환 — 관리자·기획 반영표 래퍼 */
+.light {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* 성빈: 말 걸면 진동 — 화면이 흔들리는 연출 */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-6px) rotate(-0.6deg);
+  }
+  30% {
+    transform: translateX(6px) rotate(0.6deg);
+  }
+  45% {
+    transform: translateX(-4px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+.buzzing {
+  animation: shake 0.6s ease-in-out;
+}
+
+/* 말랑하게 눌리는 반응 */
+@keyframes squish {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.06, 0.92);
+  }
+  70% {
+    transform: scale(0.97, 1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.squish {
+  animation: squish 0.38s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

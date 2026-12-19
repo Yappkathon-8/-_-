@@ -1,0 +1,384 @@
+/* 이벤트 개설 + 테이블 QR — 트리 등불 상태, 테마 고르기, 인쇄용 QR 카드 */
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+/* ───────── 이벤트 상태 ───────── */
+.status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 20px;
+  padding: 16px 20px 16px 16px;
+  border-radius: var(--r-l);
+}
+@container (max-width: 620px) {
+  .status {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .statusAction {
+    grid-column: 1 / -1;
+  }
+}
+.statusOn {
+  background: radial-gradient(120% 140% at 0% 0%, #fff6d9 0%, var(--gold-100) 45%, var(--pine-100) 100%);
+}
+.statusOff {
+  background: var(--wool);
+}
+.statusTree {
+  width: 76px;
+  height: 92px;
+}
+.statusOff .statusTree {
+  filter: grayscale(0.55) opacity(0.75);
+}
+.statusTitle {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.15;
+}
+.statusText {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+.statusAction {
+  justify-self: start;
+}
+
+.w0 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: var(--font-hand);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--berry-600);
+}
+
+.nameRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+}
+@container (max-width: 520px) {
+  .nameRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ───────── 트리 테마 ───────── */
+.themeHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@container (max-width: 520px) {
+  .themes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.theme {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 14px 12px 10px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  box-shadow:
+    inset 0 0 0 2px var(--wool-2),
+    0 3px 0 var(--wool-2);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme:hover {
+  transform: translateY(-2px);
+}
+.theme:active {
+  transform: translateY(1px);
+}
+.theme[aria-checked='true'] {
+  box-shadow:
+    inset 0 0 0 3px var(--berry),
+    0 3px 0 var(--berry-600);
+}
+.theme[aria-checked='true']::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+      center / 13px no-repeat,
+    var(--berry);
+}
+.themeTree {
+  grid-row: span 2;
+  width: 52px;
+  height: 62px;
+}
+.themeLabel {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.1;
+  align-self: end;
+}
+.themeDesc {
+  font-size: 13px;
+  color: var(--ink-2);
+  align-self: start;
+}
+
+/* ───────── 가게별 링크 ───────── */
+.links {
+  display: grid;
+  gap: 10px;
+}
+.linkRow {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+}
+@container (max-width: 620px) {
+  .linkRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .linkLabel {
+    grid-column: 1 / -1;
+  }
+}
+.linkLabel {
+  font-size: 14px;
+  font-weight: 800;
+}
+.linkInput.linkInput {
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--ink-2);
+  background: var(--wool);
+  border-color: transparent;
+}
+
+/* ───────── QR 카드 (화면) ───────── */
+.qrGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 16px;
+}
+.qrItem {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.qrCard {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 16px 14px 14px;
+  border-radius: 22px;
+  background: var(--surface);
+  text-align: center;
+  box-shadow:
+    0 3px 0 var(--wool-2),
+    0 14px 24px -18px rgba(74, 43, 34, 0.6);
+  overflow: hidden;
+}
+.qrCard::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed var(--stitch);
+  border-radius: 17px;
+  pointer-events: none;
+}
+.qrCard::before {
+  /* 위쪽 크랜베리 띠 */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, var(--berry) 0 12px, var(--pine) 12px 24px);
+}
+.qrStore {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-3);
+}
+.qrNo {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.qrNo span {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  color: var(--berry);
+}
+.qrImg {
+  width: 100%;
+  max-width: 150px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+}
+.qrImg img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.qrLoading {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  font-weight: 700;
+}
+.qrCaption {
+  font-family: var(--font-hand);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+.qrFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 0 4px;
+}
+.tryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 8px;
+  margin-right: -8px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--pine-600);
+  text-decoration: none;
+}
+.tryLink:hover {
+  background: var(--pine-100);
+}
+.tryLink svg {
+  width: 15px;
+  height: 15px;
+}
+.busy.busy {
+  background: var(--pine-100);
+  color: var(--pine-600);
+}
+
+/* ───────── 인쇄 전용 시트 (화면에서는 숨김) ─────────
+   인쇄할 때는 앱 전체(#root)를 감추고 이 시트의 QR 카드만 남긴다. */
+.printSheet {
+  display: none;
+}
+@media print {
+  :global(body:has(.tt-admin-print-sheet) #root) {
+    display: none !important;
+  }
+  :global(body:has(.tt-admin-print-sheet)) {
+    background: #fff !important;
+  }
+  .printSheet {
+    display: block;
+    color: #4a2b22;
+    font-family: var(--font-body);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+.printHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6mm;
+  font-size: 11pt;
+  color: #7a5246;
+}
+.printHead b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18pt;
+  color: #4a2b22;
+}
+.printGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6mm;
+}
+.printCard {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  display: grid;
+  justify-items: center;
+  gap: 2mm;
+  padding: 5mm 4mm 4mm;
+  border: 0.4mm dashed #a5806f;
+  border-radius: 5mm;
+  text-align: center;
+}
+.printCard .qrStore {
+  margin-top: 0;
+  font-size: 9pt;
+  color: #a5806f;
+}
+.printCard .qrNo {
+  font-size: 11pt;
+}
+.printCard .qrNo span {
+  font-size: 26pt;
+  color: #d63447;
+}
+.printCard .qrImg {
+  width: 44mm;
+  max-width: none;
+  border-radius: 0;
+}
+.printCard .qrCaption {
+  font-size: 12pt;
+  color: #4a2b22;
+}

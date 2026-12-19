@@ -1,0 +1,68 @@
+/* 홈·지도·매장 상세가 함께 쓰는 작은 조각 — 솔로 밀도 폼폼, 미니 성비 막대 */
+
+/* 털뭉치 폼폼. 크기 = 지금 참여 중인 솔로 팀 수 (면적 비례) */
+.pom {
+  --size: 44px;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: calc(var(--size) * 0.4);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 0 rgba(122, 20, 34, 0.35);
+  transition:
+    width 0.5s cubic-bezier(0.2, 1.3, 0.4, 1),
+    height 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.pom::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ff929e 0%, var(--berry) 56%, var(--berry-600) 100%);
+  filter: url(#fuzz) drop-shadow(0 3px 3px rgba(74, 43, 34, 0.24));
+}
+/* 지금은 아무도 없을 때 — 하얀 털뭉치 */
+.quiet {
+  color: var(--ink-3);
+  text-shadow: none;
+}
+.quiet::before {
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, var(--wool) 62%, var(--wool-2) 100%);
+}
+
+/* 미니 성비 막대 (지도 핀 이름표 아래) */
+.mini {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--wool);
+}
+.miniM,
+.miniF {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.5s ease;
+}
+.miniM {
+  background: var(--sky);
+}
+.miniF {
+  flex: 1;
+  background: var(--blush);
+}
+.miniEmpty {
+  flex: 1;
+  background: var(--wool-2);
+}

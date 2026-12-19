@@ -1,0 +1,375 @@
+/* 2차 가게 고르기 — AI 추천 카드는 펠트 패치, 1등은 버터 골드 털실 테두리 */
+
+.top {
+  display: grid;
+  gap: 10px;
+}
+.pair {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.pairHeart {
+  width: 18px;
+  height: 18px;
+  color: var(--berry);
+  fill: var(--berry);
+}
+.rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--wool);
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.rule svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--pine);
+}
+
+/* ───────── AI 추천 ───────── */
+.aiIcon {
+  width: 22px;
+  height: 22px;
+  color: var(--gold-600);
+}
+.inputs {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1.5px dashed var(--stitch);
+}
+.taste {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.tasteWho {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.tasteChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.tChip,
+.tChipSoft {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+.tChip {
+  background: var(--berry-100);
+  color: var(--berry-600);
+}
+.tChipSoft {
+  background: var(--wool);
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+.picks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.pick {
+  display: grid;
+  gap: 14px;
+  padding: 18px 18px 16px;
+}
+.best {
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 3px 0 3px var(--gold-600),
+    var(--shadow-2);
+}
+.pickHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* 순위 폼폼 */
+.rank {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+  color: var(--ink-2);
+}
+.rank::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, var(--wool) 60%, var(--wool-2));
+  filter: url(#fuzz);
+}
+.rankTop {
+  color: #fff;
+}
+.rankTop::before {
+  background: radial-gradient(circle at 35% 30%, #ff8a97, var(--berry) 58%, var(--berry-600));
+}
+.pickTitle {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.pickName {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.2;
+}
+.storeMeta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.bestTag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--cocoa-ink);
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    0 2px 0 var(--gold-600);
+}
+.bestTag svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+/* 추천 이유 — 취향·예산·거리 */
+.reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.reasons li {
+  display: grid;
+  grid-template-columns: auto 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.reasonCat {
+  min-width: 36px;
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: var(--berry-100);
+  color: var(--berry-600);
+  font-size: 11.5px;
+  font-weight: 900;
+  text-align: center;
+}
+.catBudget {
+  background: var(--gold-100);
+  color: var(--cocoa-ink);
+}
+.catWalk {
+  background: var(--pine-100);
+  color: var(--pine-600);
+}
+.reasonIcon {
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+}
+.reasonIcon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 지금 그 가게 */
+.live {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--wool);
+}
+.liveNums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.liveNum {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.liveNum svg {
+  width: 16px;
+  height: 16px;
+  color: var(--berry);
+}
+.liveNum strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 웰컴 쿠폰 한 줄 — 미니 티켓 */
+.welcome {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--pine);
+  background: var(--pine-100);
+  color: var(--pine-600);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.welcome svg {
+  width: 17px;
+  height: 17px;
+}
+.welcome strong {
+  color: var(--ink);
+  font-weight: 900;
+}
+
+/* ───────── 고른 뒤 ───────── */
+.chosen {
+  display: grid;
+  gap: 14px;
+  padding: 22px 20px 20px;
+}
+.chosenBy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  padding: 4px 12px 4px 9px;
+  border-radius: 999px;
+  background: var(--pine-100);
+  color: var(--pine-600);
+  font-size: 13px;
+  font-weight: 800;
+}
+.chosenBy svg {
+  width: 15px;
+  height: 15px;
+}
+.chosenName {
+  font-size: 27px;
+  line-height: 1.2;
+  word-break: keep-all;
+}
+.walk {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.walk svg {
+  width: 18px;
+  height: 18px;
+  color: var(--pine);
+}
+.walk small {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.welcomeBlock {
+  display: grid;
+  gap: 10px;
+}
+.welcomeHead {
+  font-weight: 800;
+  font-size: 15px;
+  word-break: keep-all;
+}
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+/* ───────── 고르기 확인 시트 ───────── */
+.confirm {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+.confirmText {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+.confirmFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--wool);
+  font-size: 14px;
+  font-weight: 800;
+}
+.fact svg {
+  width: 16px;
+  height: 16px;
+  color: var(--pine);
+}

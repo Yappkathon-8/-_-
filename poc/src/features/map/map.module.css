@@ -1,0 +1,341 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 16px 32px;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+.titleWrap {
+  flex: 1;
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--berry);
+}
+.sub {
+  margin: 2px 0 0;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border-radius: var(--r-l);
+  background: var(--wool);
+}
+.sumItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+.sumItem svg {
+  color: var(--berry);
+}
+.sumItem b {
+  font-size: 20px;
+  color: var(--berry);
+}
+.muted {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.live {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--pine);
+  font-weight: 700;
+}
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pine);
+  animation: beat 1.6s ease-in-out infinite;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.segLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* 지도 */
+.mapFrame {
+  position: relative;
+  border-radius: var(--r-l);
+  border: 3px solid var(--surface);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+  background: var(--wool);
+}
+.scroller {
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  max-height: 62dvh;
+}
+.scroller:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+.canvas {
+  position: relative;
+  width: 760px;
+  aspect-ratio: 1000 / 700;
+}
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.blob {
+  transition: r 0.6s ease;
+  animation: breathe 3.2s ease-in-out infinite;
+}
+.calm .blob {
+  animation: none;
+}
+
+.pin {
+  position: absolute;
+  transform: translate(-50%, -30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.pin > span:first-child {
+  margin-top: calc(30px - var(--size, 44px) / 2);
+  transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.pin:hover > span:first-child,
+.pin:focus-visible > span:first-child,
+.pinOn > span:first-child {
+  transform: scale(1.12);
+}
+.pin:focus-visible {
+  outline: none;
+}
+.pin:focus-visible .pinLabel {
+  outline: 3px solid var(--gold);
+}
+.pinLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 78px;
+  padding: 4px 10px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.pinOn .pinLabel {
+  background: var(--berry-100);
+}
+.pinName {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* 목록 */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.row:active {
+  transform: scale(0.98);
+}
+.rank {
+  width: 18px;
+  font-family: var(--font-display);
+  color: var(--ink-3);
+}
+.rowBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rowName {
+  font-weight: 700;
+}
+.rowMeta {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.rowRatio {
+  max-width: 120px;
+}
+.rowNums {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.rowNums b {
+  font-size: 22px;
+  color: var(--berry);
+}
+
+/* 범례 */
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.legendPoms {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+}
+.legendText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 매장 카드 */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cardTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cardStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.cardRatio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cardRatioHead,
+.promoHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.promo {
+  padding: 12px 14px;
+}
+.promoHead svg {
+  color: var(--berry);
+}
+.promo p {
+  margin: 6px 0 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.quietNote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+@keyframes beat {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blob,
+  .liveDot {
+    animation: none;
+  }
+}

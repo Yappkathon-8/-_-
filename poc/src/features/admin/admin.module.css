@@ -1,0 +1,478 @@
+/* 사장님 관리자 공용 — 데이터는 차분하게, 소재는 폭닥하게.
+   패널은 바느질선이 있는 펠트 패치(.patch), 구분은 점선 바느질, 차트는 따뜻한 팔레트의 털실. */
+
+.page {
+  container-type: inline-size;
+  display: grid;
+  gap: 22px;
+  max-width: 1200px;
+}
+
+/* ───────── 페이지 머리 ───────── */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding-top: 2px;
+}
+.headText {
+  display: grid;
+  gap: 6px;
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.holly {
+  width: 40px;
+  height: 32px;
+  flex: none;
+  margin: -4px -2px 0 -4px;
+}
+.title {
+  font-size: clamp(26px, 3vw, 34px);
+}
+.sub {
+  color: var(--ink-2);
+  font-size: 15px;
+  max-width: 62ch;
+}
+.headAside {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 이벤트 상태 표시 (머리 오른쪽) */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--pine-600);
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow:
+    0 2px 0 var(--wool-2),
+    0 8px 16px -12px rgba(74, 43, 34, 0.55);
+}
+.status:hover {
+  background: var(--pine-100);
+}
+.statusOff {
+  color: var(--ink-2);
+}
+.statusOff:hover {
+  background: var(--wool);
+}
+.liveDot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--pine);
+  box-shadow: 0 0 0 3px var(--pine-100);
+}
+.liveDotOff {
+  background: var(--ink-3);
+  box-shadow: 0 0 0 3px var(--wool-2);
+}
+
+/* ───────── 펠트 패널 ───────── */
+.panel {
+  padding: 22px 22px 24px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+@container (max-width: 520px) {
+  .panel {
+    padding: 18px 16px 20px;
+  }
+}
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+.panelTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.panelTitle {
+  font-size: 21px;
+}
+.panelSub {
+  color: var(--ink-2);
+  font-size: 14.5px;
+  margin-top: -8px;
+  max-width: 70ch;
+}
+.panelActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* 패치 안쪽의 울 면 (패치를 겹치지 않을 때) */
+.inset {
+  background: var(--wool);
+  border-radius: var(--r-m);
+  padding: 14px 16px;
+}
+
+/* ───────── 배치 ───────── */
+.cols2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+@container (max-width: 780px) {
+  .cols2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ───────── 숫자 ───────── */
+.big {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.big small {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink-2);
+  margin-left: 4px;
+}
+.muted {
+  color: var(--ink-2);
+}
+.hint {
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+.label {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+
+/* ───────── 표 ───────── */
+.tableWrap {
+  overflow-x: auto;
+  margin: 0 -8px;
+  padding: 0 8px;
+  overscroll-behavior-x: contain;
+}
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14.5px;
+}
+.table th {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-3);
+  padding: 0 10px 10px;
+  white-space: nowrap;
+}
+.table td {
+  padding: 12px 10px;
+  border-top: 1.5px dashed var(--line);
+  vertical-align: middle;
+}
+.table tbody tr:hover td {
+  background: rgba(252, 233, 225, 0.5);
+}
+.table .r {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nowrap {
+  white-space: nowrap;
+}
+
+/* ───────── 스테퍼 (마시멜로 − / +) ───────── */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--wool);
+  flex: none;
+}
+.stepBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    0 2px 0 var(--wool-2),
+    0 6px 12px -8px rgba(74, 43, 34, 0.5);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.stepBtn:hover:not(:disabled) {
+  color: var(--berry);
+}
+.stepBtn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.96);
+  box-shadow: 0 0 0 var(--wool-2);
+}
+.stepBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.stepBtn svg {
+  width: 18px;
+  height: 18px;
+}
+.stepValue {
+  min-width: 86px;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.stepValue small {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.stepperS .stepValue {
+  min-width: 54px;
+  font-size: 19px;
+}
+
+/* ───────── 스위치 (폼폼 손잡이) ───────── */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 800;
+  -webkit-tap-highlight-color: transparent;
+}
+.switchTrack {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--wool-2);
+  box-shadow: inset 0 2px 4px rgba(74, 43, 34, 0.16);
+  transition: background 0.18s ease;
+}
+.switchKnob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  isolation: isolate;
+  transition: transform 0.24s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.switchKnob::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #fff 55%, #f1dcd3);
+  box-shadow: 0 2px 4px rgba(74, 43, 34, 0.25);
+  filter: url(#fuzz);
+}
+.switchOn {
+  color: var(--pine-600);
+}
+.switchOn .switchTrack {
+  background: var(--pine);
+}
+.switchOn .switchKnob {
+  transform: translateX(26px);
+}
+
+/* ───────── 링 게이지 (털실 뭉치) ───────── */
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.ringCenter {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  line-height: 1;
+}
+
+/* ───────── 동그란 털 아이콘 ───────── */
+.iconPom {
+  --c: var(--berry);
+  --hi: #ff8a97;
+  --lo: var(--berry-600);
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.iconPom::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--hi), var(--c) 58%, var(--lo));
+  filter: url(#fuzz);
+}
+.iconPom svg {
+  width: 17px;
+  height: 17px;
+}
+.tonePine {
+  --c: var(--pine);
+  --hi: #5fae86;
+  --lo: var(--pine-600);
+}
+.toneGold {
+  --c: var(--gold);
+  --hi: #ffe6a1;
+  --lo: var(--gold-600);
+  color: var(--cocoa-ink);
+}
+.toneSky {
+  --c: #6aaad8;
+  --hi: #b6dcf5;
+  --lo: #4d8fbf;
+}
+.toneMute {
+  --c: #c9ada0;
+  --hi: #e6d3ca;
+  --lo: #a5806f;
+}
+
+/* ───────── 알림 띠 ───────── */
+.warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-s);
+  background: var(--berry-100);
+  color: var(--berry-600);
+  font-weight: 700;
+  font-size: 14.5px;
+}
+.warn svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  margin-top: 1px;
+}
+.okNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-s);
+  background: var(--pine-100);
+  color: var(--pine-600);
+  font-weight: 700;
+  font-size: 14.5px;
+}
+.okNote svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  margin-top: 1px;
+}
+
+/* 털실 막대 (니트 결 줄무늬) */
+.yarn {
+  --c: var(--berry);
+  position: relative;
+  display: block;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--wool);
+  overflow: hidden;
+}
+.yarn > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.22) 0 5px, transparent 5px 10px),
+    var(--c);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  transition: width 0.5s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+/* 확인 시트 */
+.sheetBody {
+  display: grid;
+  gap: 18px;
+  padding-bottom: 4px;
+  color: var(--ink-2);
+}
+.sheetActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* 행 버튼을 손가락 크기로 */
+.touch.touch {
+  min-height: 44px;
+}

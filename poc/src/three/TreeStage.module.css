@@ -1,0 +1,128 @@
+/* 트리 위에 뜨는 DOM 라벨 (drei <Html>) — 펠트 번호표와 손글씨 말풍선 */
+
+/* 테이블 번호표: 버터 캔디색 펠트 조각 + 바느질선 */
+.tag {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  min-height: 26px;
+  padding: 4px 10px 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--cocoa-ink);
+  font: 900 13px/1.25 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 2px 0 var(--gold-600),
+    0 6px 12px -6px rgba(74, 43, 34, 0.55);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.tag::after {
+  content: '';
+  position: absolute;
+  inset: 2.5px;
+  border: 1.2px dashed rgba(74, 43, 34, 0.32);
+  border-radius: 999px;
+  pointer-events: none;
+}
+.tag small {
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.tag:hover {
+  transform: translateY(-1px) scale(1.06);
+}
+.tag:focus-visible {
+  outline: 3px solid var(--berry);
+  outline-offset: 2px;
+}
+.tag[data-hidden='true'] {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.85);
+}
+span.tag {
+  cursor: default;
+}
+
+/* 우리 테이블 — 크랜베리 펠트 */
+.tagMine {
+  background: var(--berry);
+  color: #fff;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 2px 0 var(--berry-600),
+    0 6px 14px -6px rgba(176, 37, 56, 0.7);
+}
+.tagMine::after {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.tagUs {
+  margin-right: 4px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* 손글씨 말풍선 (처음 한 번만 안내) */
+.bubble {
+  position: relative;
+  display: inline-block;
+  padding: 6px 13px 7px;
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  color: var(--cocoa-ink);
+  font: 700 17px/1.2 var(--font-hand);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 10px 22px -12px rgba(74, 43, 34, 0.6);
+  animation: drift 3.2s ease-in-out infinite;
+}
+.bubbleStar {
+  transform: translate(34px, -50%);
+}
+.bubbleStar::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  background: inherit;
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+.bubbleTree {
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.92);
+}
+@keyframes drift {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+/* 무대 바탕 — 캔버스가 뜨기 전에도 따뜻한 방 색. 라벨의 z-index 를 이 안에 가둔다. */
+.root {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 30%, #fde9df 0%, #f6d6c8 60%, #efc5b4 100%);
+}
+:global(.night) .root {
+  background: radial-gradient(120% 90% at 50% 35%, #4a2619 0%, #2a140e 70%);
+}

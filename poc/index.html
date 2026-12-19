@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#3b2119" />
+    <title>테이블 트리 PoC</title>
+    <meta name="description" content="술집 테이블 QR로 들어와 3D 크리스마스 트리에 어필과 쪽지를 걸고, 크레딧 채팅으로 합석하는 크리스마스 솔로 매칭 서비스의 PoC" />
+  </head>
+  <body>
+    <!-- 털 장식·폼폼의 복슬복슬한 가장자리 (CSS: filter: url(#fuzz)) -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <filter id="fuzz" x="-20%" y="-30%" width="140%" height="160%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
