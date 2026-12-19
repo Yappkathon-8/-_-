@@ -41,7 +41,7 @@ export function PocBar() {
           <BookOpenCheck />
           <span className={s.navText}>기획 반영표</span>
         </NavLink>
-        <NavLink to="/demo" className={s.navLink}>
+        <NavLink to="/guide" className={s.navLink}>
           <Clapperboard />
           <span className={s.navText}>시연 가이드</span>
         </NavLink>

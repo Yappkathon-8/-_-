@@ -1,12 +1,15 @@
 // 매장 TV 화면 (/screen/:storeId) — 대현 H3: 가게 화면에 크리스마스 트리.
 // 따뜻한 코코아 밤(.night) 위에 저절로 도는 트리, 실시간 숫자(시우 W19), 공개 쪽지, 합석 축하, 입장 QR.
+// 큰 TV 에서는 한 화면에 고정되고 양옆 칸이 넘치면 칸 안에서 스크롤된다. 낮은·좁은 화면에서는 페이지 전체가 스크롤된다.
+// 입장 QR 은 테이블 QR 모음(#/tables/:storeId)으로 간다 — 찍고 내 테이블 번호를 누르면 바로 들어온다.
 
 import { ChevronLeft, Heart, QrCode, Snowflake, Sparkles, Users } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Mark } from '../../components/mark/Mark'
-import { Empty, Fur, GenderBar } from '../../components/ui'
+import { appUrl } from '../../app/mode'
+import { Empty, GenderBar } from '../../components/ui'
 import { activeGroups, notesOf, storeLive } from '../../domain/selectors'
 import type { Match, NotePaper } from '../../domain/types'
 import { ago, useNow } from '../../lib/time'
@@ -45,7 +48,7 @@ export function ScreenPage() {
     () => notes.slice(-NOTE_SLOTS).map((n, i) => ({ id: n.id, paper: n.paper, slot: i % NOTE_SLOTS, at: n.createdAt })),
     [notes],
   )
-  const recentNotes = useMemo(() => notes.slice(-5).reverse(), [notes])
+  const recentNotes = useMemo(() => notes.slice(-12).reverse(), [notes])
 
   // 이 매장에서 새 합석이 생기면 축하 배너
   const storeMatches = useMemo<Match[]>(
@@ -73,18 +76,18 @@ export function ScreenPage() {
     return () => window.clearTimeout(t)
   }, [banner])
 
-  // 입장 QR
+  // 입장 QR — 테이블 QR 모음으로 (찍고 내 테이블을 고른다)
   const [qr, setQr] = useState('')
-  const storeUrl = `${location.origin}${location.pathname}#/store/${storeId}`
+  const joinUrl = appUrl(`#/tables/${storeId}`)
   useEffect(() => {
     let alive = true
-    QRCode.toDataURL(storeUrl, { margin: 1, width: 320, color: { dark: '#4A2B22', light: '#FFFFFF' } })
+    QRCode.toDataURL(joinUrl, { margin: 1, width: 320, color: { dark: '#4A2B22', light: '#FFFFFF' } })
       .then((url) => alive && setQr(url))
       .catch(() => alive && setQr(''))
     return () => {
       alive = false
     }
-  }, [storeUrl])
+  }, [joinUrl])
 
   if (!store) {
     return (
@@ -109,7 +112,7 @@ export function ScreenPage() {
             <Snowflake size={22} aria-hidden />
           </span>
           <div>
-            <p className={`hand ${css.event}`}>{store.event.active ? store.event.name : '테이블 트리'}</p>
+            <p className={css.event}>{store.event.active ? store.event.name : '테이블 트리'}</p>
             <h1 className={`display ${css.storeName}`}>{store.name}</h1>
           </div>
         </header>
@@ -139,8 +142,8 @@ export function ScreenPage() {
             <span>QR을 찍고 트리에 참여하세요</span>
             <Mark items={['D1', 'H1']} />
           </div>
-          <div className={css.qrBox}>{qr ? <img src={qr} alt={`${store.name} 트리 참여 QR`} /> : <span className={css.qrWait} />}</div>
-          <p className={`hand ${css.qrNote}`}>테이블마다 오너먼트 하나씩 걸 수 있어요</p>
+          <div className={css.qrBox}>{qr ? <img src={qr} alt={`${store.name} 테이블 QR 모음으로 가는 QR`} /> : <span className={css.qrWait} />}</div>
+          <p className={css.qrNote}>내 테이블 번호를 누르면 바로 들어와요</p>
         </section>
       </aside>
 
@@ -159,7 +162,6 @@ export function ScreenPage() {
           />
           <Mark items={['H3', 'S5', 'H9']} float style={{ top: 12, right: 12 }} />
         </div>
-        <Fur className={css.fur} height={26} />
       </main>
 
       <aside className={css.right}>
@@ -167,18 +169,14 @@ export function ScreenPage() {
           <Sparkles size={20} aria-hidden /> 트리에 걸린 쪽지
         </h2>
         {recentNotes.length === 0 ? (
-          <p className={`hand ${css.noNotes}`}>첫 쪽지를 기다리고 있어요. 트리에 마음을 걸어 보세요!</p>
+          <p className={css.noNotes}>첫 쪽지를 기다리고 있어요. 트리에 마음을 걸어 보세요!</p>
         ) : (
           <ol className={css.notes}>
             {recentNotes.map((n, i) => (
-              <li
-                key={n.id}
-                className={`${css.note} ${PAPER_CLASS[n.paper]}`}
-                style={{ ['--tilt' as string]: `${i % 2 ? 1.6 : -1.8}deg`, animationDelay: `${i * 120}ms` }}
-              >
+              <li key={n.id} className={`${css.note} ${PAPER_CLASS[n.paper]}`} style={{ animationDelay: `${Math.min(i, 5) * 120}ms` }}>
                 <span className={css.pin} aria-hidden />
                 {n.toTable != null && <p className={css.to}>{n.toTable}번 테이블에게</p>}
-                <p className={`hand ${css.noteText}`}>{n.text}</p>
+                <p className={css.noteText}>{n.text}</p>
                 <p className={css.from}>
                   {n.showTable ? `${n.fromTable}번 테이블` : '익명'}
                   <span className={css.ago}>{ago(n.createdAt, now)}</span>

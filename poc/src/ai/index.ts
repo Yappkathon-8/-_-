@@ -24,7 +24,7 @@ export function santaRecommend(db: DB, me: Group, limit = 3): SantaPick[] {
       score += 30 * shared.length
       reasons.push(`둘 다 ‘${shared.slice(0, 2).join('’, ‘')}’을 좋아해요`)
     }
-    const diff = Math.abs(people(g) - people(me))
+    const diff = people(g) && people(me) ? Math.abs(people(g) - people(me)) : -1
     if (diff === 0) {
       score += 25
       reasons.push(`인원이 ${people(me)}:${people(g)}로 딱 맞아요`)
@@ -32,11 +32,11 @@ export function santaRecommend(db: DB, me: Group, limit = 3): SantaPick[] {
       score += 12
       reasons.push(`인원이 ${people(me)}:${people(g)}라 합석하기 부담 없어요`)
     }
-    if (g.mood === me.mood) {
+    if (g.mood && g.mood === me.mood) {
       score += 20
       reasons.push(`둘 다 ‘${g.mood}’ 분위기를 좋아해요`)
     }
-    if (g.goal === me.goal) {
+    if (g.goal && g.goal === me.goal) {
       score += 18
       reasons.push(`오늘 목표가 ‘${g.goal}’로 같아요`)
     }
@@ -77,7 +77,7 @@ export function noteSuggestions(me: Group | undefined, target?: Group): string[]
   if (!target) {
     return [
       '산타 할아버지, 오늘은 꼭 좋은 인연 주세요',
-      me ? `합석하실 분! 저희 ${me.tableNo}번 테이블 ${me.mood} 분위기예요` : '합석하실 분 찾아요!',
+      me ? (me.mood ? `합석하실 분! 저희 ${me.tableNo}번 테이블 ${me.mood} 분위기예요` : `합석하실 분! 저희 ${me.tableNo}번 테이블로 놀러 오세요`) : '합석하실 분 찾아요!',
       '메리 크리스마스! 오늘 여기 온 사람들 다 행복하길',
     ]
   }

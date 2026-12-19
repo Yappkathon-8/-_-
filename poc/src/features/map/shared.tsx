@@ -55,6 +55,9 @@ export function MiniRatio({ male, female, className }: { male: number; female: n
   )
 }
 
+/** 실제 지도 좌표가 있는 매장인지 (예전에 저장된 데모 데이터에는 없을 수 있다) */
+export const hasGeo = (store: Store) => Number.isFinite(store.geo?.lat) && Number.isFinite(store.geo?.lng)
+
 /** 사용자가 움직임 줄이기를 켰는지 */
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches

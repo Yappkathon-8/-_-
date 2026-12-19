@@ -253,6 +253,73 @@ export function spawnNear(geo: TableGeo | undefined, obstacles: Shape[], b: Boun
   return { x: (b.x0 + b.x1) / 2, z: b.z1 - 0.4 }
 }
 
+// ───────────────────────── 카메라 ─────────────────────────
+
+/** 카메라 세로 시야각(도) */
+export const FOV = 36
+/** 처음 화면에서 가로로 보이는 폭(m) — 세로로 긴 폰에서도 테이블이 누르기 좋은 크기로 보이게 */
+const VIEW_W = 8
+
+export interface CamFrame {
+  target: [number, number, number]
+  position: [number, number, number]
+  dist: number
+  /** 두 손가락으로 물러날 수 있는 거리 (매장 전체가 보이는 거리보다 조금 더) */
+  maxDist: number
+}
+
+/** 화면 비율(가로/세로)에 맞춘 처음 카메라. 넓은 화면은 테이블 전체를 담고, 세로로 긴 폰은 가로 약 8m 만 보이게
+ *  가까이 다가가 내 테이블 쪽을 비춘다. */
+export function frameCamera(tables: TableSpot[], aspect: number, focus?: { x: number; z: number }): CamFrame {
+  let x0 = Infinity
+  let x1 = -Infinity
+  let z0 = Infinity
+  let z1 = -Infinity
+  for (const t of tables) {
+    x0 = Math.min(x0, t.x - 1)
+    x1 = Math.max(x1, t.x + 1)
+    z0 = Math.min(z0, t.z - 1)
+    z1 = Math.max(z1, t.z + 1)
+  }
+  if (!Number.isFinite(x0)) {
+    x0 = -6
+    x1 = 6
+    z0 = -4
+    z1 = 4
+  }
+  const cx = (x0 + x1) / 2
+  const cz = (z0 + z1) / 2
+  const tanV = Math.tan((FOV * Math.PI) / 360)
+  const tanH = tanV * Math.max(0.3, aspect || 1)
+  const { fx, fz, rx, rz } = camBasis(CAM_AZ)
+  let halfW = 0
+  let halfD = 0
+  for (const x of [x0, x1]) {
+    for (const z of [z0, z1]) {
+      halfW = Math.max(halfW, Math.abs((x - cx) * rx + (z - cz) * rz))
+      halfD = Math.max(halfD, Math.abs((x - cx) * fx + (z - cz) * fz))
+    }
+  }
+  // 원근 때문에 조금 여유를 둔다. 세로 방향은 떠 있는 번호표 높이(약 1m)까지
+  const all = Math.max(halfW / tanH, (halfD * Math.cos(CAM_POLAR) + 1) / tanV) * 1.15
+  const dist = Math.min(all, Math.max(11, VIEW_W / (2 * tanH)))
+  // 가까이 볼 때는 내 테이블 쪽으로 기울인다
+  const lean = focus && dist < all * 0.95 ? 0.55 : 0
+  const tx = cx + ((focus?.x ?? cx) - cx) * lean
+  const tz = cz + ((focus?.z ?? cz) - cz) * lean
+  const ty = 0.4
+  return {
+    target: [tx, ty, tz],
+    position: [
+      tx + Math.sin(CAM_POLAR) * Math.sin(CAM_AZ) * dist,
+      ty + Math.cos(CAM_POLAR) * dist,
+      tz + Math.sin(CAM_POLAR) * Math.cos(CAM_AZ) * dist,
+    ],
+    dist,
+    maxDist: Math.max(19, all * 1.1, dist + 2),
+  }
+}
+
 /** 카메라 방향 기준 오른쪽·앞쪽 (바닥 평면) */
 export function camBasis(az: number) {
   return { fx: -Math.sin(az), fz: -Math.cos(az), rx: Math.cos(az), rz: -Math.sin(az) }

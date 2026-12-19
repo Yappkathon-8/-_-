@@ -3,6 +3,8 @@
 
 import { lazy, Suspense, type ComponentType, type ReactNode } from 'react'
 import { createHashRouter, Navigate, Outlet, useRouteError } from 'react-router-dom'
+import { IS_DEMO } from './app/mode'
+import { LiveStatus } from './components/shell/LiveStatus'
 import { AdminShell } from './components/shell/AdminShell'
 import { GuestShell, StoreShell } from './components/shell/GuestShell'
 import { NotificationHost } from './components/shell/NotificationHost'
@@ -31,6 +33,7 @@ const P = {
   Home: lazyNamed(home, 'HomePage'),
   Map: lazyNamed(map, 'MapPage'),
   Store: lazyNamed(store, 'StorePage'),
+  Tables: lazyNamed(store, 'TableQrPage'),
   Entry: lazyNamed(entry, 'EntryPage'),
   Tree: lazyNamed(tree, 'TreePage'),
   Floor: lazyNamed(floor, 'FloorPage'),
@@ -68,9 +71,11 @@ const page = (C: ComponentType): ReactNode => (
 function Root() {
   return (
     <>
-      <PocBar />
+      {/* 시연용 상단 바는 데모(/demo/)에서만. 제출용 라이브 화면에는 헤더가 없다 (대현·성빈 수정사항) */}
+      {IS_DEMO && <PocBar />}
       <Outlet />
       <NotificationHost />
+      <LiveStatus />
     </>
   )
 }
@@ -101,6 +106,8 @@ export const router = createHashRouter([
           { path: '/', element: page(P.Home) },
           { path: '/map', element: page(P.Map) },
           { path: '/store/:storeId', element: page(P.Store) },
+          // 매장 테이블에 붙는 QR 모음 (행사장·심사용: 폰으로 찍거나 눌러서 입장)
+          { path: '/tables/:storeId', element: page(P.Tables) },
           { path: '/qr/:storeId/:tableNo', element: page(P.Entry) },
           {
             path: '/s/:storeId',
@@ -131,8 +138,15 @@ export const router = createHashRouter([
           { path: 'network', element: page(P.AdminNetwork) },
         ],
       },
-      { path: '/plan', element: <div className="light" style={{ minHeight: 'calc(100dvh - var(--bar-h))' }}>{page(P.Plan)}</div> },
-      { path: '/demo', element: <div className="light" style={{ minHeight: 'calc(100dvh - var(--bar-h))' }}>{page(P.DemoGuide)}</div> },
+      // 기획 반영표·시연 가이드는 데모에서만 (라이브 첫 화면에서 뺀다)
+      {
+        path: '/plan',
+        element: IS_DEMO ? <div className="light" style={{ minHeight: 'calc(100dvh - var(--bar-h))' }}>{page(P.Plan)}</div> : <Navigate to="/" replace />,
+      },
+      {
+        path: '/guide',
+        element: IS_DEMO ? <div className="light" style={{ minHeight: 'calc(100dvh - var(--bar-h))' }}>{page(P.DemoGuide)}</div> : <Navigate to="/" replace />,
+      },
       { path: '*', element: <NotFound /> },
     ],
   },

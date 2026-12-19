@@ -1,5 +1,6 @@
 // 1회성 채팅방 (대현 H7: 정해진 시간 동안만 대화 / 결정 4: 두 테이블만 본다 /
 // 결정 7: 채팅 중 두 테이블이 모두 합석하기를 누르면 매칭 1건 + 양쪽 쿠폰).
+// 수정사항(사용자): 수락 단계 없이 채팅을 거는 순간 두 테이블 모두에게 방이 열린다. 상대가 아직 못 봤을 수도 있다.
 
 import { Check, ChevronLeft, Footprints, Heart, Hourglass, Lock, MapPin, MessageCircleHeart, SendHorizontal, Sparkles, Ticket as TicketIcon } from 'lucide-react'
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react'
@@ -8,14 +9,14 @@ import { openerSuggestions } from '../../ai'
 import { Mark } from '../../components/mark/Mark'
 import { Button, ButtonLink, Empty, Sheet, cx, inputClass } from '../../components/ui'
 import { questionById } from '../../data/catalog'
-import { MESSAGE_MAX } from '../../domain/policy'
-import { openRoomWith, otherSide, pendingBetween } from '../../domain/selectors'
+import { DEFAULT_POLICY, MESSAGE_MAX } from '../../domain/policy'
+import { openRoomWith, otherSide } from '../../domain/selectors'
 import type { ChatMessage, ChatRoom, Coupon, Group, Match } from '../../domain/types'
 import { toast } from '../../lib/toast'
 import { safeSession } from '../../store/persist'
 import { actions, useDB, useMe } from '../../store/useDB'
 import { Celebration } from './Celebration'
-import { Appeal, Contacts, TableLine, TimerRing } from './parts'
+import { Appeal, Contacts, People, TableAvatar, TableLine, TimerRing, useHasSecondStore } from './parts'
 import p from './parts.module.css'
 import s from './room.module.css'
 
@@ -33,6 +34,11 @@ function ChatRoomGate({ me, storeId, roomId }: { me: Group; storeId: string; roo
     return (
       <div className={p.page}>
         <Empty
+          icon={
+            <span className={s.emptyIcon}>
+              <Lock aria-hidden />
+            </span>
+          }
           title="이 채팅방을 찾을 수 없어요"
           action={
             <ButtonLink to={`/s/${storeId}/chats`} icon={<ChevronLeft />}>
@@ -94,6 +100,7 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
   const match = useDB((st) => (room.matchId ? st.db.matches[room.matchId] : undefined))
   const coupons = useDB((st) => st.db.coupons)
   const storeName = useDB((st) => st.db.stores[storeId]?.name)
+  const canSecond = useHasSecondStore(storeId)
   const myCoupon = useMemo(
     () =>
       match
@@ -102,6 +109,8 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
     [coupons, match, me.id],
   )
   const open = room.status === 'open'
+  // 2차 링크: 이미 골랐으면 보기, 다른 매장이 있으면 고르기, 라이브(얍식당 한 곳)면 없음
+  const secondTo = match && (match.second || canSecond) ? `${base}/second/${match.id}` : undefined
 
   const [celebrating, closeCelebration] = useCelebration(match)
   const [info, setInfo] = useState(false)
@@ -114,6 +123,8 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
   const openers = useMemo(() => (other ? openerSuggestions(me, other) : []), [me, other])
   const mineCount = room.messages.reduce((n, m) => n + (m.from === me.id ? 1 : 0), 0)
   const young = open && !match && mineCount < 2 && openers.length > 0
+  // 우리가 채팅을 걸었고 상대가 아직 한 마디도 안 했으면 (상대가 아직 못 봤을 수 있다)
+  const waiting = open && room.a === me.id && !room.messages.some((m) => m.from === otherId)
 
   const send = (e: FormEvent) => {
     e.preventDefault()
@@ -162,25 +173,28 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
             disabled={!other}
             aria-label={other ? `${other.tableNo}번 테이블 소개 보기` : '상대 테이블 정보 없음'}
           >
-            <TableLine group={other} big />
-            <span className={s.whoHint}>눌러서 테이블 소개 보기</span>
+            <TableAvatar group={other} size={44} />
+            <span className={s.whoText}>
+              <span className={s.whoName}>{other ? `${other.tableNo}번 테이블` : '알 수 없는 테이블'}</span>
+              {other && <People group={other} />}
+            </span>
           </button>
           {open ? (
-            <TimerRing from={room.startedAt} until={room.endsAt} size={64} urgentMs={30_000} />
+            <TimerRing from={room.startedAt} until={room.endsAt} size={56} urgentMs={30_000} />
           ) : (
             <span className={s.over}>대화 끝</span>
           )}
         </div>
         <p className={s.private}>
           <Lock aria-hidden />
-          두 테이블만 볼 수 있어요
+          두 테이블만 볼 수 있어요. 이름을 누르면 테이블 소개가 보여요.
           <Mark items={['H7']} />
         </p>
       </header>
 
       <div
         ref={logRef}
-        className={cx('snowdots', s.log)}
+        className={s.log}
         onScroll={onScroll}
         role="log"
         aria-live="polite"
@@ -188,11 +202,16 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
       >
         {room.messages.map((m, i) => (
           <Fragment key={m.id}>
-            <Bubble m={m} meId={me.id} otherNo={other?.tableNo} first={i === 0 || room.messages[i - 1].from !== m.from} />
+            <Bubble m={m} meId={me.id} other={other} first={i === 0 || room.messages[i - 1].from !== m.from} />
             {match && i === matchIdx && <MatchNote meId={me.id} other={other} coupon={myCoupon} />}
           </Fragment>
         ))}
         {match && matchIdx === -1 && <MatchNote meId={me.id} other={other} coupon={myCoupon} />}
+        {waiting && other && (
+          <p className={s.waiting}>
+            {other.tableNo}번 테이블 폰에 진동과 알림을 보냈어요. 아직 못 봤을 수도 있으니 먼저 인사를 남겨보세요.
+          </p>
+        )}
       </div>
 
       <div className={s.dock}>
@@ -222,7 +241,7 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
         )}
 
         {match ? (
-          <MatchedBar match={match} base={base} />
+          <MatchedBar match={match} base={base} secondTo={secondTo} />
         ) : open ? (
           <JoinBar room={room} meId={me.id} otherId={otherId} />
         ) : null}
@@ -261,7 +280,9 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
               채팅 시간이 끝났어요
             </p>
             {match ? (
-              <p className={s.endedText}>즐거운 합석 되세요! 쿠폰과 2차 가게는 위 버튼에서 볼 수 있어요.</p>
+              <p className={s.endedText}>
+                즐거운 합석 되세요! {secondTo ? '쿠폰과 2차 가게는 위 버튼에서 볼 수 있어요.' : '쿠폰은 위 버튼에서 볼 수 있어요.'}
+              </p>
             ) : other ? (
               <Again me={me} other={other} base={base} storeId={storeId} />
             ) : null}
@@ -272,6 +293,7 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
       <Sheet open={info && !!other} onClose={closeInfo} title={other ? `${other.tableNo}번 테이블` : undefined}>
         {other && (
           <div className={s.info}>
+            {other.photo && <img src={other.photo} alt={`${other.tableNo}번 테이블 사진`} className={s.infoPhoto} />}
             <TableLine group={other} />
             <Appeal group={other} />
             {other.answers.length > 0 && (
@@ -298,7 +320,7 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
           coupon={myCoupon}
           storeName={storeName}
           couponsTo={`${base}/coupons`}
-          secondTo={`${base}/second/${match.id}`}
+          secondTo={secondTo}
           secondChosen={!!match.second}
         />
       )}
@@ -308,21 +330,14 @@ function RoomView({ me, room, storeId }: { me: Group; room: ChatRoom; storeId: s
 
 // ───────── 말풍선 ─────────
 
-function Bubble({ m, meId, otherNo, first }: { m: ChatMessage; meId: string; otherNo: number | undefined; first: boolean }) {
+function Bubble({ m, meId, other, first }: { m: ChatMessage; meId: string; other: Group | undefined; first: boolean }) {
   if (m.from === 'system') return <p className={s.sys}>{m.text}</p>
   const mine = m.from === meId
   return (
     <div className={cx(s.row, mine && s.rowMine, first && s.runStart)}>
-      {!mine &&
-        (first ? (
-          <span className={s.face} aria-hidden>
-            {otherNo ?? ''}
-          </span>
-        ) : (
-          <span className={s.faceGap} aria-hidden />
-        ))}
+      {!mine && (first ? <TableAvatar group={other} size={32} /> : <span className={s.faceGap} aria-hidden />)}
       <p className={cx(s.bubble, mine ? s.mine : s.theirs)}>
-        <span className="sr-only">{mine ? '우리 테이블: ' : `${otherNo ?? ''}번 테이블: `}</span>
+        <span className="sr-only">{mine ? '우리 테이블: ' : `${other?.tableNo ?? ''}번 테이블: `}</span>
         {m.text}
       </p>
     </div>
@@ -357,15 +372,8 @@ function JoinBar({ room, meId, otherId }: { room: ChatRoom; meId: string; otherI
   const mine = !!room.join[meId]
   const theirs = !!room.join[otherId]
   const hot = theirs && !mine
-  const haloRef = useRef<HTMLSpanElement>(null)
 
   const press = () => {
-    const el = haloRef.current
-    if (el) {
-      el.classList.remove('squish')
-      void el.offsetWidth
-      el.classList.add('squish')
-    }
     const r = actions.pressJoin(room.id, meId)
     if (!r.ok) return toast(r.error, 'error')
     // 둘 다 눌러 합석이 되면 축하 시트가 대신 말해준다
@@ -377,7 +385,7 @@ function JoinBar({ room, meId, otherId }: { room: ChatRoom; meId: string; otherI
       <div className={s.joinText}>
         <p className={s.joinMain}>
           {hot
-            ? '상대 테이블이 합석하자고 했어요!'
+            ? '상대 테이블이 합석하자고 했어요'
             : mine
               ? '상대 테이블도 누르면 합석이 확정돼요'
               : '두 테이블이 모두 누르면 합석이 확정돼요'}
@@ -387,54 +395,53 @@ function JoinBar({ room, meId, otherId }: { room: ChatRoom; meId: string; otherI
           <Mark items={['D3', 'W7', 'S12']} />
         </p>
       </div>
-      <span ref={haloRef} className={cx(s.halo, hot && s.haloHot)}>
-        {mine ? (
-          <Button variant="pine" size="l" icon={<Check />} disabled className={s.pressed}>
-            눌렀어요
-          </Button>
-        ) : (
-          <Button variant="berry" size="l" icon={<Heart />} onClick={press}>
-            합석하기
-          </Button>
-        )}
-      </span>
+      {mine ? (
+        <Button variant="pine" icon={<Check />} disabled className={s.pressed}>
+          눌렀어요
+        </Button>
+      ) : (
+        <Button variant="berry" icon={<Heart />} onClick={press}>
+          합석하기
+        </Button>
+      )}
     </div>
   )
 }
 
-function MatchedBar({ match, base }: { match: Match; base: string }) {
+function MatchedBar({ match, base, secondTo }: { match: Match; base: string; secondTo: string | undefined }) {
   return (
     <div className={s.matched}>
       <p className={s.matchedTitle}>
         <Heart fill="currentColor" strokeWidth={0} aria-hidden />
-        합석 성공!
+        합석 성공
         <Mark items={['D6', 'W8']} />
       </p>
-      <div className={s.matchedBtns}>
+      <div className={cx(s.matchedBtns, !secondTo && s.matchedOne)}>
         <ButtonLink to={`${base}/coupons`} icon={<TicketIcon />}>
           쿠폰 보기
         </ButtonLink>
-        {match.second ? (
-          <ButtonLink to={`${base}/second/${match.id}`} variant="pine" icon={<MapPin />}>
-            2차 가게 보기
-          </ButtonLink>
-        ) : (
-          <ButtonLink to={`${base}/second/${match.id}`} variant="berry" icon={<Footprints />}>
-            2차 가게 고르기
-          </ButtonLink>
-        )}
+        {secondTo &&
+          (match.second ? (
+            <ButtonLink to={secondTo} variant="pine" icon={<MapPin />}>
+              2차 가게 보기
+            </ButtonLink>
+          ) : (
+            <ButtonLink to={secondTo} variant="berry" icon={<Footprints />}>
+              2차 가게 고르기
+            </ButtonLink>
+          ))}
       </div>
     </div>
   )
 }
 
-// ───────── 시간이 끝난 뒤 다시 신청 ─────────
+// ───────── 시간이 끝난 뒤 다시 채팅 걸기 ─────────
 
 function Again({ me, other, base, storeId }: { me: Group; other: Group; base: string; storeId: string }) {
   const db = useDB((st) => st.db)
   const nav = useNavigate()
-  const cost = db.stores[storeId]?.policy.chatCost ?? 1
-  if (!other.active) return <p className={s.endedText}>상대 테이블이 퇴장해서 다시 신청할 수 없어요.</p>
+  const cost = (db.stores[storeId]?.policy ?? DEFAULT_POLICY).chatCost
+  if (!other.active) return <p className={s.endedText}>상대 테이블이 퇴장해서 다시 채팅을 걸 수 없어요.</p>
   const fresh = openRoomWith(db, me.id, other.id)
   if (fresh) {
     return (
@@ -443,28 +450,22 @@ function Again({ me, other, base, storeId }: { me: Group; other: Group; base: st
       </ButtonLink>
     )
   }
-  const pending = pendingBetween(db, me.id, other.id)
-  if (pending) {
-    return (
-      <>
-        <p className={s.endedText}>
-          {pending.from === me.id ? '새로 보낸 신청이 답을 기다리고 있어요.' : '상대 테이블이 다시 채팅을 신청했어요.'}
-        </p>
-        <ButtonLink to={`${base}/chats`}>채팅 목록에서 보기</ButtonLink>
-      </>
-    )
-  }
+  const short = me.credits < cost
   const again = () => {
     const r = actions.requestChat(me.id, other.id)
     if (!r.ok) return toast(r.error, 'error')
-    toast('채팅을 신청했어요', 'success')
-    nav(`${base}/chats`)
+    toast(`${other.tableNo}번 테이블에 다시 채팅을 걸었어요`, 'success')
+    nav(`${base}/chat/${r.value}`)
   }
   return (
     <>
-      <p className={s.endedText}>다시 이야기하려면 채팅을 새로 신청해요 (크레딧 {cost})</p>
-      <Button variant="berry" icon={<MessageCircleHeart />} onClick={again}>
-        채팅 신청하기
+      <p className={s.endedText}>
+        {short
+          ? `크레딧이 모자라요. 채팅 1회에 ${cost}크레딧이 필요해요. 술이나 안주를 주문하면 직원이 크레딧을 넣어줘요.`
+          : `다시 이야기하려면 채팅을 새로 걸어요. 크레딧 ${cost}개가 들어가요.`}
+      </p>
+      <Button variant="berry" icon={<MessageCircleHeart />} onClick={again} disabled={short}>
+        다시 채팅 걸기 (크레딧 {cost})
       </Button>
     </>
   )

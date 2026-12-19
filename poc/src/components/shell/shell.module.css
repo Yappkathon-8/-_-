@@ -226,12 +226,11 @@
   bottom: 0;
   z-index: 20;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   height: calc(var(--tab-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--surface);
-  border-top: 1.5px dashed var(--stitch);
-  box-shadow: 0 -10px 24px -18px rgba(74, 43, 34, 0.45);
+  border-top: 1px solid var(--line);
 }
 .tab {
   position: relative;
@@ -272,10 +271,10 @@
   display: grid;
   align-content: center;
   gap: 16px;
-  padding: 28px 22px;
+  padding: var(--page-y) var(--page-x);
 }
 .gate h1 {
-  font-size: 28px;
+  font-size: 26px;
 }
 .gateTables {
   display: grid;
@@ -330,7 +329,7 @@
   top: var(--bar-h);
   height: calc(100dvh - var(--bar-h));
   overflow: auto;
-  border-right: 1.5px dashed var(--stitch);
+  border-right: 1px solid var(--line);
 }
 @media (max-width: 860px) {
   .side {
@@ -339,7 +338,7 @@
     padding: 12px;
     gap: 10px;
     border-right: 0;
-    border-bottom: 1.5px dashed var(--stitch);
+    border-bottom: 1px solid var(--line);
   }
 }
 .sideTitle {
@@ -493,8 +492,7 @@
   inset: 0;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff8a97, var(--berry) 58%, var(--berry-600));
-  filter: url(#fuzz);
+  background: var(--berry);
 }
 .pushApp {
   font-size: 12px;
@@ -536,7 +534,7 @@
   gap: 10px;
   padding: 12px 4px;
   border: 0;
-  border-bottom: 1.5px dashed var(--line);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   background: none;
   color: inherit;
@@ -587,7 +585,7 @@
   align-items: center;
   gap: 12px;
   padding: 13px 0;
-  border-bottom: 1.5px dashed var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .demoItem p {
   font-size: 13px;

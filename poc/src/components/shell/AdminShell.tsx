@@ -17,7 +17,7 @@ export function AdminShell() {
   const links = [
     { to: base, label: '성과 대시보드', icon: <BarChart3 />, end: true },
     { to: `${base}/live`, label: '실시간 참여', icon: <Radio /> },
-    { to: `${base}/event`, label: '이벤트·QR 발급', icon: <QrCode /> },
+    { to: `${base}/event`, label: '이벤트·매장 설정', icon: <QrCode /> },
     { to: `${base}/coupons`, label: '쿠폰 관리', icon: <Ticket /> },
     { to: `${base}/credits`, label: '크레딧·주문', icon: <Coins /> },
     { to: `${base}/promo`, label: '매장 홍보', icon: <Megaphone /> },

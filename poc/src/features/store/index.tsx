@@ -1,30 +1,40 @@
-// 매장 상세 (/store/:storeId) — 시우 W3·W19, 대현 H11, 초안 D4·D6
-import { ChevronLeft, Clock, Coins, Gift, Heart, MapPin, Megaphone, QrCode, Snowflake, Store as StoreIcon, TreePine, Users } from 'lucide-react'
-import { useMemo } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ButtonLink, Empty, Fur, GenderBar, Pill, Stat, cx } from '../../components/ui'
+// 매장 밖 화면 두 개.
+// - StorePage (/store/:storeId): 들어가기 전 매장 정보 — 실시간 참여·성비, 쿠폰 혜택, 매장 정보 (시우 W3·W19, 대현 H11, 초안 D4·D6)
+// - TableQrPage (/tables/:storeId): 테이블마다 붙는 QR 모음 (행사장·심사용). 찍거나 눌러서 그 테이블로 등록한다 (초안 D1, 대현 H1·H2)
+// 손님 앱은 테이블 QR 로만 들어간다. 여기서 바로 테이블로 들어가는 링크는 두지 않는다.
+
+import QRCode from 'qrcode'
+import { ChevronLeft, Clock, Gift, Heart, MapPin, Megaphone, QrCode, Store as StoreIcon } from 'lucide-react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { appUrl } from '../../app/mode'
 import { Mark } from '../../components/mark/Mark'
-import { activeGroups, notesOf, storeLive } from '../../domain/selectors'
-import type { CouponTemplate } from '../../domain/types'
-import { ago, useNow } from '../../lib/time'
-import { useDB, useMe } from '../../store/useDB'
-import { DensityPom } from '../map/shared'
+import { ButtonLink, Empty, GenderBar, Pill, cx } from '../../components/ui'
+import { activeGroups, storeLive } from '../../domain/selectors'
+import { useDB } from '../../store/useDB'
 import s from './store.module.css'
 
-const PRICE = ['', '가볍게', '적당히', '넉넉하게'] as const
-
-function CouponPreview({ tpl, kind, note }: { tpl: CouponTemplate; kind: 'match' | 'welcome'; note: string }) {
+function MissingStore() {
   return (
-    <div className={cx(s.coupon, kind === 'welcome' && s.couponPine)}>
-      <div className={s.couponIcon} aria-hidden>
-        {kind === 'match' ? <Heart size={22} /> : <Gift size={22} />}
-      </div>
-      <div className={s.couponBody}>
-        <span className={cx(s.couponNote, 'hand')}>{note}</span>
-        <strong className={s.couponTitle}>{tpl.title}</strong>
-        <span className={s.couponBenefit}>{tpl.benefit}</span>
-        <span className={s.couponValid}>
-          <Clock size={13} aria-hidden /> 발급 후 {tpl.validMinutes}분 안에 사용
+    <div className="page">
+      <Empty title="이 매장을 찾지 못했어요" action={<ButtonLink to="/map" variant="berry">지도에서 매장 고르기</ButtonLink>}>
+        주소가 바뀌었을 수 있어요. 지도에서 매장을 다시 골라 주세요.
+      </Empty>
+    </div>
+  )
+}
+
+function Benefit({ icon, label, title, minutes, pine }: { icon: ReactNode; label: string; title: string; minutes: number; pine?: boolean }) {
+  return (
+    <div className={cx('patch', s.benefit, pine && s.benefitPine)}>
+      <span className={s.benefitIcon} aria-hidden>
+        {icon}
+      </span>
+      <div className={s.benefitBody}>
+        <span className={s.benefitLabel}>{label}</span>
+        <strong className={s.benefitTitle}>{title}</strong>
+        <span className={s.benefitValid}>
+          <Clock size={13} aria-hidden /> 받은 뒤 {minutes}분 안에 사용
         </span>
       </div>
     </div>
@@ -34,167 +44,186 @@ function CouponPreview({ tpl, kind, note }: { tpl: CouponTemplate; kind: 'match'
 export function StorePage() {
   const { storeId = '' } = useParams()
   const db = useDB((st) => st.db)
-  const me = useMe()
-  const now = useNow(30000)
   const store = db.stores[storeId]
   const live = useMemo(() => storeLive(db, storeId), [db, storeId])
-  const notes = useMemo(() => notesOf(db, storeId).slice(-4).reverse(), [db, storeId])
-  const freeTables = useMemo(() => {
-    if (!store) return []
-    const taken = new Set(activeGroups(db, storeId).map((g) => g.tableNo))
-    return store.tables.filter((t) => !taken.has(t.no)).slice(0, 6)
-  }, [db, store, storeId])
-
-  if (!store) {
-    return (
-      <div className={s.page}>
-        <Empty title="이 매장을 찾지 못했어요" action={<ButtonLink to="/map" variant="berry">지도에서 다시 고르기</ButtonLink>}>
-          주소가 바뀌었을 수 있어요. 지도에서 매장을 골라 주세요.
-        </Empty>
-      </div>
-    )
-  }
-
+  if (!store) return <MissingStore />
   const { match, welcome } = store.coupons
-  const joinedHere = me && me.storeId === storeId
 
   return (
-    <div className={s.page}>
-      <header className={cx(s.hero, 'snowdots')}>
+    <div className="page">
+      <header className={s.head}>
         <Link to="/map" className={s.back} aria-label="지도로 돌아가기">
-          <ChevronLeft size={22} />
+          <ChevronLeft size={24} />
         </Link>
-        <div className={s.heroTop}>
-          <DensityPom groups={live.soloGroups} />
-          <div>
-            <h1 className={cx(s.name, 'display')}>{store.name}</h1>
-            <p className={s.meta}>
-              <Pill icon={<StoreIcon size={14} />}>{store.category}</Pill>
-              <Pill icon={<MapPin size={14} />}>{store.area}</Pill>
-            </p>
+        <div className={s.headText}>
+          <h1 className={s.title}>{store.name}</h1>
+          <div className={s.tags}>
+            <Pill icon={<MapPin aria-hidden />}>{store.area}</Pill>
+            <Pill icon={<StoreIcon aria-hidden />}>{store.category}</Pill>
+            {store.event.active && <Pill tone="berry">트리 이벤트 중</Pill>}
           </div>
         </div>
+      </header>
+
+      <section className={cx('patch', 'section')} aria-label="지금 이 매장">
         <p className={s.copy}>
-          <Heart size={18} className={s.copyIcon} aria-hidden fill="currentColor" />
+          <Heart size={18} fill="currentColor" aria-hidden />
           <span>
             오늘 이곳에서 <b className="num">{live.matchesToday}</b>쌍이 매칭됐어요! 현재 <b className="num">{live.soloGroups}</b>팀의 솔로가 참여하고 있어요.
           </span>
-          <Mark items={['W19']} />
+          <Mark items={['W19', 'W3']} />
         </p>
-      </header>
-      <Fur height={18} />
-
-      <section className={s.section}>
-        <h2 className={s.h2}>
-          지금 이 매장 <Mark items={['W3', 'H11']} />
-        </h2>
-        <div className={s.stats}>
-          <Stat value={live.soloGroups} label="참여 테이블" />
-          <Stat value={live.people} label="참여 인원" />
-          <Stat value={live.matchesToday} label="오늘 매칭" />
-        </div>
+        <dl className={s.nums}>
+          <div>
+            <dt>참여 테이블</dt>
+            <dd>
+              <b className="num">{live.soloGroups}</b>팀
+            </dd>
+          </div>
+          <div>
+            <dt>참여 인원</dt>
+            <dd>
+              <b className="num">{live.people}</b>명
+            </dd>
+          </div>
+          <div>
+            <dt>오늘 합석</dt>
+            <dd>
+              <b className="num">{live.matchesToday}</b>쌍
+            </dd>
+          </div>
+        </dl>
         <div className={s.ratio}>
-          <span className={s.ratioLabel}>남녀 성비</span>
+          <span className={s.ratioLabel}>
+            지금 남녀 성비 <Mark items={['H11']} />
+          </span>
           <GenderBar male={live.male} female={live.female} />
         </div>
       </section>
 
-      <section className={s.section}>
-        <h2 className={s.h2}>
-          <TreePine size={20} aria-hidden /> 오늘의 트리 <Mark items={['W4']} />
-        </h2>
-        {store.event.active ? (
-          <div className={cx(s.cta, 'patch')}>
-            <p className={s.ctaText}>
-              <b>{store.event.name}</b> 진행 중이에요. 테이블의 QR을 찍고 트리에 오너먼트를 걸어 보세요.
-            </p>
-            <ButtonLink to={`/s/${storeId}/tree`} variant="berry" size="l" block icon={<QrCode size={20} />}>
-              {joinedHere ? '트리 보러 가기' : '테이블 QR로 입장하기'}
-            </ButtonLink>
-            {!joinedHere && freeTables.length > 0 && (
-              <div className={s.demo}>
-                <span className={cx(s.demoLabel, 'hand')}>데모: 빈 테이블 QR 바로 찍기</span>
-                <div className={s.demoRow}>
-                  {freeTables.map((t) => (
-                    <Link key={t.no} to={`/qr/${storeId}/${t.no}`} className={s.qrChip}>
-                      <QrCode size={14} aria-hidden /> {t.no}번
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className={cx(s.closed, 'patch')}>
-            <Snowflake size={22} aria-hidden />
-            <p>오늘은 트리가 문을 닫았어요. 다른 매장의 트리를 지도에서 찾아보세요.</p>
-          </div>
-        )}
-
-        {notes.length > 0 ? (
-          <ul className={s.notes} aria-label="트리에 걸린 최근 쪽지">
-            {notes.map((n, i) => (
-              <li key={n.id} className={cx(s.note, s[n.paper], i % 2 ? s.tiltR : s.tiltL)}>
-                <p className="hand">{n.text}</p>
-                <span className={s.noteFrom}>
-                  {n.showTable ? `${n.fromTable}번 테이블` : '익명'}
-                  {n.toTable ? `, ${n.toTable}번에게` : ''}
-                  <br />
-                  {ago(n.createdAt, now)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className={cx(s.noNotes, 'hand')}>아직 걸린 쪽지가 없어요. 첫 쪽지를 걸어 보세요!</p>
-        )}
-      </section>
+      <div className={s.enter}>
+        <ButtonLink to={`/tables/${storeId}`} variant="berry" size="l" block icon={<QrCode aria-hidden />}>
+          테이블 QR 보기
+        </ButtonLink>
+        <p className={s.note}>
+          {store.event.active ? '매장에서는 테이블에 붙은 QR을 찍어 트리에 들어가요.' : '지금은 트리 이벤트를 쉬고 있어요.'}
+        </p>
+      </div>
 
       {(match.enabled || welcome.enabled) && (
-        <section className={s.section}>
-          <h2 className={s.h2}>
-            <Gift size={20} aria-hidden /> 쿠폰 혜택 <Mark items={['W3', 'D4', 'D6']} />
+        <section className="section" aria-labelledby="store-coupons">
+          <h2 id="store-coupons" className={s.h2}>
+            쿠폰 혜택 <Mark items={['D4', 'D6']} />
           </h2>
-          <div className={s.coupons}>
-            {match.enabled && <CouponPreview tpl={match} kind="match" note="합석하면 두 테이블 모두" />}
-            {welcome.enabled && <CouponPreview tpl={welcome} kind="welcome" note="2차로 오면" />}
-          </div>
+          {match.enabled && <Benefit icon={<Heart />} label="여기서 합석하면 두 테이블 모두" title={match.benefit} minutes={match.validMinutes} />}
+          {welcome.enabled && <Benefit icon={<Gift />} label="다른 매장에서 합석하고 2차로 오면" title={welcome.benefit} minutes={welcome.validMinutes} pine />}
         </section>
       )}
 
-      <section className={s.section}>
-        <h2 className={s.h2}>
+      <section className="section" aria-labelledby="store-info">
+        <h2 id="store-info" className={s.h2}>
           매장 정보 <Mark items={['W13']} />
         </h2>
         {store.promo && (
           <p className={s.promo}>
-            <Megaphone size={18} aria-hidden /> <span>{store.promo}</span>
+            <Megaphone size={18} aria-hidden />
+            <span>{store.promo}</span>
           </p>
         )}
-        <dl className={s.info}>
-          <dt><MapPin size={16} aria-hidden /> 주소</dt>
+        <dl className={cx('patch', s.info)}>
+          <dt>주소</dt>
           <dd>{store.address}</dd>
-          <dt><Clock size={16} aria-hidden /> 영업시간</dt>
+          <dt>영업시간</dt>
           <dd>{store.hours}</dd>
-          <dt><Heart size={16} aria-hidden /> 대표 메뉴</dt>
+          <dt>대표 메뉴</dt>
           <dd>{store.signature}</dd>
-          <dt><Coins size={16} aria-hidden /> 가격대</dt>
-          <dd>
-            <span className={s.price} aria-label={`${store.priceLevel}단계`}>
-              {[1, 2, 3].map((l) => (
-                <Coins key={l} size={14} className={l <= store.priceLevel ? s.priceOn : s.priceOff} aria-hidden />
-              ))}
-            </span>{' '}
-            {PRICE[store.priceLevel]}
-          </dd>
-          <dt><Users size={16} aria-hidden /> 분위기</dt>
-          <dd className={s.tags}>
-            {store.mood.map((m) => (
-              <span key={m} className={s.tag}>#{m}</span>
-            ))}
-          </dd>
         </dl>
       </section>
+    </div>
+  )
+}
+
+/** 테이블 번호 → QR 이미지(data URL). 만드는 중이거나 실패한 번호는 빠져 있다. */
+function useTableQrs(storeId: string, nos: number[]): Record<number, string> {
+  const key = nos.join(',')
+  const [images, setImages] = useState<Record<number, string>>({})
+  useEffect(() => {
+    let alive = true
+    const list = key ? key.split(',').map(Number) : []
+    Promise.all(
+      list.map((no) =>
+        QRCode.toDataURL(appUrl(`#/qr/${storeId}/${no}`), {
+          width: 360,
+          margin: 1,
+          errorCorrectionLevel: 'M',
+          color: { dark: '#4A2B22', light: '#FFFFFF' },
+        })
+          .then((src) => [no, src] as const)
+          .catch(() => [no, ''] as const),
+      ),
+    ).then((pairs) => {
+      if (!alive) return
+      const next: Record<number, string> = {}
+      for (const [no, src] of pairs) if (src) next[no] = src
+      setImages(next)
+    })
+    return () => {
+      alive = false
+    }
+  }, [storeId, key])
+  return images
+}
+
+/** 뒤로 — 앞 화면이 있으면 그리로, 바로 열었으면 fallback 으로 */
+function BackButton({ fallback, label }: { fallback: string; label: string }) {
+  const nav = useNavigate()
+  const loc = useLocation()
+  return (
+    <button type="button" className={s.back} aria-label={label} onClick={() => (loc.key === 'default' ? nav(fallback) : nav(-1))}>
+      <ChevronLeft size={24} />
+    </button>
+  )
+}
+
+export function TableQrPage() {
+  const { storeId = '' } = useParams()
+  const db = useDB((st) => st.db)
+  const store = db.stores[storeId]
+  const nos = useMemo(() => (store ? store.tables.map((t) => t.no).sort((a, b) => a - b) : []), [store])
+  const joined = useMemo(() => new Set(activeGroups(db, storeId).map((g) => g.tableNo)), [db, storeId])
+  const images = useTableQrs(storeId, nos)
+  if (!store) return <MissingStore />
+
+  return (
+    <div className="page">
+      <header className={s.head}>
+        <BackButton fallback="/" label="뒤로" />
+        <div className={s.headText}>
+          <h1 className={s.title}>{store.name} 테이블 QR</h1>
+          <p className={s.lead}>
+            폰 카메라로 찍으면 그 테이블로 바로 등록돼요. 이 화면에서 눌러도 돼요. <Mark items={['D1', 'H1', 'H2']} />
+          </p>
+        </div>
+      </header>
+
+      <ul className={s.grid}>
+        {nos.map((no) => {
+          const busy = joined.has(no)
+          return (
+            <li key={no}>
+              <Link to={`/qr/${storeId}/${no}`} className={cx('patch', s.qr)} aria-label={`${no}번 테이블로 입장${busy ? ', 지금 참여 중' : ''}`}>
+                <span className={s.qrTop}>
+                  <span className={s.qrNo}>
+                    <b className="num">{no}</b>번
+                  </span>
+                  {busy && <span className={s.joined}>참여 중</span>}
+                </span>
+                {images[no] ? <img src={images[no]} alt="" className={s.qrImg} /> : <span className={s.qrImg} aria-hidden />}
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }

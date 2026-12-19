@@ -81,7 +81,6 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ff8a97, var(--berry) 58%, var(--berry-600));
   box-shadow: 0 14px 26px -12px rgba(176, 37, 56, 0.7);
-  filter: url(#fuzz);
 }
 .heart svg {
   width: 44px;
@@ -154,6 +153,9 @@
   gap: 10px;
   width: 100%;
 }
+.actionsOne {
+  grid-template-columns: minmax(0, 1fr);
+}
 .markRow {
   display: flex;
   align-items: center;
@@ -164,6 +166,6 @@
 }
 .fine {
   font-size: 13px;
-  color: var(--ink-3);
+  color: var(--ink-2);
   word-break: keep-all;
 }

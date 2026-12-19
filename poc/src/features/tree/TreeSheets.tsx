@@ -1,179 +1,27 @@
-// 트리 화면의 시트들 — 오너먼트 어필, 쪽지 보기, 쪽지 쓰기, AI 산타, 쪽지 모아보기.
+// 트리 화면의 시트들 — 쪽지 보기, 쪽지 모아보기, 쪽지 쓰기, AI 산타. (오너먼트 시트는 TableSheet.tsx)
 
-import { Bell, Clock, Flag, Heart, MessageCircle, PenLine, Send, Sparkles, X } from 'lucide-react'
+import { Flag, Send, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { noteSuggestions, santaRecommend } from '../../ai'
 import { Mark } from '../../components/mark/Mark'
-import { Button, ButtonLink, Countdown, Empty, Field, Segmented, Sheet, cx, inputClass } from '../../components/ui'
-import { NOTE_PAPERS, colorName, paperStyle, questionById, NOTE_PROMPTS } from '../../data/catalog'
-import { DEFAULT_POLICY } from '../../domain/policy'
-import { openRoomWith, pendingBetween } from '../../domain/selectors'
+import { Button, Empty, Segmented, Sheet, cx, inputClass } from '../../components/ui'
+import { NOTE_PAPERS, NOTE_PROMPTS, colorName, paperStyle } from '../../data/catalog'
+import { DEFAULT_POLICY, NOTE_MAX } from '../../domain/policy'
 import type { Group, NotePaper, TreeNote } from '../../domain/types'
 import { ago, useNow } from '../../lib/time'
 import { toast } from '../../lib/toast'
 import { actions, useDB } from '../../store/useDB'
-import { Contacts, TableLine } from '../chat/parts'
+import { ChatAction, Headcount, TableAvatar } from './TableSheet'
 import s from './tree.module.css'
 
-const MAX = 80
+// ───────── 쪽지 한 장 (쪽지 위 글씨만 손글씨) ─────────
 
-// ───────── 채팅 신청 (결정 3·7) ─────────
-
-function ChatAction({ me, other, storeId }: { me: Group; other: Group; storeId: string }) {
-  const db = useDB((st) => st.db)
-  const policy = db.stores[storeId]?.policy ?? DEFAULT_POLICY
-  const room = openRoomWith(db, me.id, other.id)
-  const req = pendingBetween(db, me.id, other.id)
-
-  if (room) {
-    return (
-      <ButtonLink to={`/s/${storeId}/chat/${room.id}`} variant="pine" block icon={<MessageCircle size={18} />}>
-        열린 채팅방으로 가기
-      </ButtonLink>
-    )
-  }
-  if (req && req.from === me.id) {
-    return (
-      <div className={s.waiting}>
-        <p>
-          <Clock size={16} aria-hidden /> {other.tableNo}번 테이블의 답을 기다리고 있어요 <Countdown until={req.expiresAt} />
-        </p>
-        <span className={s.waitSub}>답이 없으면 크레딧 {req.cost}개가 돌아와요.</span>
-        <Button
-          variant="ghost"
-          size="s"
-          icon={<X size={16} />}
-          onClick={() => {
-            const r = actions.cancelRequest(req.id, me.id)
-            if (r.ok) toast(`신청을 취소했어요. 크레딧 ${req.cost}개를 돌려드렸어요`, 'success')
-            else toast(r.error, 'error')
-          }}
-        >
-          신청 취소하기
-        </Button>
-      </div>
-    )
-  }
-  if (req && req.from === other.id) {
-    return (
-      <ButtonLink to={`/s/${storeId}/chats`} variant="gold" block icon={<Bell size={18} />}>
-        {other.tableNo}번 테이블이 채팅을 신청했어요
-      </ButtonLink>
-    )
-  }
-  return (
-    <Button
-      variant="berry"
-      block
-      icon={<MessageCircle size={18} />}
-      onClick={() => {
-        const r = actions.requestChat(me.id, other.id)
-        if (r.ok) toast(`${other.tableNo}번 테이블에 채팅을 신청했어요`, 'success')
-        else toast(r.error, 'error')
-      }}
-    >
-      채팅 신청하기 (크레딧 {policy.chatCost})
-    </Button>
-  )
-}
-
-// ───────── 오너먼트 = 테이블 어필 ─────────
-
-export function OrnamentSheet({
-  open,
-  groupId,
-  me,
-  storeId,
-  onClose,
-  onCompose,
-}: {
-  open: boolean
-  groupId?: string
-  me: Group
-  storeId: string
-  onClose: () => void
-  onCompose: (toTable: number) => void
-}) {
-  const g = useDB((st) => (groupId ? st.db.groups[groupId] : undefined))
-  const mine = g?.id === me.id
-  return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title={
-        <>
-          {mine ? '우리 테이블 오너먼트' : '테이블 어필'} <Mark items={['H3', 'H4', 'W5']} />
-        </>
-      }
-    >
-      {!g || !g.active ? (
-        <Empty title="이 테이블은 자리를 떠났어요">트리에 걸린 다른 오너먼트를 눌러봐요.</Empty>
-      ) : (
-        <div className={s.sheetBody}>
-          <div className={s.appealHead}>
-            <span className={s.ornDot} style={{ background: g.ornament.color }} aria-hidden />
-            <TableLine group={g} big />
-            {mine && <span className={s.mineBadge}>우리 테이블</span>}
-          </div>
-
-          {g.intro && <p className={cx(s.intro, 'hand')}>{g.intro}</p>}
-
-          <div className={s.tags}>
-            {g.mood && <span className={s.tagMood}>{g.mood}</span>}
-            {g.goal && (
-              <span className={s.tagGoal}>
-                오늘 목표 {g.goal} <Mark items={['Y5']} />
-              </span>
-            )}
-            {g.interests.map((i) => (
-              <span key={i} className={s.tagInt}>
-                {i}
-              </span>
-            ))}
-          </div>
-
-          {g.answers.length > 0 && (
-            <dl className={s.answers}>
-              {g.answers.map((a) => (
-                <div key={a.qid} className={s.answer}>
-                  <dt>{questionById(a.qid)?.text ?? a.qid}</dt>
-                  <dd>{a.answer}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          {!mine && <Contacts meId={me.id} other={g} title="공개된 연락처" />}
-
-          <div className={s.sheetActions}>
-            {mine ? (
-              <ButtonLink to={`/s/${storeId}/me`} variant="pine" block icon={<PenLine size={18} />}>
-                우리 테이블 어필 고치기
-              </ButtonLink>
-            ) : (
-              <>
-                <ChatAction me={me} other={g} storeId={storeId} />
-                <Button variant="snow" block icon={<Send size={18} />} onClick={() => onCompose(g.tableNo)}>
-                  이 테이블에 쪽지 걸기
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-    </Sheet>
-  )
-}
-
-// ───────── 쪽지 한 장 ─────────
-
-function NoteCard({ note, now, big }: { note: TreeNote; now: number; big?: boolean }) {
+function NoteCard({ note, now, big, forUs }: { note: TreeNote; now: number; big?: boolean; forUs?: boolean }) {
   const p = paperStyle(note.paper)
   return (
     <div className={cx(s.note, big && s.noteBig)} style={{ background: p.bg, color: p.ink }}>
       <span className={s.notePin} aria-hidden />
-      {note.toTable != null && <span className={s.noteTo}>To. {note.toTable}번 테이블</span>}
+      {note.toTable != null && <span className={s.noteTo}>{forUs ? '우리 테이블에게' : `${note.toTable}번 테이블에게`}</span>}
       <p className={cx(s.noteText, 'hand')}>{note.text}</p>
       <span className={s.noteMeta}>
         <span>{note.showTable ? `${note.fromTable}번 테이블` : '익명'}</span>
@@ -183,8 +31,22 @@ function NoteCard({ note, now, big }: { note: TreeNote; now: number; big?: boole
   )
 }
 
-export function NoteSheet({ open, noteId, me, onClose }: { open: boolean; noteId?: string; me: Group; onClose: () => void }) {
+export function NoteSheet({
+  open,
+  noteId,
+  me,
+  onClose,
+  onOpenTable,
+}: {
+  open: boolean
+  noteId?: string
+  me: Group
+  onClose: () => void
+  onOpenTable: (groupId: string) => void
+}) {
   const note = useDB((st) => (noteId ? st.db.notes[noteId] : undefined))
+  // 테이블을 공개한 쪽지만 보낸 테이블을 알려준다 (익명이면 절대 드러내지 않는다)
+  const sender = useDB((st) => (note?.showTable ? st.db.groups[note.groupId] : undefined))
   const now = useNow(30_000)
   const [reported, setReported] = useState<string | null>(null)
   return (
@@ -200,17 +62,20 @@ export function NoteSheet({ open, noteId, me, onClose }: { open: boolean; noteId
       {!note || note.hidden ? (
         <Empty title="지금은 볼 수 없는 쪽지예요">신고가 쌓여 가려졌거나 사라진 쪽지예요. 다른 쪽지를 둘러봐요.</Empty>
       ) : (
-        <div className={s.sheetBody}>
-          <NoteCard note={note} now={now} big />
-          {note.toTable === me.tableNo && <p className={s.forUs}>우리 테이블에게 온 쪽지예요</p>}
+        <div className={s.body}>
+          <NoteCard note={note} now={now} big forUs={note.toTable === me.tableNo} />
+          {sender && sender.active && sender.id !== me.id && (
+            <Button variant="berry" block onClick={() => onOpenTable(sender.id)}>
+              {sender.tableNo}번 테이블 소개 보기
+            </Button>
+          )}
           <div className={s.reportRow}>
             {note.groupId === me.id ? (
               <span className={s.muted}>우리 테이블이 건 쪽지예요</span>
             ) : (
               <Button
                 variant="ghost"
-                size="s"
-                icon={<Flag size={15} />}
+                icon={<Flag size={16} />}
                 disabled={reported === note.id}
                 onClick={() => {
                   const r = actions.reportNote(note.id)
@@ -233,12 +98,14 @@ export function NoteSheet({ open, noteId, me, onClose }: { open: boolean; noteId
 export function NoteListSheet({
   open,
   notes,
+  me,
   onClose,
   onOpen,
   onCompose,
 }: {
   open: boolean
   notes: TreeNote[]
+  me: Group
   onClose: () => void
   onOpen: (id: string) => void
   onCompose: () => void
@@ -260,7 +127,7 @@ export function NoteListSheet({
           title="아직 걸린 쪽지가 없어요"
           action={
             <Button variant="berry" icon={<Send size={18} />} onClick={onCompose}>
-              첫 쪽지 걸기
+              첫 쪽지 쓰기
             </Button>
           }
         >
@@ -271,7 +138,7 @@ export function NoteListSheet({
           {list.map((n) => (
             <li key={n.id}>
               <button className={s.noteBtn} onClick={() => onOpen(n.id)}>
-                <NoteCard note={n} now={now} />
+                <NoteCard note={n} now={now} forUs={n.toTable === me.tableNo} />
               </button>
             </li>
           ))}
@@ -281,7 +148,7 @@ export function NoteListSheet({
   )
 }
 
-// ───────── 쪽지 쓰기 (성빈 S6·S7, 초안 D2, 결정 3·8) ─────────
+// ───────── 쪽지 쓰기 (성빈 S6·S7, 초안 D2, 결정 3·8, 예원: 쪽지 밑에 어필하기) ─────────
 
 function fillPrompt(t: string, me: Group, target?: Group): string {
   const m = target?.members[0]
@@ -294,20 +161,36 @@ function fillPrompt(t: string, me: Group, target?: Group): string {
     .replace('{game}', game)
 }
 
-function ComposeForm({ initialTo, me, groups, onDone }: { initialTo?: number; me: Group; groups: Group[]; onDone: () => void }) {
+function ComposeForm({
+  initialTo,
+  me,
+  groups,
+  onDone,
+  onAppeal,
+}: {
+  initialTo?: number
+  me: Group
+  groups: Group[]
+  onDone: () => void
+  onAppeal: () => void
+}) {
   const [text, setText] = useState('')
   const [paper, setPaper] = useState<NotePaper>('kraft')
   const [author, setAuthor] = useState<'anon' | 'table'>('anon')
   const [to, setTo] = useState<string>(initialTo != null ? String(initialTo) : '')
   const others = groups.filter((g) => g.id !== me.id)
   const target = to ? others.find((g) => g.tableNo === Number(to)) : undefined
-  const ai = useMemo(() => noteSuggestions(me, target), [me, target])
-  const prompts = useMemo(
-    () => NOTE_PROMPTS.filter((p) => target || !p.includes('{table}')).map((p) => fillPrompt(p, me, target)),
-    [me, target],
-  )
+
+  // AI 추천 + 예시 문구를 한 줄로. 모르는 정보(빈 분위기, 모르는 옷차림)로 지어낸 문구는 뺀다.
+  const chips = useMemo(() => {
+    const ai = noteSuggestions(me, target).filter((t) => !t.includes('  '))
+    const prompts = NOTE_PROMPTS.filter((p) => (target || !p.includes('{table}')) && (target?.members.length || !p.includes('{color}'))).map((p) =>
+      fillPrompt(p, me, target),
+    )
+    return [...new Set([...ai, ...prompts])].slice(0, 6)
+  }, [me, target])
+
   const p = paperStyle(paper)
-  const tooLong = text.length > MAX
 
   const submit = () => {
     const body = text.trim()
@@ -323,94 +206,95 @@ function ComposeForm({ initialTo, me, groups, onDone }: { initialTo?: number; me
   }
 
   return (
-    <div className={s.sheetBody}>
-      <p className={cx(s.cheer, 'hand')}>
-        <Heart size={15} aria-hidden /> 크리스마스니까 조금 용감해져도 좋아요 <Mark items={['S7']} />
-      </p>
-
+    <div className={s.body}>
       <div className={s.paperPreview} style={{ background: p.bg, color: p.ink }}>
         <span className={s.notePin} aria-hidden />
-        {target && <span className={s.noteTo}>To. {target.tableNo}번 테이블</span>}
+        {target && <span className={s.noteTo}>{target.tableNo}번 테이블에게</span>}
         <textarea
           className={cx(s.textarea, 'hand')}
           value={text}
-          maxLength={MAX}
+          maxLength={NOTE_MAX}
           rows={3}
-          placeholder="몇 번 테이블 누구에게, 어떤 마음을 걸어볼까요?"
+          placeholder="크리스마스니까 조금 용감해져도 좋아요"
           aria-label="쪽지 내용"
-          onChange={(e) => setText(e.target.value.slice(0, MAX))}
+          onChange={(e) => setText(e.target.value.slice(0, NOTE_MAX))}
         />
-        <span className={cx(s.counter, 'num', tooLong && s.over)}>
-          {text.length}/{MAX}
+        <span className={cx(s.counter, 'num')}>
+          {text.length}/{NOTE_MAX}
         </span>
       </div>
 
       <div className={s.chipsBlock}>
-        <span className={s.chipsLabel}>
-          <Sparkles size={14} aria-hidden /> AI 쪽지 도우미 <Mark items={['W10']} />
+        <span className={s.rowLabel}>
+          <Sparkles size={14} aria-hidden /> AI 추천 문구 <Mark items={['W10', 'S7']} />
         </span>
         <div className={s.chips}>
-          {ai.map((t) => (
-            <button key={t} className={s.suggest} onClick={() => setText(t.slice(0, MAX))}>
-              {t}
-            </button>
-          ))}
-        </div>
-        <span className={s.chipsLabel}>이런 말도 좋아요</span>
-        <div className={s.chips}>
-          {prompts.map((t) => (
-            <button key={t} className={cx(s.suggest, s.suggestSoft)} onClick={() => setText(t.slice(0, MAX))}>
+          {chips.map((t) => (
+            <button key={t} className={s.suggest} onClick={() => setText(t.slice(0, NOTE_MAX))}>
               {t}
             </button>
           ))}
         </div>
       </div>
 
-      <Field label="쪽지 종이">
-        <div className={s.papers} role="radiogroup" aria-label="쪽지 종이">
+      <div className={s.row}>
+        <span className={s.rowLabel} id="tree-paper">
+          종이
+        </span>
+        <div className={s.papers} role="radiogroup" aria-labelledby="tree-paper">
           {NOTE_PAPERS.map((x) => (
             <button
               key={x.paper}
               role="radio"
               aria-checked={paper === x.paper}
-              className={cx(s.paperBtn, paper === x.paper && s.paperOn)}
-              style={{ background: x.bg, color: x.ink }}
+              aria-label={x.label}
+              title={x.label}
+              className={cx(s.swatch, paper === x.paper && s.swatchOn)}
               onClick={() => setPaper(x.paper)}
             >
-              {x.label}
+              <span style={{ background: x.bg }} />
             </button>
           ))}
         </div>
-      </Field>
+      </div>
 
-      <Field label="보내는 사람">
+      <div className={s.row}>
+        <span className={s.rowLabel}>보내는 사람</span>
         <Segmented
           label="보내는 사람"
           value={author}
           onChange={setAuthor}
           options={[
             { value: 'anon', label: '익명' },
-            { value: 'table', label: `우리 테이블 번호 공개 (${me.tableNo}번)` },
+            { value: 'table', label: `${me.tableNo}번 공개` },
           ]}
         />
-      </Field>
+      </div>
 
-      <Field label="지목할 테이블 (선택)" hint="지목하면 그 테이블 폰이 진동하고 알림이 가요." htmlFor="tree-to">
-        <select id="tree-to" className={inputClass} value={to} onChange={(e) => setTo(e.target.value)}>
+      <div className={s.row}>
+        <label className={s.rowLabel} htmlFor="tree-to">
+          받는 테이블
+        </label>
+        <select id="tree-to" className={cx(inputClass, s.select)} value={to} onChange={(e) => setTo(e.target.value)}>
           <option value="">지목 안 함</option>
           {others.map((g) => (
             <option key={g.id} value={g.tableNo}>
-              {g.tableNo}번 테이블 ({g.members.length}명)
+              {g.tableNo}번 테이블
             </option>
           ))}
         </select>
-      </Field>
+      </div>
+      {target && <p className={s.subNote}>{target.tableNo}번 테이블 폰에 진동과 알림이 가요.</p>}
 
-      <div className={s.sheetActions}>
+      <div className={s.actions}>
         <Button variant="berry" size="l" block icon={<Send size={20} />} onClick={submit} disabled={!text.trim()}>
-          쪽지 걸기
+          트리에 걸기
         </Button>
-        <p className={s.free}>쪽지는 무료예요. 트리에 걸면 모두가 볼 수 있어요.</p>
+        <p className={s.subNote}>쪽지는 무료예요. 트리에 걸면 모두가 볼 수 있어요.</p>
+        <Button variant="snow" block icon={<Sparkles size={18} />} onClick={onAppeal}>
+          어필하기
+          <span className={s.newBadge}>NEW</span>
+        </Button>
       </div>
     </div>
   )
@@ -422,12 +306,14 @@ export function ComposeSheet({
   me,
   groups,
   onClose,
+  onAppeal,
 }: {
   open: boolean
   initialTo?: number
   me: Group
   groups: Group[]
   onClose: () => void
+  onAppeal: () => void
 }) {
   return (
     <Sheet
@@ -435,11 +321,11 @@ export function ComposeSheet({
       onClose={onClose}
       title={
         <>
-          트리에 쪽지 걸기 <Mark items={['S6', 'D2']} />
+          쪽지 쓰기 <Mark items={['S6', 'D2']} />
         </>
       }
     >
-      <ComposeForm key={initialTo ?? 'none'} initialTo={initialTo} me={me} groups={groups} onDone={onClose} />
+      <ComposeForm key={initialTo ?? 'none'} initialTo={initialTo} me={me} groups={groups} onDone={onClose} onAppeal={onAppeal} />
     </Sheet>
   )
 }
@@ -451,13 +337,15 @@ export function SantaSheet({
   me,
   storeId,
   onClose,
-  onCompose,
+  onOpenTable,
+  onAppeal,
 }: {
   open: boolean
   me: Group
   storeId: string
   onClose: () => void
-  onCompose: (toTable: number) => void
+  onOpenTable: (groupId: string) => void
+  onAppeal: () => void
 }) {
   return (
     <Sheet
@@ -465,60 +353,75 @@ export function SantaSheet({
       onClose={onClose}
       title={
         <>
-          AI 산타의 추천 <Mark items={['W9']} />
+          AI 산타 추천 <Mark items={['W9']} />
         </>
       }
     >
-      {open && <SantaBody me={me} storeId={storeId} onCompose={onCompose} />}
+      {open && <SantaBody me={me} storeId={storeId} onOpenTable={onOpenTable} onAppeal={onAppeal} />}
     </Sheet>
   )
 }
 
-function SantaBody({ me, storeId, onCompose }: { me: Group; storeId: string; onCompose: (toTable: number) => void }) {
-  const db = useDB((st) => st.db)
-  // 열 때 한 번 고른다 (봇이 움직여도 추천이 흔들리지 않게)
-  const [picks] = useState(() => santaRecommend(db, me, 3))
+function SantaBody({
+  me,
+  storeId,
+  onOpenTable,
+  onAppeal,
+}: {
+  me: Group
+  storeId: string
+  onOpenTable: (groupId: string) => void
+  onAppeal: () => void
+}) {
+  const groups = useDB((st) => st.db.groups)
+  const policy = useDB((st) => st.db.stores[storeId]?.policy) ?? DEFAULT_POLICY
+  // 열 때 한 번 고른다 (다른 테이블이 움직여도 추천이 흔들리지 않게)
+  const [picks] = useState(() => santaRecommend(useDB.getState().db, me, 3))
   return (
-    <div className={s.sheetBody}>
-      <p className={cx(s.santaIntro, 'hand')}>호호호, 오늘 {me.tableNo}번 테이블이랑 잘 맞을 것 같은 테이블을 골라봤어요.</p>
+    <div className={s.body}>
+      <p className={s.lead}>오늘 {me.tableNo}번 테이블과 잘 맞을 것 같은 테이블을 골라봤어요.</p>
       {picks.length === 0 ? (
         <Empty title="아직 다른 테이블이 없어요">조금 있으면 손님이 들어올 거예요. 그동안 트리에 쪽지를 걸어볼까요?</Empty>
       ) : (
         <ol className={s.picks}>
           {picks.map((p, i) => {
-            const g = db.groups[p.group.id] ?? p.group
+            const g = groups[p.group.id] ?? p.group
+            // 인원을 모르는 테이블끼리 '0:0' 같은 이유는 보이지 않게
+            const reasons = p.reasons.filter((r) => !(r.startsWith('인원이') && (me.members.length === 0 || g.members.length === 0)))
+            const intro = (g.intro ?? '').trim()
             return (
               <li key={g.id} className={s.pick}>
-                <div className={s.pickHead}>
-                  <span className={cx(s.rank, 'display')}>{i + 1}</span>
-                  <TableLine group={g} />
-                </div>
-                <ul className={s.reasons}>
-                  {p.reasons.map((r) => (
-                    <li key={r}>
-                      <Sparkles size={13} aria-hidden /> {r}
-                    </li>
-                  ))}
-                </ul>
-                {g.intro && <p className={cx(s.pickIntro, 'hand')}>“{g.intro}”</p>}
-                {g.active ? (
-                  <div className={s.pickActions}>
-                    <ChatAction me={me} other={g} storeId={storeId} />
-                    <Button variant="snow" icon={<Send size={18} />} onClick={() => onCompose(g.tableNo)}>
-                      쪽지 걸기
-                    </Button>
-                  </div>
-                ) : (
-                  <p className={s.muted}>이 테이블은 자리를 떠났어요.</p>
+                <button className={s.pickHead} onClick={() => onOpenTable(g.id)}>
+                  <span className={s.rank}>{i + 1}</span>
+                  <TableAvatar group={g} small />
+                  <span className={s.pickWho}>
+                    <b>{g.tableNo}번 테이블</b>
+                    <Headcount group={g} />
+                  </span>
+                  <span className={s.pickMore}>소개 보기</span>
+                </button>
+                {reasons.length > 0 && (
+                  <ul className={s.reasons}>
+                    {reasons.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
                 )}
+                {intro && <p className={s.pickIntro}>{intro}</p>}
+                {g.active ? <ChatAction me={me} other={g} storeId={storeId} hint={false} /> : <p className={s.muted}>이 테이블은 자리를 떠났어요.</p>}
               </li>
             )
           })}
         </ol>
       )}
-      <p className={s.mock}>
-        AI 산타는 관심사, 인원, 분위기, 오늘 목표, 질문 답을 비교하는 규칙 기반 목업 AI예요.{' '}
-        <Link to={`/s/${storeId}/me`}>우리 어필 채우기</Link>
+      <p className={s.subNote}>
+        채팅을 걸면 크레딧 {policy.chatCost}개가 들어가고 바로 {policy.chatMinutes}분 채팅이 열려요.
+      </p>
+      <p className={s.subNote}>
+        AI 산타는 관심사, 분위기, 오늘 목표, 질문 답을 비교해서 골라요.{' '}
+        <button className={s.linkBtn} onClick={onAppeal}>
+          우리 어필 채우기
+        </button>
       </p>
     </div>
   )

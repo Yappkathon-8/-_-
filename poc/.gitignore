@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-server
+# 라이브 서버 데이터 (npm run server 로 띄웠을 때)
+data
 *.local
 
 # Editor directories and files

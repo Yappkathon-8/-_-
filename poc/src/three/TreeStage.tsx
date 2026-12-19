@@ -51,13 +51,13 @@ export interface TreeStageProps {
   interactive?: boolean
   /** 별이 두근두근 (AI 산타를 한 번도 안 열었을 때) */
   starHint?: boolean
-  /** 별 옆 손글씨 말풍선 */
+  /** 별 옆 안내 말풍선 */
   hintStar?: string
-  /** 트리 위 손글씨 말풍선 */
+  /** 트리 위 안내 말풍선 */
   hintTree?: string
   /** 값이 바뀔 때마다 별 주변에 반짝이가 터진다 (합석 축하) */
   celebrate?: number
-  /** 시트가 열려 있으면 렌더를 멈춰 배터리를 아낀다 */
+  /** 시트가 열려 있으면 렌더를 멈춰 배터리를 아낀다 (첫 화면은 한 번 그려 둔다) */
   paused?: boolean
   /** 눈송이 수 */
   snow?: number
@@ -299,7 +299,7 @@ export const TreeStage = memo(function TreeStage({
       <Canvas
         dpr={[1, 2]}
         shadows="percentage"
-        frameloop={paused ? 'never' : 'always'}
+        frameloop={paused ? 'demand' : 'always'}
         camera={{ position: [0, 3.4, 8.6], fov: night ? 36 : 40, near: 0.1, far: 70 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {

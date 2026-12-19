@@ -27,7 +27,7 @@
   z-index: -1;
   border-radius: 50%;
   background: radial-gradient(circle at 34% 28%, #ff929e 0%, var(--berry) 56%, var(--berry-600) 100%);
-  filter: url(#fuzz) drop-shadow(0 3px 3px rgba(74, 43, 34, 0.24));
+  filter: drop-shadow(0 3px 3px rgba(74, 43, 34, 0.24));
 }
 /* 지금은 아무도 없을 때 — 하얀 털뭉치 */
 .quiet {

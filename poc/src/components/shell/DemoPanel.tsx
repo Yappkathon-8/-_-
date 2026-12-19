@@ -1,18 +1,15 @@
 // 데모 컨트롤 (PoC 보완 P2) — 발표 중에 장면을 바로 만든다.
 
-import { useState } from 'react'
 import { DEMO_STORE_ID, DEMO_TABLES } from '../../data/seed'
 import { toast } from '../../lib/toast'
-import { demoBotRequestsMe, demoBotTagsMe, demoOtherStoreMatch, demoSpeedUpChat, demoStaffOrder, setBotAcceptRate } from '../../sim/demo'
-import { botConfig } from '../../sim'
+import { demoBotRequestsMe, demoBotTagsMe, demoOtherStoreMatch, demoSpeedUpChat, demoStaffOrder } from '../../sim/demo'
 import { resetDemo, useMe } from '../../store/useDB'
 import { Mark } from '../mark/Mark'
-import { Button, Segmented, Sheet } from '../ui'
+import { Button, Sheet } from '../ui'
 import s from './shell.module.css'
 
 export function DemoPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const me = useMe()
-  const [rate, setRate] = useState(String(botConfig.acceptRate))
   const run = (fn: () => { ok: boolean; error?: string } | void, okText: string) => {
     const r = fn()
     if (r && !r.ok) toast(r.error ?? '실행하지 못했어요', 'error')
@@ -25,14 +22,14 @@ export function DemoPanel({ open, onClose }: { open: boolean; onClose: () => voi
     <Sheet open={open} onClose={onClose} title="데모 컨트롤">
       <div className={s.demoGrid}>
         <p className={s.demoLead}>
-          발표 중에 원하는 장면을 바로 만드는 버튼이에요. 봇 테이블은 실제 손님처럼 수락하고 답장해요. <Mark items={['P2']} />
+          발표 중에 원하는 장면을 바로 만드는 버튼이에요. 봇 테이블은 실제 손님처럼 답장하고 합석을 눌러요. <Mark items={['P2']} />
         </p>
         <div className={s.demoItem}>
           <div>
-            <p className={s.demoTitle}>봇 테이블이 우리에게 채팅 신청</p>
-            <p>내 폰에 진동과 푸시 배너가 와요. 채팅 탭에서 수락·거절.</p>
+            <p className={s.demoTitle}>봇 테이블이 우리에게 채팅 걸기</p>
+            <p>내 폰에 진동과 푸시 배너가 오고, 바로 채팅방이 열려요.</p>
           </div>
-          <Button size="s" variant="berry" disabled={!me} onClick={() => run(demoBotRequestsMe, '채팅 신청을 보냈어요')}>
+          <Button size="s" variant="berry" disabled={!me} onClick={() => run(demoBotRequestsMe, '봇 테이블이 채팅을 걸었어요')}>
             실행
           </Button>
         </div>
@@ -71,25 +68,6 @@ export function DemoPanel({ open, onClose }: { open: boolean; onClose: () => voi
           <Button size="s" variant="ghost" onClick={() => run(demoOtherStoreMatch, '매칭 1건이 늘었어요')}>
             실행
           </Button>
-        </div>
-        <div className={s.demoItem}>
-          <div>
-            <p className={s.demoTitle}>봇이 채팅을 수락할 확률</p>
-            <p>거절·환불 장면을 보여주려면 낮추세요.</p>
-          </div>
-          <Segmented
-            label="봇 수락 확률"
-            value={rate}
-            onChange={(v) => {
-              setRate(v)
-              setBotAcceptRate(Number(v))
-            }}
-            options={[
-              { value: '1', label: '항상' },
-              { value: '0.85', label: '보통' },
-              { value: '0', label: '거절' },
-            ]}
-          />
         </div>
         <div className={s.demoItem}>
           <div>

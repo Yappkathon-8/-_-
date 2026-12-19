@@ -1,11 +1,11 @@
 // 쿠폰함 (초안 D4 매칭 즉시 쿠폰 + 초안 D6·시우 W8 2차 웰컴 쿠폰 + 초안 D7·D8 직원이 코드를 눈으로 확인).
 // 결제·POS 연동 없이, 손님이 코드를 크게 띄워 보여주면 직원이 관리자 화면에서 사용 처리한다.
 
-import { Clock, Footprints, Heart, MessageCircle, ScanLine, Store as StoreIcon } from 'lucide-react'
+import { Clock, Footprints, Heart, MessageCircle, ScanLine, Store as StoreIcon, Ticket as TicketIcon } from 'lucide-react'
 import { useCallback, useMemo, useState, type KeyboardEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Mark } from '../../components/mark/Mark'
-import { ButtonLink, Empty, Pom, Sheet, Ticket, cx } from '../../components/ui'
+import { ButtonLink, Empty, Sheet, Ticket, cx } from '../../components/ui'
 import { couponState, couponsOf, otherSide, walkMeters, walkMinutes } from '../../domain/selectors'
 import type { Coupon, DB, Group } from '../../domain/types'
 import { hm, useNow } from '../../lib/time'
@@ -40,7 +40,7 @@ function Coupons({ me, storeId }: { me: Group; storeId: string }) {
 
   return (
     <div className={p.page}>
-      <header className={s.top}>
+      <header className={p.head}>
         <div className={p.titleRow}>
           <h1 className={p.title}>쿠폰함</h1>
           <Mark items={['D4', 'D6', 'W8']} />
@@ -54,6 +54,11 @@ function Coupons({ me, storeId }: { me: Group; storeId: string }) {
 
       {ready.length + past.length === 0 ? (
         <Empty
+          icon={
+            <span className={s.emptyIcon}>
+              <TicketIcon aria-hidden />
+            </span>
+          }
           title="아직 받은 쿠폰이 없어요"
           action={
             <ButtonLink to={`${base}/chats`} variant="berry" icon={<MessageCircle />}>
@@ -88,7 +93,7 @@ function Coupons({ me, storeId }: { me: Group; storeId: string }) {
               <h2 id="cp-ready" className={p.secTitle}>
                 지금 쓸 수 있어요
               </h2>
-              {ready.length > 0 && <Pom label={`${ready.length}장`}>{ready.length}</Pom>}
+              {ready.length > 0 && <span className={p.secCount}>{ready.length}</span>}
             </div>
             {ready.length > 0 ? (
               <ul className={s.list}>
@@ -192,8 +197,11 @@ function CodeView({ c, db }: { c: Coupon; db: DB }) {
       <div className={cx('patch', s.codeBox, c.kind === 'welcome' && s.codeBoxWelcome, st !== 'ready' && s.codeBoxDim)}>
         <span className={s.codeLabel}>쿠폰 코드</span>
         <span className={s.codeText}>{c.code}</span>
-        <span className={s.codeHint}>직원에게 이 화면을 보여주세요</span>
-        {st !== 'ready' && <span className={s.stamp}>{st === 'used' ? '사용 완료' : '기간 지남'}</span>}
+        {st === 'ready' ? (
+          <span className={s.codeHint}>직원에게 이 화면을 보여주세요</span>
+        ) : (
+          <span className={s.stamp}>{st === 'used' ? '사용 완료' : '기간 지남'}</span>
+        )}
       </div>
 
       <p className={s.until}>

@@ -69,7 +69,7 @@ export const DECISIONS: Decision[] = [
     topic: '채팅 시작과 매칭 기준',
     between: '대현(1회성 채팅 링크) + 초안(매칭되면 즉시 쿠폰)',
     decided:
-      '수락제. 신청하면 크레딧 차감 → 상대 폰 진동·알림 → 수락하면 5분 채팅, 거절·무응답이면 환불. 채팅 중 양쪽이 ‘합석하기’를 누르면 매칭 1건 + 양쪽 쿠폰.',
+      '(수정) 거절 단계 없이, 채팅을 걸면 크레딧이 들어가고 바로 5분 채팅이 열린다. 상대 폰에는 진동·알림. 크레딧은 환불하지 않는다. 채팅 중 양쪽이 ‘합석하기’를 누르면 매칭 1건 + 양쪽 쿠폰.',
   },
   {
     no: 8,
@@ -85,7 +85,7 @@ export const PLAN_ITEMS: PlanItem[] = [
   // ───────── 초안 ─────────
   { id: 'D1', by: '초안', text: '매장 안: 기존 테이블오더 QR로 진입 → 매장별 트리', status: '반영', where: [{ label: 'QR 입장', to: `/qr/${S}/3` }, { label: '트리', to: `/s/${S}/tree` }] },
   { id: 'D2', by: '초안', text: '익명 쪽지를 트리에 건다', status: '조정', decisions: [3, 4, 8], note: '트리 쪽지는 무료·전체 공개. 익명이 기본이지만 작성자가 테이블 번호 공개를 고를 수 있다. 테이블 간 1:1 쪽지는 없다.', where: [{ label: '트리 쪽지', to: `/s/${S}/tree` }] },
-  { id: 'D3', by: '초안', text: '상호 수락 시 테이블 위치가 공개된다', status: '조정', decisions: [1, 7], note: '테이블 번호는 처음부터 공개. ‘상호 수락’은 채팅 수락과 양쪽 합석하기로 옮겨졌다.', where: [{ label: '채팅', to: `/s/${S}/chats` }] },
+  { id: 'D3', by: '초안', text: '상호 수락 시 테이블 위치가 공개된다', status: '조정', decisions: [1, 7], note: '테이블 번호는 처음부터 공개. ‘상호 수락’은 양쪽이 모두 누르는 ‘합석하기’로 옮겨졌다.', where: [{ label: '채팅', to: `/s/${S}/chats` }] },
   { id: 'D4', by: '초안', text: '매칭되면 즉시 쓸 수 있는 쿠폰 발급', status: '반영', decisions: [7], note: '양쪽이 합석하기를 누르는 순간 두 테이블 모두에 쿠폰이 나온다.', where: [{ label: '쿠폰함', to: `/s/${S}/coupons` }] },
   { id: 'D5', by: '초안', text: '매장 밖: 솔로 밀도 지도 — 제휴 매장에 지금 솔로가 몇 명 있는지 실시간', status: '반영', where: [{ label: '지도', to: '/map' }] },
   { id: 'D6', by: '초안', text: '2차 송객: 매칭된 두 사람이 2차 가게를 고르면 그 가게 웰컴 쿠폰 발급', status: '반영', note: '매칭된 두 테이블 중 누구나 한 번 고르면 양쪽 모두 웰컴 쿠폰을 받는다 (PoC 판단).', where: [{ label: '2차 가게', to: `/s/${S}/chats` }] },
@@ -93,7 +93,7 @@ export const PLAN_ITEMS: PlanItem[] = [
   { id: 'D8', by: '초안', text: '뺄 것: POS/테이블오더 API 연동 → 직원 수기 확인으로 대체', status: '반영', note: '쿠폰은 직원이 코드를 확인하고, 주문 크레딧은 직원이 관리자 화면에 입력한다.', where: [{ label: '크레딧·주문', to: `/admin/${S}/credits` }] },
   { id: 'D9', by: '초안', text: '뺄 것: 자동 정산 → 사용 내역 집계까지만', status: '반영', where: [{ label: '쿠폰 집계', to: `/admin/${S}/coupons` }] },
   { id: 'D10', by: '초안', text: '뺄 것: 본인인증, 실제 제휴', status: '제외', note: '초안대로 PoC 범위 밖.' },
-  { id: 'D11', by: '초안', text: '리스크 대응: 데모용 시드 매장 5~6곳과 가상 유저, 2기기 시연 시나리오 (목업)', status: '반영', note: '시드 매장 6곳과 봇 테이블. 같은 브라우저에서 창 두 개를 열면 서로 다른 테이블로 동기화된다.', where: [{ label: '시연 가이드', to: '/demo' }] },
+  { id: 'D11', by: '초안', text: '리스크 대응: 데모용 시드 매장 5~6곳과 가상 유저, 2기기 시연 시나리오 (목업)', status: '반영', note: '시드 매장 6곳과 봇 테이블. 같은 브라우저에서 창 두 개를 열면 서로 다른 테이블로 동기화된다.', where: [{ label: '시연 가이드', to: '/guide' }] },
   { id: 'D12', by: '초안', text: '차별점: 빈자리와 평점이 아니라 지금 거기 있는 사람을 보여준다', status: '반영', decisions: [5], where: [{ label: '지도', to: '/map' }] },
 
   // ───────── 예원 ─────────
@@ -128,7 +128,7 @@ export const PLAN_ITEMS: PlanItem[] = [
   { id: 'H4', by: '대현', text: '어필에 테이블 번호, 성별, 인원수를 함께 적기', status: '반영', decisions: [1], where: [{ label: 'QR 입장', to: `/qr/${S}/3` }] },
   { id: 'H5', by: '대현', text: '백지 대신 질문을 던지고 답하게 — 남녀가 서로 궁금한 것 위주', status: '반영', where: [{ label: 'QR 입장', to: `/qr/${S}/3` }] },
   { id: 'H6', by: '대현', text: '입장할 때 무료 크레딧', status: '반영', decisions: [3], where: [{ label: '크레딧·주문', to: `/admin/${S}/credits` }] },
-  { id: 'H7', by: '대현', text: '특정 테이블과 대화 → 1회성 채팅 링크, 5분 동안 대화', status: '반영', decisions: [3, 4, 7], note: '수락해야 시작, 거절·무응답이면 환불. 두 테이블만 본다.', where: [{ label: '채팅', to: `/s/${S}/chats` }] },
+  { id: 'H7', by: '대현', text: '특정 테이블과 대화 → 1회성 채팅 링크, 5분 동안 대화', status: '반영', decisions: [3, 4, 7], note: '(수정) 채팅을 걸면 바로 시작하고 크레딧은 돌려주지 않는다. 두 테이블만 본다.', where: [{ label: '채팅', to: `/s/${S}/chats` }] },
   { id: 'H8', by: '대현', text: '크레딧이 모자라면 술·안주 주문 → 직원이 그 테이블에 크레딧 추가', status: '반영', decisions: [3], note: '메뉴별 지급 크레딧을 관리자에서 설정.', where: [{ label: '크레딧·주문', to: `/admin/${S}/credits` }] },
   { id: 'H9', by: '대현', text: '트리는 예쁘게', status: '반영', where: [{ label: '트리', to: `/s/${S}/tree` }] },
   { id: 'H10', by: '대현', text: '지도로 어떤 술집이 서비스를 쓰는지 확인', status: '반영', where: [{ label: '지도', to: '/map' }] },
@@ -144,7 +144,7 @@ export const PLAN_ITEMS: PlanItem[] = [
   { id: 'W4', by: '시우', text: '매장별 크리스마스 트리: 테이블 QR 입장, 매장 내 솔로 그룹 탐색', status: '반영', where: [{ label: '트리', to: `/s/${S}/tree` }] },
   { id: 'W5', by: '시우', text: '익명 어필: 그룹 인원, 관심사, 자기소개', status: '조정', decisions: [1], note: '테이블 번호가 공개되므로 ‘익명’은 연락처·실명을 드러내지 않는다는 뜻으로 남는다.', where: [{ label: '오너먼트', to: `/s/${S}/tree` }] },
   { id: 'W6', by: '시우', text: '선택적 연락처 공개: 인스타그램 ID·전화번호 선택 입력, 공개 범위 직접 설정', status: '반영', where: [{ label: '내 테이블', to: `/s/${S}/me` }] },
-  { id: 'W7', by: '시우', text: '익명 매칭: 관심 그룹에 쪽지 전송, 상호 수락 후 테이블 위치 공개', status: '조정', decisions: [3, 4, 7], note: '쪽지 대신 크레딧 채팅을 신청하고, 양쪽 합석하기로 매칭한다.', where: [{ label: '채팅', to: `/s/${S}/chats` }] },
+  { id: 'W7', by: '시우', text: '익명 매칭: 관심 그룹에 쪽지 전송, 상호 수락 후 테이블 위치 공개', status: '조정', decisions: [3, 4, 7], note: '쪽지 대신 크레딧으로 채팅을 걸고, 양쪽 합석하기로 매칭한다.', where: [{ label: '채팅', to: `/s/${S}/chats` }] },
   { id: 'W8', by: '시우', text: '2차 매장 연계: 주변 제휴 매장 추천, 웰컴 쿠폰 지급', status: '반영', where: [{ label: '2차 가게', to: `/s/${S}/chats` }] },
   { id: 'W9', by: '시우', text: 'AI 산타의 매칭 추천 — 관심사·인원·선호 분위기 분석, 추천 이유 제공. 3D 트리 꼭대기 별을 누르면 등장', status: '반영', note: '규칙 기반 목업 AI.', where: [{ label: '트리 별', to: `/s/${S}/tree` }] },
   { id: 'W10', by: '시우', text: 'AI 쪽지 도우미 — 상대 오너먼트 소개글로 자연스러운 첫 쪽지 추천', status: '조정', decisions: [3, 4], note: '테이블 간 쪽지가 없어져서 채팅 첫마디와 트리 쪽지 문구를 추천한다.', where: [{ label: '채팅', to: `/s/${S}/chats` }] },
@@ -161,8 +161,8 @@ export const PLAN_ITEMS: PlanItem[] = [
   // ───────── PoC 보완 (어느 기획에도 없지만 흐름을 잇기 위해 추가) ─────────
   { id: 'P1', by: '보완', text: '데모 툴바 — 손님 앱·사장님 관리자·매장 스크린 전환, 마커 켜고 끄기', status: '반영' },
   { id: 'P2', by: '보완', text: '봇 테이블 시뮬레이션과 데모 컨트롤 (봇이 채팅 신청·지목 쪽지·주문)', status: '반영' },
-  { id: 'P3', by: '보완', text: '창 간 실시간 동기화 — 같은 브라우저에서 창 두 개로 2기기 시연', status: '반영', where: [{ label: '시연 가이드', to: '/demo' }] },
-  { id: 'P4', by: '보완', text: '대기 중인 채팅 신청을 신청자가 취소하면 환불', status: '반영', decisions: [7] },
+  { id: 'P3', by: '보완', text: '창 간 실시간 동기화 — 같은 브라우저에서 창 두 개로 2기기 시연', status: '반영', where: [{ label: '시연 가이드', to: '/guide' }] },
+  { id: 'P4', by: '보완', text: '대기 중인 채팅 신청을 신청자가 취소하면 환불', status: '제외', decisions: [7], note: '(수정) 거절·대기 단계와 환불을 없애서 빠졌다.' },
   { id: 'P5', by: '보완', text: '관리자가 트리 쪽지를 숨김 처리', status: '반영', where: [{ label: '실시간 참여', to: `/admin/${S}/live` }] },
   { id: 'P6', by: '보완', text: '알림 센터 — 받은 진동·푸시 알림 모아보기', status: '반영' },
   { id: 'P7', by: '보완', text: '채팅 시간·응답 대기 시간도 관리자에서 설정 (시연 때 줄이기)', status: '반영', where: [{ label: '크레딧·주문', to: `/admin/${S}/credits` }] },

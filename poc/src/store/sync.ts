@@ -3,6 +3,7 @@
 // - 다른 창의 db 를 받으면 그대로 교체한다(마지막 쓰기 우선).
 // - 리더 창 하나만 만료 처리와 봇 시뮬레이션을 돌린다(isLeader).
 
+import { IS_LIVE } from '../app/mode'
 import type { DB } from '../domain/types'
 import { KEYS, safeLocal, saveDBSoon } from './persist'
 import { useDB } from './useDB'
@@ -37,7 +38,9 @@ function electLeader() {
   }
 }
 
+/** 데모 전용. 라이브는 서버가 동기화한다(live.ts). */
 export function startSync() {
+  if (IS_LIVE) return
   try {
     channel = new BroadcastChannel('tabletree')
     channel.onmessage = (e: MessageEvent<{ t: 'db'; db: DB; from: string }>) => {

@@ -1,12 +1,21 @@
-/* 3D 매장 — 폭닥한 펠트 HUD, 털방울 조이스틱, 말풍선 */
+/* 3D 매장 — 헤더와 하단 탭 사이를 꽉 채우는 무대, 위에 뜬 작은 통계 칩, 털방울 조이스틱, 말풍선 */
 
+/* 수정사항(대현·성빈): 모바일에서 3D 화면이 작게 나오던 문제.
+   높이를 확실히 정해 두고(헤더+털 장식 약 68px, 여유 포함 76px) 남는 공간이 있으면 flex 로 더 늘린다.
+   캔버스는 absolute 로 채워서 iOS Safari 의 퍼센트 높이 문제를 피한다. */
 .page {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 0 12px 12px;
-  min-height: calc(100dvh - var(--bar-h) - var(--tab-h) - 80px);
+  position: relative;
+  flex: 1 0 auto;
+  height: calc(100dvh - var(--bar-h) - 76px - var(--tab-h) - env(safe-area-inset-bottom));
+  min-height: 340px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 30%, #fff, var(--bg) 60%, var(--wool));
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
 }
 
 .sr {
@@ -18,47 +27,52 @@
   white-space: nowrap;
 }
 
-/* ───────── HUD ───────── */
+/* ───────── HUD — 장면을 가리지 않게 위쪽 한 줄 ───────── */
 
 .hud {
+  position: absolute;
+  top: var(--stack-gap);
+  left: var(--stack-gap);
+  z-index: 2;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 8px;
+  max-width: calc(100% - var(--stack-gap) * 2);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-
-.hudStats {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+.hud::-webkit-scrollbar {
+  display: none;
 }
 
 .stat {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 12px 6px 6px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px 0 5px;
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow-1), inset 0 0 0 2px var(--wool);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-1);
+  font-size: 13px;
   font-weight: 700;
-  font-size: 14px;
+  white-space: nowrap;
 }
 .stat b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 19px;
+  font-size: 16px;
+  font-weight: 800;
   color: var(--pine);
-  margin: 0 1px;
+  margin-left: 2px;
 }
 .statBerry b {
   color: var(--berry);
 }
 
 .statIcon {
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -76,44 +90,35 @@
   padding: 0;
   display: flex;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex: none;
 }
 .match {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 999px;
   background: var(--berry-100);
   color: var(--berry-600);
   font-size: 13px;
   font-weight: 700;
-  border: 1.5px dashed color-mix(in srgb, var(--berry) 40%, transparent);
+  white-space: nowrap;
+  box-shadow: var(--shadow-1);
 }
 
-/* ───────── 무대 ───────── */
-
-.stage {
-  position: relative;
-  flex: 1;
-  min-height: calc(100dvh - var(--bar-h) - var(--tab-h) - 190px);
-  border-radius: var(--r-l);
-  overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 30%, #fff, var(--bg) 60%, var(--wool));
-  box-shadow: var(--shadow-2), inset 0 0 0 3px var(--surface);
-  touch-action: none;
-}
+/* ───────── 조이스틱과 안내 ───────── */
 
 .controls {
   position: absolute;
-  left: 12px;
-  bottom: 12px;
-  right: 12px;
+  left: var(--stack-gap);
+  right: var(--stack-gap);
+  bottom: var(--stack-gap);
+  z-index: 2;
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: var(--stack-gap);
   pointer-events: none;
 }
 .controls > * {
@@ -121,36 +126,38 @@
 }
 
 .howto {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 2px;
-  max-width: 200px;
-  padding: 8px 12px;
+  max-width: 220px;
+  padding: 10px 14px;
   border-radius: var(--r-m);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--ink-2);
-  font-size: 15px;
-  line-height: 1.25;
+  font-size: 13px;
+  line-height: 1.4;
   box-shadow: var(--shadow-1);
 }
-.howto > span:first-child {
+.howto strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 15px;
+  font-weight: 800;
 }
 
-/* 조이스틱: 펠트 받침 + 털방울 손잡이 */
+/* 조이스틱: 크랜베리 받침 + 털방울 손잡이 (손잡이 이동 반지름은 Joystick.tsx 의 R) */
 .stick {
   position: relative;
   flex: none;
-  width: 112px;
-  height: 112px;
+  width: 100px;
+  height: 100px;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, transparent 52%, rgba(255, 255, 255, 0.55) 53%, transparent 56%),
-    radial-gradient(circle at 35% 30%, #e85466, var(--berry) 60%, var(--berry-600));
+  background: radial-gradient(circle at 35% 30%, #e85466, var(--berry) 60%, var(--berry-600));
   box-shadow: var(--shadow-2), inset 0 -6px 10px rgba(74, 43, 34, 0.25);
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
   cursor: grab;
 }
 .stick:active {
@@ -158,60 +165,69 @@
 }
 .stickRing {
   position: absolute;
-  inset: 8px;
+  inset: 9px;
   border-radius: 50%;
-  border: 2px dashed rgba(255, 247, 242, 0.75);
+  box-shadow: inset 0 0 0 2px rgba(255, 247, 242, 0.45);
 }
 .knob {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 52px;
-  height: 52px;
-  margin: -26px 0 0 -26px;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 30%, #fff 0 30%, #fbf1ea 62%, #eadcd2);
+  background: radial-gradient(circle at 35% 30%, #fff 0 30%, #fbf1ea 62%, #eadcd2);
   box-shadow:
     0 4px 10px rgba(74, 43, 34, 0.3),
-    0 0 0 3px rgba(255, 255, 255, 0.6),
-    0 0 0 6px rgba(255, 255, 255, 0.25);
+    0 0 0 3px rgba(255, 255, 255, 0.6);
   transition: transform 0.12s ease-out;
 }
 .stick:active .knob {
   transition: none;
 }
 
-/* ───────── 3D 위 배지·말풍선 ───────── */
+/* ───────── 3D 위 번호표·말풍선 ───────── */
 
 .badge {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px 4px 4px;
+  height: 34px;
+  padding: 0 12px 0 4px;
   border: 0;
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
-  font: 700 12px/1 var(--font-body);
+  font: 700 13px/1 var(--font-body);
   white-space: nowrap;
   box-shadow: 0 3px 8px rgba(74, 43, 34, 0.22), inset 0 0 0 2px var(--berry-100);
   cursor: pointer;
   transition: transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 보이는 크기는 34px, 누르는 영역은 44px */
+.badge::before {
+  content: '';
+  position: absolute;
+  inset: -5px -3px;
+  border-radius: 999px;
 }
 .badge:hover {
-  transform: translateY(-2px) scale(1.04);
+  transform: translateY(-2px);
 }
 .badgeNo {
-  min-width: 24px;
-  height: 24px;
-  padding: 0 4px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
   border-radius: 999px;
   display: grid;
   place-items: center;
   background: var(--berry);
   color: #fff;
-  font: 400 13px/1 var(--font-display);
+  font: 800 14px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 .badgeMine {
   box-shadow: 0 3px 8px rgba(74, 43, 34, 0.22), inset 0 0 0 2px var(--gold);
@@ -224,14 +240,17 @@
 .badgeText {
   letter-spacing: -0.01em;
 }
+.badgeUnknown {
+  color: var(--ink-2);
+}
 .badgeDots {
   display: inline-flex;
-  gap: 2px;
+  gap: 3px;
 }
 .dotM,
 .dotF {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--sky);
 }
@@ -294,27 +313,89 @@
 .sheet {
   display: flex;
   flex-direction: column;
+  gap: 16px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
   gap: 14px;
+}
+.photo,
+.photoEmpty {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--berry-100);
+}
+.photo {
+  object-fit: cover;
+  background: var(--wool);
+}
+.photoEmpty {
+  display: grid;
+  place-items: center;
+  background: var(--wool);
+  color: var(--berry);
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.profileText {
+  display: grid;
+  gap: 6px;
+}
+.count {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.countTotal {
+  margin-right: 2px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.countM,
+.countF {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--sky) 28%, #fff);
+  color: #2f5f86;
+}
+.countF {
+  background: color-mix(in srgb, var(--blush) 30%, #fff);
+  color: #a3405c;
+}
+.unknown {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.sns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.sns svg {
+  flex: none;
+  color: var(--berry);
 }
 
 .who {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-.headcount {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-.headcount :global(.display) {
-  font-size: 24px;
-  color: var(--ink);
-}
-.muted {
-  color: var(--ink-3);
-  font-size: 13px;
-  margin: 0;
+  gap: var(--stack-gap);
 }
 
 .members {
@@ -323,14 +404,14 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .member {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 8px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .chipM,
 .chipF {
@@ -347,7 +428,7 @@
   color: var(--ink);
 }
 .meta {
-  font-size: 12px;
+  font-size: 13px;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--wool);
@@ -356,8 +437,11 @@
 
 .intro {
   margin: 0;
-  font-size: 19px;
-  line-height: 1.35;
+  padding: 12px 14px;
+  border-radius: var(--r-m);
+  background: var(--wool);
+  font-size: 16px;
+  line-height: 1.5;
   color: var(--ink);
 }
 
@@ -373,10 +457,10 @@
   padding: 10px 12px;
   border-radius: var(--r-s);
   background: var(--wool);
-  font-size: 14px;
+  font-size: 15px;
 }
 .factLabel {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-3);
 }
 
@@ -399,25 +483,24 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--stack-gap);
 }
 .answers li {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 .q {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-3);
 }
 .a {
-  font-family: var(--font-hand);
-  font-size: 18px;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--ink);
 }
 
-.ask,
-.waiting {
+.ask {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -425,25 +508,18 @@
 .askHead {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
+}
+.askLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
 }
 .hint {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--ink-2);
-}
-.waitRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.twin {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {

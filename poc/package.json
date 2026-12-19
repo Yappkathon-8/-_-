@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr server/index.ts --outDir dist-server",
     "lint": "oxlint",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "start": "node dist-server/index.js",
+    "server": "vite build --ssr server/index.ts --outDir dist-server && node dist-server/index.js"
   },
   "dependencies": {
     "@fontsource/bagel-fat-one": "^5.3.1",
@@ -16,7 +18,9 @@
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
+    "@types/leaflet": "^1.9.23",
     "immer": "^11.2.15",
+    "leaflet": "^1.9.4",
     "lucide-react": "^1.94.0",
     "postprocessing": "^6.39.6",
     "pretendard": "^1.3.9",

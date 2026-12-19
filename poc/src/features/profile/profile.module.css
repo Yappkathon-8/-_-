@@ -1,404 +1,154 @@
-/* 내 테이블 — 펠트 테이블 카드, 털뭉치 아이콘 줄, 버터 펠트 지갑, 바느질선 내역. */
+/* 내 테이블 — 우리 테이블 카드, 크레딧 지갑과 내역, 메뉴별 크레딧, 나가기 확인.
+   여백은 전역 .page / .section / .patch 와 같은 변수만 쓴다. */
 
-.page {
-  display: grid;
-  gap: 30px;
-  padding: 10px 16px 36px;
-}
-
-/* ───────── 우리 테이블 카드 ───────── */
-.card {
-  display: grid;
-  gap: 14px;
-  padding: 18px 16px 20px;
-}
-.cardHead {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.cardTitleWrap {
-  flex: 1;
-  display: grid;
-  gap: 4px;
-}
-.cardStore {
-  font-size: 13.5px;
-  font-weight: 800;
+.muted {
   color: var(--ink-3);
-}
-.cardTitle {
-  font-size: 32px;
-  line-height: 1.1;
-}
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
-}
-.pills .pillMale {
-  background: #dcecf9;
-  color: #0f3a5c;
-}
-.pills .pillFemale {
-  background: #ffe3ea;
-  color: #6b1830;
-}
-/* 카드 위쪽 가장자리에서 오너먼트가 매달린 것처럼 */
-.cardOrnament {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  margin: -26px -2px -10px 0;
-}
-.cardOrnament svg {
-  display: block;
-  filter: drop-shadow(0 6px 8px rgba(74, 43, 34, 0.22));
-}
-.stageBox {
-  position: relative;
-}
-.appeal {
-  display: grid;
-  gap: 10px;
-}
-.appealHead {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.appealTitle {
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-weight: 900;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-}
-.intro {
-  font-size: 22px;
-  line-height: 1.35;
-  color: var(--ink);
-}
-.introEmpty {
-  font-size: 14px;
-  color: var(--ink-3);
-}
-.tagRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.goalTag,
-.moodTag,
-.interestTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 800;
-  line-height: 1.3;
-}
-.goalTag {
-  background: var(--berry);
-  color: #fff;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25);
-}
-.moodTag {
-  background: var(--pine-100);
-  color: var(--pine-600);
-}
-.interestTag {
-  background: var(--wool);
-  color: var(--ink-2);
-  font-weight: 700;
-}
-.qa {
-  display: grid;
-  gap: 8px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.qaItem {
-  display: grid;
-  gap: 1px;
-  padding: 10px 14px;
-  border-radius: 16px;
-  background: var(--bg);
-  box-shadow: inset 0 0 0 1.5px var(--line);
-}
-.qaQ {
-  font-size: 13px;
-  color: var(--ink-2);
-}
-.qaA {
-  font-size: 15.5px;
-  font-weight: 800;
-}
-.budgetLine {
-  font-size: 13.5px;
-  color: var(--ink-2);
-}
-.budgetLine b {
-  margin-left: 4px;
-  color: var(--ink);
-}
-
-/* ───────── 섹션 공통 ───────── */
-.section {
-  display: grid;
-  gap: 12px;
 }
 .sectionHead {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 10px;
+  gap: 8px;
 }
-.sectionTitle {
-  font-size: 23px;
-  line-height: 1.2;
-}
-.sectionLead {
-  font-size: 14.5px;
+.lead {
+  font-size: 15px;
   line-height: 1.55;
   color: var(--ink-2);
 }
-.subTitle {
-  margin-top: 6px;
-  font-size: 16px;
-  font-weight: 900;
-}
-.muted {
-  font-size: 14px;
-  color: var(--ink-3);
-}
-.inlineBtn {
-  justify-self: start;
-}
 
-/* ───────── 바꾸기 줄 ───────── */
-.editList {
+/* ───────── 우리 테이블 카드 ───────── */
+.card {
   display: grid;
-  gap: 10px;
+  gap: var(--card-pad);
 }
-.editRow {
-  position: relative;
-}
-.editBtn {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+.head {
+  display: flex;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 70px;
-  padding: 10px 14px 10px 10px;
-  border: 0;
-  border-radius: var(--r-l);
-  background: var(--surface);
-  color: var(--ink);
-  text-align: left;
-  box-shadow: var(--shadow-1);
-  transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease;
-  -webkit-tap-highlight-color: transparent;
+  gap: 14px;
 }
-.editBtn:hover {
-  box-shadow: var(--shadow-2);
-}
-.editBtn:active {
-  transform: translateY(1px) scale(0.995);
-}
-.editIcon {
-  position: relative;
-  isolation: isolate;
+.photo {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  color: var(--berry);
-}
-.editIcon::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff, var(--wool) 55%, var(--wool-2));
-  filter: url(#fuzz);
+  background: var(--wool);
+  color: var(--ink-3);
 }
-.editIcon :global(.lucide) {
-  width: 22px;
-  height: 22px;
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.editText {
+.photo svg {
+  width: 26px;
+  height: 26px;
+}
+.headText {
   display: grid;
   gap: 2px;
 }
-.editTitle {
-  font-size: 16px;
-  font-weight: 800;
-}
-.editSub {
-  overflow: hidden;
-  font-size: 13.5px;
-  color: var(--ink-2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.editChevron {
-  width: 20px;
-  height: 20px;
-  color: var(--ink-3);
-}
-
-/* ───────── 다른 테이블에 보이는 모습 ───────── */
-.seen {
-  display: grid;
-  gap: 12px;
-}
-.peek {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
-  border-radius: var(--r-l);
-}
-.peekCard {
-  display: grid;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: var(--r-m);
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
-}
-.peekWho {
-  font-size: 13.5px;
+.store {
+  font-size: 14px;
+  font-weight: 700;
   color: var(--ink-2);
 }
-.peekWho b {
+.title {
+  font-size: 28px;
   color: var(--ink);
 }
-.peekList {
+.facts {
   display: grid;
-  gap: 10px;
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
-.peekMember {
+.fact {
   display: grid;
-  gap: 6px;
-  padding-top: 10px;
-  border-top: 1.5px dashed var(--stitch);
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
 }
-.peekMember:first-child {
-  padding-top: 0;
-  border-top: 0;
+.fact:last-child {
+  padding-bottom: 0;
 }
-.peekName {
-  display: inline-flex;
+.fact dt {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.fact dd {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  margin: 0;
   font-size: 15px;
-  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
-.peekDot {
-  --c: var(--berry);
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--c);
-  box-shadow:
-    inset 0 -2px 0 rgba(74, 43, 34, 0.18),
-    0 0 0 1.5px var(--line);
+.fact .male {
+  background: #dcecf9;
+  color: #0f3a5c;
 }
-.peekMeta {
+.fact .female {
+  background: #ffe3ea;
+  color: #6b1830;
+}
+.sns {
+  font-weight: 700;
+}
+.tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
-.metaChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: var(--gold-100);
-  color: var(--cocoa-ink);
-  font-size: 13.5px;
-  font-weight: 700;
-  word-break: break-all;
-}
-.metaKey {
-  font-weight: 800;
-  color: #8a5a00;
-}
-.peekNone {
-  font-size: 13.5px;
-  color: var(--ink-3);
-}
-.hiddenChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.tag {
   padding: 4px 11px;
   border-radius: 999px;
   background: var(--wool);
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: 13px;
   font-weight: 700;
-}
-.hiddenChip svg {
-  width: 14px;
-  height: 14px;
-}
-.peekAlways {
-  padding: 0 4px;
-  font-size: 13px;
-  color: var(--ink-2);
+  line-height: 1.4;
 }
 
-/* ───────── 크레딧 ───────── */
+/* ───────── 크레딧 지갑 ───────── */
 .wallet {
-  position: relative;
   display: grid;
   gap: 14px;
-  padding: 18px;
+  padding: var(--card-pad);
   border-radius: var(--r-l);
   background: var(--gold-100);
-  box-shadow:
-    0 1px 0 rgba(224, 158, 24, 0.25),
-    0 12px 24px -16px rgba(224, 158, 24, 0.75);
 }
-.wallet::after {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 1.5px dashed rgba(224, 158, 24, 0.55);
-  border-radius: calc(var(--r-l) - 5px);
-  pointer-events: none;
-}
-.walletTop {
+.balance {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-.walletLabel {
-  font-family: var(--font-display);
-  font-size: 20px;
+.balanceLabel {
+  font-size: 15px;
+  font-weight: 700;
+  color: #7a5a2a;
+}
+.balanceValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
   color: var(--cocoa-ink);
 }
-.bigCredit {
-  display: inline-block;
-  margin: 8px 0;
-  transform: scale(1.55);
-  transform-origin: right center;
+.coin {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe6a1, var(--gold) 55%, var(--gold-600));
+  box-shadow: inset 0 -2px 0 rgba(74, 43, 34, 0.18);
 }
 .rules {
   display: grid;
@@ -409,11 +159,11 @@
 }
 .rules li {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
+  grid-template-columns: 18px minmax(0, 1fr);
   align-items: start;
   gap: 10px;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: #6b4a1a;
 }
 .rules svg {
@@ -425,6 +175,8 @@
 .rules b {
   color: var(--cocoa-ink);
 }
+
+/* ───────── 내역 ───────── */
 .txList {
   display: grid;
   margin: 0;
@@ -440,10 +192,10 @@
   grid-template-columns: 40px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px 12px 12px;
+  padding: 12px var(--card-pad);
 }
 .tx + .tx {
-  border-top: 1.5px dashed var(--stitch);
+  border-top: 1px solid var(--line);
 }
 .txIcon {
   display: grid;
@@ -475,21 +227,17 @@
 .txTitle {
   overflow: hidden;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .txSub {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-3);
 }
 .txDelta {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 800;
 }
 .plus {
   color: var(--pine);
@@ -500,13 +248,8 @@
 .moreBtn {
   justify-self: center;
 }
-.menuHead {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
+
+/* ───────── 메뉴별 크레딧 ───────── */
 .menuBox {
   overflow: hidden;
   border-radius: var(--r-l);
@@ -516,20 +259,20 @@
 .menuTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14.5px;
+  font-size: 15px;
 }
 .menuTable thead th {
-  padding: 10px 16px;
+  padding: 10px var(--card-pad);
   background: var(--wool);
-  color: var(--ink-3);
-  font-size: 12.5px;
-  font-weight: 800;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
   text-align: left;
 }
 .menuTable tbody th,
 .menuTable td {
-  padding: 10px 16px;
-  border-top: 1.5px dashed var(--stitch);
+  padding: 10px var(--card-pad);
+  border-top: 1px solid var(--line);
 }
 .menuTable tbody th {
   font-weight: 700;
@@ -547,12 +290,11 @@
   white-space: nowrap;
 }
 .menuTable .kindRow th {
-  padding: 9px 16px 6px;
+  padding: 10px var(--card-pad) 6px;
   background: #fffaf7;
   color: var(--pine-600);
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 400;
+  font-size: 14px;
+  font-weight: 800;
 }
 .creditGain {
   display: inline-flex;
@@ -563,63 +305,11 @@
   border-radius: 999px;
   background: var(--gold);
   color: var(--cocoa-ink);
-  font-size: 13.5px;
-  font-weight: 900;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.5),
-    0 2px 0 var(--gold-600);
+  font-size: 14px;
+  font-weight: 800;
 }
 
-/* ───────── 나가기 ───────── */
-.leave {
-  display: grid;
-  justify-items: center;
-  padding-top: 4px;
-}
-.leave .leaveBtn {
-  color: var(--berry-600);
-}
-
-/* ───────── 시트 ───────── */
-.sheetTitle {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-}
-.sheetBody {
-  display: grid;
-  gap: 18px;
-  padding-bottom: 16px;
-}
-.sheetLead {
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-.sheetActions {
-  position: sticky;
-  bottom: 0;
-  z-index: 3;
-  display: grid;
-  gap: 8px;
-  margin: 0 -20px;
-  padding: 12px 20px;
-  background: var(--bg);
-  border-top: 1.5px dashed var(--stitch);
-  box-shadow: 0 -12px 22px -20px rgba(74, 43, 34, 0.5);
-}
-.sheetIssue {
-  font-size: 13.5px;
-  font-weight: 700;
-  text-align: center;
-  color: var(--berry-600);
-}
-.sheetBtns {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-}
+/* ───────── 나가기 확인 ───────── */
 .leaveList {
   display: grid;
   gap: 12px;
@@ -633,7 +323,7 @@
   align-items: start;
   gap: 10px;
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--ink-2);
 }
 .leaveList svg {
@@ -651,4 +341,9 @@
 }
 .leaveList .leaveWarn svg {
   color: var(--berry);
+}
+.sheetBtns {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
 }

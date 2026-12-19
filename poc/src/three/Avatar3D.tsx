@@ -27,6 +27,16 @@ export interface Avatar3DProps {
   shadow?: boolean
 }
 
+/** 인원·착장을 아직 정하지 않은 테이블의 기본 착장 (예: 일행 정보가 없을 때 3D 매장에서 걷는 내 아바타) */
+export const DEFAULT_OUTFIT: Outfit = {
+  top: '니트',
+  topColor: '#f3e3d3',
+  acc: '머플러',
+  accColor: '#d63447',
+  skin: '#f6d3bd',
+  hair: '#4a2b22',
+}
+
 /** 키 (scale 1 기준) */
 export const AVATAR_HEIGHT = 1.6
 /** sit 포즈에서 방석 윗면 높이 (scale 1 기준) — 의자를 따로 그릴 때 이 높이에 맞춘다 */

@@ -1,5 +1,6 @@
 // 크레딧·주문 (대현 H6·H8 + 결정 3: 채팅 비용과 메뉴별 지급 크레딧은 관리자에서 설정,
-// PoC 보완 P7: 채팅 시간·응답 대기 시간도 여기서, 초안 D8: POS 연동 대신 직원이 주문 입력, 예원 Y6).
+// PoC 보완 P7: 채팅 시간도 여기서, 초안 D8: POS 연동 대신 직원이 주문 입력, 예원 Y6).
+// 수정사항(사용자 결정): 채팅은 걸면 바로 열리고 크레딧은 돌려주지 않는다 — 응답 대기 시간 설정은 없앴다.
 
 import { Coins, Plus, RotateCcw, Sparkles, Trash2 } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
@@ -15,13 +16,20 @@ import s from './admin.module.css'
 import cr from './credits.module.css'
 import { EventStatus, josa, PageHead, Panel, Stepper } from './shared'
 
-const POLICY_KEYS: (keyof Policy)[] = ['entryCredits', 'chatCost', 'chatMinutes', 'requestTimeoutSec']
+type PolicyKey = 'entryCredits' | 'chatCost' | 'chatMinutes'
+const POLICY_KEYS: PolicyKey[] = ['entryCredits', 'chatCost', 'chatMinutes']
 
-const POLICY_HELP: Record<keyof Policy, string> = {
+const POLICY_HELP: Record<PolicyKey, string> = {
   entryCredits: 'QR로 처음 들어온 테이블에 주는 크레딧이에요.',
-  chatCost: '채팅을 신청할 때 빠져요. 거절되거나 답이 없으면 돌려드려요.',
-  chatMinutes: '상대가 수락하면 이 시간 동안 두 테이블만 대화해요.',
-  requestTimeoutSec: '이 시간 안에 답이 없으면 신청이 끝나고 크레딧을 돌려드려요.',
+  chatCost: '채팅을 걸면 크레딧이 들어가고 돌려주지 않아요.',
+  chatMinutes: '채팅을 걸면 바로 열리고, 이 시간 동안 두 테이블만 대화해요.',
+}
+
+/** 기본값으로 되돌릴 때도 화면에 있는 항목만 보낸다 */
+const DEFAULT_PATCH: Pick<Policy, PolicyKey> = {
+  entryCredits: DEFAULT_POLICY.entryCredits,
+  chatCost: DEFAULT_POLICY.chatCost,
+  chatMinutes: DEFAULT_POLICY.chatMinutes,
 }
 
 const KIND_OPTIONS: { value: MenuKind; label: string }[] = [
@@ -58,14 +66,14 @@ function PolicyPanel({ storeId }: { storeId: string }) {
   const isDefault = POLICY_KEYS.every((k) => policy[k] === DEFAULT_POLICY[k])
   const chats = Math.floor(policy.entryCredits / Math.max(1, policy.chatCost))
 
-  const set = (k: keyof Policy, v: number) => {
+  const set = (k: PolicyKey, v: number) => {
     const patch: Partial<Policy> = {}
     patch[k] = v
     const r = actions.updatePolicy(storeId, patch)
     if (!r.ok) toast(r.error, 'error')
   }
   const reset = () => {
-    const r = actions.updatePolicy(storeId, { ...DEFAULT_POLICY })
+    const r = actions.updatePolicy(storeId, { ...DEFAULT_PATCH })
     if (!r.ok) return toast(r.error, 'error')
     toast('정책을 기본값으로 되돌렸어요')
   }
@@ -74,7 +82,7 @@ function PolicyPanel({ storeId }: { storeId: string }) {
     <Panel
       title="채팅·크레딧 정책"
       marks={['H6', 'P7']}
-      sub="바꾸면 바로 손님 화면에 적용돼요. 이미 보낸 채팅 신청과 열려 있는 채팅은 그때 정책을 그대로 따라요."
+      sub="바꾸면 바로 손님 화면에 적용돼요. 이미 열려 있는 채팅은 열릴 때의 시간을 그대로 따라요."
       actions={
         !isDefault && (
           <Button variant="ghost" icon={<RotateCcw />} onClick={reset}>
@@ -104,8 +112,8 @@ function PolicyPanel({ storeId }: { storeId: string }) {
       <p className={cr.summary}>
         <Sparkles aria-hidden />
         {chats >= 1
-          ? `손님은 입장하면 ${policy.entryCredits}크레딧을 받아 채팅을 ${chats}번 신청할 수 있어요. 더 하고 싶으면 주문으로 크레딧을 모아요.`
-          : '입장 크레딧만으로는 채팅을 신청할 수 없어요. 손님이 주문해서 크레딧을 받아야 해요.'}
+          ? `손님은 입장하면 ${policy.entryCredits}크레딧을 받아 채팅을 ${chats}번 걸 수 있어요. 더 하고 싶으면 주문으로 크레딧을 모아요.`
+          : '입장 크레딧만으로는 채팅을 걸 수 없어요. 손님이 주문해서 크레딧을 받아야 해요.'}
       </p>
     </Panel>
   )
@@ -385,9 +393,7 @@ function StaffOrder({ storeId }: { storeId: string }) {
             {groups.map((g) => (
               <button key={g.id} type="button" role="radio" aria-checked={g.tableNo === table} className={cr.tableChip} onClick={() => setTable(g.tableNo)}>
                 <b>{g.tableNo}번</b>
-                <small>
-                  {g.members.length}명, {g.credits}크레딧
-                </small>
+                <small>{g.members.length > 0 ? `${g.members.length}명, ${g.credits}크레딧` : `인원 미정, ${g.credits}크레딧`}</small>
               </button>
             ))}
           </div>

@@ -1,8 +1,9 @@
 // 교차 송객 (시우 W16: 제휴 매장 간 2차 방문 고객 유치, 예원 Y9: 주변 제휴 매장과의 고객 연계,
 // 초안 D6: 매칭된 두 사람이 2차 가게를 고르면 그 가게 웰컴 쿠폰 발급).
 
-import { ArrowDownLeft, ArrowUpRight, CircleAlert, Repeat, Ticket as TicketIcon } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, CircleAlert, ExternalLink, Network as NetworkIcon, Repeat, Ticket as TicketIcon } from 'lucide-react'
 import { useId, useMemo } from 'react'
+import { DEMO_HOME_STORE_ID, IS_LIVE, modeUrl } from '../../app/mode'
 import { ButtonLink, cx, Empty, Pill, Ticket } from '../../components/ui'
 import { storeKpis, walkMeters, walkMinutes } from '../../domain/selectors'
 import type { Coupon, Store } from '../../domain/types'
@@ -51,6 +52,45 @@ export function NetworkPage({ storeId }: { storeId: string }) {
     [db.matches, storeId],
   )
   const now = useNow(20_000)
+
+  // 제휴 매장이 이 매장 하나뿐이면(라이브 얍식당) 빈 지도·0팀 표 대신 안내를 보여준다
+  if (partners.length === 0) {
+    return (
+      <div className={s.page}>
+        <PageHead
+          title="교차 송객"
+          marks={['W16']}
+          sub="근처 제휴 매장과 2차 손님을 주고받은 흐름이에요. 매칭된 손님이 2차 가게를 고르면 그 가게로 이어져요."
+          aside={<EventStatus storeId={storeId} />}
+        />
+        <Panel>
+          <Empty
+            title="아직 함께하는 제휴 매장이 없어요"
+            icon={
+              <span className={n.emptyIcon} aria-hidden>
+                <NetworkIcon />
+              </span>
+            }
+            action={
+              IS_LIVE ? (
+                <a className={n.demoLink} href={modeUrl('demo', `#/admin/${DEMO_HOME_STORE_ID}/network`)} target="_blank" rel="noopener noreferrer">
+                  데모에서 교차 송객 보기
+                  <ExternalLink aria-hidden />
+                  <span className="sr-only">(새 창)</span>
+                </a>
+              ) : undefined
+            }
+          >
+            <p className={n.emptyText}>
+              교차 송객은 근처 제휴 매장끼리 2차 손님을 주고받는 기능이에요. 지금은 {store.name} 한 곳만 운영 중이라 보여줄 흐름이 없어요. 제휴 매장이
+              생기면 2차로 오간 팀과 웰컴 쿠폰이 여기에 모여요.
+            </p>
+          </Empty>
+        </Panel>
+      </div>
+    )
+  }
+
   const net = k.inflow - k.outflow
   const tpl = store.coupons.welcome
   const preview: Coupon = {
@@ -115,7 +155,7 @@ export function NetworkPage({ storeId }: { storeId: string }) {
       </section>
 
       <div className={n.mid}>
-        <Panel title="털실로 이어진 상권" marks={['Y9']} sub="우리 가게와 근처 제휴 매장, 걸어서 걸리는 시간이에요. 2차로 오간 팀이 많을수록 털실이 굵어져요.">
+        <Panel title="근처 제휴 매장 지도" marks={['Y9']} sub="우리 가게와 근처 제휴 매장, 걸어서 걸리는 시간이에요. 2차로 오간 팀이 많을수록 털실이 굵어져요.">
           <NetworkMap home={store} partners={partners} />
           <div className={n.mapLegend}>
             <span>
@@ -334,9 +374,8 @@ function NetworkMap({ home, partners }: { home: Store; partners: Partner[] }) {
 
       {/* 우리 가게 (폼폼) */}
       <g>
-        <circle cx={H.x} cy={H.y} r={R_HOME + 7} fill="#fff" filter="url(#fuzz)" />
+        <circle cx={H.x} cy={H.y} r={R_HOME + 6} fill="#fff" />
         <circle cx={H.x} cy={H.y} r={R_HOME} fill="#d63447" />
-        <circle cx={H.x} cy={H.y} r={R_HOME - 7} fill="none" stroke="#fff" strokeOpacity=".65" strokeWidth="2" strokeDasharray="3 5" />
         <path
           transform={`translate(${H.x} ${H.y + 1}) scale(1.5)`}
           d="M0 8.5C-11 1-13.5-7.5-6.8-10.6-3-12.2 0-9.6 0-6.6 0-9.6 3-12.2 6.8-10.6 13.5-7.5 11 1 0 8.5Z"

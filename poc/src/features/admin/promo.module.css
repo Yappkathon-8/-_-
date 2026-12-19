@@ -60,9 +60,8 @@
   border-radius: 16px 16px 16px 6px;
   background: var(--wool);
   color: var(--ink);
-  font-family: var(--font-hand);
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   line-height: 1.25;
   text-align: left;
   transition: transform 0.12s ease;
@@ -192,7 +191,7 @@
 }
 .promoEmpty {
   background: transparent;
-  border: 1.5px dashed var(--stitch);
+  border: 1px solid var(--line);
   color: var(--ink-3);
   font-weight: 600;
 }
@@ -294,7 +293,7 @@
   display: grid;
   gap: 3px;
   padding-top: 10px;
-  border-top: 1.5px dashed var(--line);
+  border-top: 1px solid var(--line);
   font-size: 12.5px;
   color: var(--ink-2);
 }
@@ -338,15 +337,6 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, var(--hi), var(--c) 58%, var(--lo));
   box-shadow: 0 6px 12px -6px rgba(74, 43, 34, 0.5);
-  filter: url(#fuzz);
-}
-.medal::after {
-  content: '';
-  position: absolute;
-  inset: 7px;
-  z-index: -1;
-  border-radius: 50%;
-  border: 1.5px dashed rgba(255, 255, 255, 0.7);
 }
 .medal b {
   font-family: var(--font-display);

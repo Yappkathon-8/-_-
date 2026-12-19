@@ -1,5 +1,6 @@
 // 3D 매장의 테이블 — 펠트 상판, 니트 방석 의자, 앉아 있는 아바타, 솔로 테이블 빛 링과 떠 있는 펠트 배지.
 // 그룹이 없는 테이블은 아무 표시 없이 그대로 둔다 (결정 5: 빈자리는 보여주지 않는다).
+// 인원을 아직 안 적은 테이블(members 가 빈 배열)은 아바타 없이 빛 링과 '인원 미정' 배지만 보여준다.
 
 import { Html } from '@react-three/drei'
 import type { ThreeEvent } from '@react-three/fiber'
@@ -70,12 +71,16 @@ interface TableProps {
   geo: TableGeo
   group?: Group
   mine: boolean
+  /** 조이스틱으로 걷고 있어 자리에 없는 일행 id (내 테이블) */
+  awayId?: string
   onPick: (groupId: string) => void
 }
 
-function FloorTableImpl({ geo, group, mine, onPick }: TableProps) {
+function FloorTableImpl({ geo, group, mine, awayId, onPick }: TableProps) {
   const solo = !!group
-  const members = group?.members.slice(0, 6) ?? []
+  const members = group?.members ?? []
+  const known = members.length
+  const males = members.filter((m) => m.gender === '남').length
   const glowR = reach(geo.block) + 0.35
   const click = (e: ThreeEvent<MouseEvent>) => {
     if (!group) return
@@ -99,9 +104,9 @@ function FloorTableImpl({ geo, group, mine, onPick }: TableProps) {
         {geo.seats.map((seat, i) => (
           <Stool key={i} x={seat.x} z={seat.z} lift={geo.lift} color={cushionColor} />
         ))}
-        {members.map((m, i) => {
+        {members.slice(0, geo.seats.length).map((m, i) => {
           const seat = geo.seats[i]
-          if (!seat) return null
+          if (!seat || m.id === awayId) return null
           return (
             <group key={m.id} position={[seat.x, geo.lift, seat.z]} rotation={[0, seat.yaw, 0]}>
               <Avatar3D outfit={m.outfit} pose="sit" seat={false} scale={AV} idle />
@@ -116,13 +121,15 @@ function FloorTableImpl({ geo, group, mine, onPick }: TableProps) {
             className={mine ? `${s.badge} ${s.badgeMine}` : s.badge}
             style={{ pointerEvents: 'auto' }}
             onClick={() => onPick(group.id)}
-            aria-label={`${group.tableNo}번 테이블 ${members.length}명 보기`}
+            aria-label={`${group.tableNo}번 테이블, ${mine ? '우리 테이블' : known ? `남 ${males}명 여 ${known - males}명` : '인원 미정'}. 눌러서 보기`}
           >
             <span className={s.badgeNo}>{group.tableNo}</span>
-            <span className={s.badgeText}>{mine ? '우리 테이블' : `${members.length}명`}</span>
-            {!mine && (
+            <span className={known || mine ? s.badgeText : `${s.badgeText} ${s.badgeUnknown}`}>
+              {mine ? '우리 테이블' : known ? `${known}명` : '인원 미정'}
+            </span>
+            {!mine && known > 0 && (
               <span className={s.badgeDots} aria-hidden>
-                {members.map((m) => (
+                {members.slice(0, 6).map((m) => (
                   <i key={m.id} className={m.gender === '남' ? s.dotM : s.dotF} />
                 ))}
               </span>

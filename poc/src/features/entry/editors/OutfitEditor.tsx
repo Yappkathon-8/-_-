@@ -5,16 +5,16 @@ import { Shuffle } from 'lucide-react'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { Button, cx } from '../../../components/ui'
 import { ACCESSORIES, HAIR_COLORS, OUTFIT_COLORS, SKIN_TONES, TOP_TYPES } from '../../../data/catalog'
-import type { Outfit } from '../../../domain/types'
-import { memberName, shuffleLook, type DraftMember } from '../draft'
+import type { Member, Outfit } from '../../../domain/types'
+import { memberName, shuffleLook } from '../appeal'
 import { AvatarStage } from './AvatarStage'
 import { Chip, Swatch } from './Chips'
 import { hairName, outfitColorName, skinName } from './colors'
 import s from './editors.module.css'
 
 interface Props {
-  members: DraftMember[]
-  onChange: (members: DraftMember[]) => void
+  members: Member[]
+  onChange: (members: Member[]) => void
   /** 3D 미리보기를 스크롤해도 위에 붙여 둘 위치 (예: 'calc(var(--bar-h) + 4px)') */
   stickyTop?: string
   stageHeight?: number

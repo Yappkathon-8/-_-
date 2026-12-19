@@ -1,20 +1,23 @@
 // 이벤트 개설 + 테이블 QR (시우 W12·W0, 예원 Y7, 대현 H1·H2, 초안 D1).
 // QR 은 브라우저에서 바로 만들고, 인쇄할 때는 QR 카드만 종이에 나온다.
 
-import { CircleAlert, Copy, ExternalLink, Power, Printer, Sparkles } from 'lucide-react'
-import { useId, useMemo, useState, type FormEvent } from 'react'
+import { CircleAlert, Copy, ExternalLink, MapPin, Power, Printer, Sparkles, Trash2 } from 'lucide-react'
+import { useCallback, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { appUrl, IS_LIVE } from '../../app/mode'
 import { Mark } from '../../components/mark/Mark'
 import { Button, cx, Field, inputClass, Pill, Sheet } from '../../components/ui'
+import { MAX_TABLES } from '../../domain/layout'
 import { activeGroups } from '../../domain/selectors'
-import type { TableSpot, TreeTheme } from '../../domain/types'
+import type { Store, TableSpot, TreeTheme } from '../../domain/types'
 import { hm } from '../../lib/time'
 import { toast } from '../../lib/toast'
+import { resetLive } from '../../store/live'
 import { actions, useDB } from '../../store/useDB'
 import s from './admin.module.css'
 import es from './event.module.css'
 import { storePageUrl, tableQrUrl, useQrImages } from './qr'
-import { EventStatus, PageHead, Panel, ro } from './shared'
+import { EventStatus, PageHead, Panel, ro, Stepper } from './shared'
 
 const THEMES: { id: TreeTheme; label: string; desc: string }[] = [
   { id: 'classic', label: '클래식', desc: '솔잎 트리에 크랜베리 방울' },
@@ -65,13 +68,13 @@ export function EventPage({ storeId }: { storeId: string }) {
   return (
     <div className={s.page}>
       <PageHead
-        title="이벤트 개설"
+        title="이벤트·QR 발급"
         marks={['W12']}
-        sub="오늘 이 매장의 크리스마스 트리 이벤트를 열고, 테이블마다 붙일 QR을 만들어요."
+        sub="트리 이벤트를 열고, 매장 정보와 테이블 수를 정한 뒤 테이블마다 붙일 QR을 만들어요."
         aside={<EventStatus storeId={storeId} />}
       />
 
-      <Panel title="트리 이벤트" marks={['W0']}>
+      <Panel title="트리 이벤트" marks={['W0']} sub="이벤트를 열면 이 매장이 오늘 하루 솔로들의 만남 공간이 돼요.">
         <div className={cx(es.status, ev.active ? es.statusOn : es.statusOff)}>
           <MiniTree theme={ev.theme} className={es.statusTree} />
           <div>
@@ -94,7 +97,6 @@ export function EventPage({ storeId }: { storeId: string }) {
             )}
           </div>
         </div>
-        <p className={es.w0}>이벤트를 열면 이 매장이 오늘 하루 솔로들의 만남 공간이 돼요.</p>
 
         <form onSubmit={saveName}>
           <Field label="이벤트 이름" htmlFor={nameId}>
@@ -128,10 +130,12 @@ export function EventPage({ storeId }: { storeId: string }) {
         </div>
       </Panel>
 
+      <StoreInfoPanel store={store} busy={participating} />
+
       <Panel
         title="테이블 QR 발급"
         marks={['H1', 'H2', 'D1']}
-        sub="테이블마다 QR을 붙여두면 손님이 테이블오더 QR처럼 찍고 바로 이 매장 트리로 들어와요. ‘이 QR로 입장해보기’는 새 창에서 열려서 다른 손님 폰처럼 입장해볼 수 있어요."
+        sub="테이블마다 QR을 붙여두면 손님이 테이블오더 QR처럼 찍고 바로 이 매장 트리로 들어와요. ‘이 QR로 입장해보기’는 새 창에서 열려서 다른 손님 폰처럼 입장해볼 수 있어요. QR 카드 수는 위의 테이블 수를 따라가요."
         actions={
           <Button variant="berry" icon={<Printer />} onClick={() => window.print()}>
             QR 카드 인쇄하기
@@ -146,6 +150,7 @@ export function EventPage({ storeId }: { storeId: string }) {
         )}
         <div className={es.links}>
           <LinkRow label="매장 소개 링크" url={storePageUrl(storeId)} />
+          <LinkRow label="테이블 QR 모음" url={appUrl(`#/tables/${storeId}`)} />
           <p className={s.hint}>
             테이블 QR 주소는 가게마다, 테이블마다 달라요. 주소 끝에 #/qr/{storeId}/테이블번호가 붙어요.
           </p>
@@ -167,6 +172,8 @@ export function EventPage({ storeId }: { storeId: string }) {
         </ul>
       </Panel>
 
+      {IS_LIVE && <ResetPanel storeId={storeId} />}
+
       <PrintSheet storeName={store.name} tables={tables} urls={urls} images={images} />
 
       <Sheet open={askClose} onClose={() => setAskClose(false)} title="이벤트를 닫을까요?">
@@ -185,6 +192,339 @@ export function EventPage({ storeId }: { storeId: string }) {
         </div>
       </Sheet>
     </div>
+  )
+}
+
+// ───────── 매장 정보 (이름·주소·지도 좌표·테이블 수) ─────────
+
+type StoreInfoPatch = Parameters<typeof actions.updateStoreInfo>[1]
+const TEXT_KEYS = ['name', 'category', 'area', 'address', 'hours'] as const
+type TextKey = (typeof TEXT_KEYS)[number]
+type InfoDraft = Record<TextKey | 'lat' | 'lng', string>
+
+const infoOf = (st: Store): InfoDraft => ({
+  name: st.name,
+  category: st.category,
+  area: st.area,
+  address: st.address,
+  hours: st.hours,
+  lat: String(st.geo.lat),
+  lng: String(st.geo.lng),
+})
+const sameInfo = (a: InfoDraft, b: InfoDraft) => [...TEXT_KEYS, 'lat', 'lng'].every((k) => a[k as keyof InfoDraft] === b[k as keyof InfoDraft])
+
+/** 빈 칸이거나 범위를 벗어나면 undefined */
+function parseCoord(v: string, min: number, max: number): number | undefined {
+  const t = v.trim()
+  if (!t) return undefined
+  const n = Number(t)
+  return Number.isFinite(n) && n >= min && n <= max ? n : undefined
+}
+
+const osmUrl = (lat: number, lng: number) => {
+  const la = lat.toFixed(6)
+  const lo = lng.toFixed(6)
+  return `https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=17/${la}/${lo}`
+}
+
+function StoreInfoPanel({ store, busy }: { store: Store; busy: Set<number> }) {
+  const base = infoOf(store)
+  const [draft, setDraft] = useState(base)
+  const [seen, setSeen] = useState(base)
+  if (!sameInfo(seen, base)) {
+    // 다른 기기에서 바뀌었을 때, 고치던 중이 아니면 새 값을 따라간다
+    setSeen(base)
+    if (sameInfo(draft, seen)) setDraft(base)
+  }
+  const [error, setError] = useState<string>()
+  const [tableError, setTableError] = useState<string>()
+  const id = useId()
+
+  const clean = Object.fromEntries(TEXT_KEYS.map((k) => [k, draft[k].trim()])) as Record<TextKey, string>
+  const lat = parseCoord(draft.lat, -90, 90)
+  const lng = parseCoord(draft.lng, -180, 180)
+  const geoChanged = lat !== undefined && lng !== undefined ? lat !== store.geo.lat || lng !== store.geo.lng : draft.lat !== base.lat || draft.lng !== base.lng
+  const dirty = TEXT_KEYS.some((k) => clean[k] !== store[k]) || geoChanged
+  const count = store.tables.length
+  const maxBusy = busy.size ? Math.max(...busy) : 0
+
+  const set = (k: keyof InfoDraft, v: string) => setDraft((d) => ({ ...d, [k]: v }))
+  const fail = (msg: string) => {
+    setError(msg)
+    toast(msg, 'error')
+  }
+  const save = (e: FormEvent) => {
+    e.preventDefault()
+    if (!clean.name) return fail('매장 이름을 적어주세요.')
+    if (lat === undefined) return fail('위도는 -90에서 90 사이의 숫자로 적어주세요. 예: 37.5563')
+    if (lng === undefined) return fail('경도는 -180에서 180 사이의 숫자로 적어주세요. 예: 126.9236')
+    const patch: StoreInfoPatch = {}
+    for (const k of TEXT_KEYS) if (clean[k] !== store[k]) patch[k] = clean[k]
+    if (lat !== store.geo.lat || lng !== store.geo.lng) patch.geo = { lat, lng }
+    if (Object.keys(patch).length === 0) return
+    const r = actions.updateStoreInfo(store.id, patch)
+    if (!r.ok) return fail(r.error)
+    setError(undefined)
+    setDraft({ ...clean, lat: String(lat), lng: String(lng) })
+    toast('매장 정보를 저장했어요', 'success')
+  }
+  const undo = () => {
+    setDraft(base)
+    setError(undefined)
+  }
+  const setCount = (n: number) => {
+    const r = actions.setTableCount(store.id, n)
+    if (!r.ok) {
+      setTableError(r.error)
+      toast(r.error, 'error')
+      return
+    }
+    setTableError(undefined)
+  }
+
+  const text = (k: TextKey, label: string, placeholder: string, max: number, wide?: boolean) => (
+    <div className={cx(wide && es.infoWide)}>
+      <Field label={label} htmlFor={`${id}-${k}`}>
+        <input
+          id={`${id}-${k}`}
+          className={inputClass}
+          value={draft[k]}
+          maxLength={max}
+          placeholder={placeholder}
+          aria-invalid={k === 'name' && !!error && !clean.name ? true : undefined}
+          onChange={(e) => set(k, e.target.value)}
+        />
+      </Field>
+    </div>
+  )
+
+  return (
+    <Panel title="매장 정보" sub="손님 지도와 매장 소개, 매장 스크린에 보이는 정보예요. 고친 뒤 저장하기를 눌러주세요.">
+      <form className={es.infoForm} onSubmit={save} noValidate>
+        <div className={es.infoGrid}>
+          {text('name', '매장 이름', '예: 얍식당', 20)}
+          {text('category', '분류', '예: 이자카야', 20)}
+          {text('area', '동네', '예: 연남동', 20)}
+          {text('hours', '영업시간', '예: 18:00 – 24:00', 30)}
+          {text('address', '주소', '예: 서울 마포구 연남로 1', 60, true)}
+        </div>
+
+        <fieldset className={es.geo}>
+          <legend className={es.geoLegend}>지도 위치</legend>
+          <p className={s.hint}>지도 앱에서 가게 자리를 길게 누르면 위도와 경도가 보여요. 숫자를 넣고 지도에서 맞는지 확인해 보세요.</p>
+          <div className={es.geoRow}>
+            <Field label="위도" htmlFor={`${id}-lat`}>
+              <input
+                id={`${id}-lat`}
+                className={cx(inputClass, es.coord)}
+                type="number"
+                step="any"
+                inputMode="decimal"
+                value={draft.lat}
+                placeholder="37.5563"
+                aria-invalid={lat === undefined ? true : undefined}
+                onChange={(e) => set('lat', e.target.value)}
+              />
+            </Field>
+            <Field label="경도" htmlFor={`${id}-lng`}>
+              <input
+                id={`${id}-lng`}
+                className={cx(inputClass, es.coord)}
+                type="number"
+                step="any"
+                inputMode="decimal"
+                value={draft.lng}
+                placeholder="126.9236"
+                aria-invalid={lng === undefined ? true : undefined}
+                onChange={(e) => set('lng', e.target.value)}
+              />
+            </Field>
+            {lat !== undefined && lng !== undefined ? (
+              <a className={es.mapLink} href={osmUrl(lat, lng)} target="_blank" rel="noopener noreferrer">
+                <MapPin aria-hidden />
+                지도에서 확인하기
+                <ExternalLink aria-hidden />
+                <span className="sr-only">(새 창)</span>
+              </a>
+            ) : (
+              <p className={es.mapOff}>위도와 경도를 숫자로 넣으면 지도에서 확인할 수 있어요.</p>
+            )}
+          </div>
+        </fieldset>
+
+        {error && (
+          <p className={s.warn} role="alert">
+            <CircleAlert aria-hidden />
+            {error}
+          </p>
+        )}
+        <div className={es.infoActions}>
+          <Button type="submit" variant="pine" disabled={!dirty}>
+            매장 정보 저장하기
+          </Button>
+          {dirty && (
+            <Button variant="ghost" onClick={undo}>
+              되돌리기
+            </Button>
+          )}
+        </div>
+      </form>
+
+      <hr className="seam" />
+
+      <div className={es.countRow}>
+        <div className={es.countText}>
+          <p className={es.countLabel}>테이블 수</p>
+          <p className={s.hint}>
+            1번부터 {count}번 테이블까지 QR이 만들어져요. 줄이면 뒤 번호부터 빠지고, 바로 적용돼요.
+          </p>
+          {maxBusy > 0 && (
+            <p className={s.hint}>
+              지금 {maxBusy}번 테이블까지 참여 중이라 {maxBusy}개보다 적게 줄일 수 없어요.
+            </p>
+          )}
+        </div>
+        <Stepper label="테이블 수" value={count} min={1} max={MAX_TABLES} unit="개" onChange={setCount} />
+      </div>
+      {tableError && (
+        <p className={s.warn} role="alert">
+          <CircleAlert aria-hidden />
+          {tableError}
+        </p>
+      )}
+    </Panel>
+  )
+}
+
+// ───────── 라이브 전용: 테스트 데이터 지우기 ─────────
+
+function ResetPanel({ storeId }: { storeId: string }) {
+  const db = useDB((st) => st.db)
+  const counts = useMemo(
+    () => ({
+      groups: Object.values(db.groups).filter((g) => g.active && g.storeId === storeId).length,
+      notes: Object.values(db.notes).filter((n) => n.storeId === storeId).length,
+      chats: Object.values(db.rooms).filter((r) => r.storeId === storeId).length,
+      coupons: Object.keys(db.coupons).length,
+      orders: db.orders.filter((o) => o.storeId === storeId).length,
+      notis: Object.keys(db.notis).length,
+    }),
+    [db, storeId],
+  )
+  const [open, setOpen] = useState(false)
+  const [pin, setPin] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const busyRef = useRef(false)
+  const pinId = useId()
+
+  // Sheet 는 onClose 가 바뀌면 다시 포커스를 잡으므로 안정된 함수를 넘긴다 (PIN 입력 중 포커스 유지)
+  const close = useCallback(() => {
+    if (busyRef.current) return
+    setOpen(false)
+    setPin('')
+    setError(undefined)
+  }, [])
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (busyRef.current) return
+    busyRef.current = true
+    setBusy(true)
+    setError(undefined)
+    const r = await resetLive(pin.trim() || undefined)
+    busyRef.current = false
+    setBusy(false)
+    if (!r.ok) {
+      setError(r.error)
+      return
+    }
+    setOpen(false)
+    setPin('')
+    toast('테스트 데이터를 지웠어요. 깨끗한 상태로 시작해요', 'success')
+  }
+
+  return (
+    <Panel
+      className={es.danger}
+      title="테스트 데이터 지우기"
+      sub="행사 전에 시험해 본 기록을 지우고 깨끗한 상태로 시작해요. 연결된 모든 폰과 매장 스크린에서 바로 사라지고, 되돌릴 수 없어요."
+    >
+      <div className={es.resetGrid}>
+        <div className={es.resetBox}>
+          <p className={es.resetHead}>지워지는 것</p>
+          <ul className={es.resetList}>
+            <li>
+              참여 테이블 <b className="num">{counts.groups}테이블</b>
+            </li>
+            <li>
+              트리 쪽지 <b className="num">{counts.notes}장</b>
+            </li>
+            <li>
+              채팅 <b className="num">{counts.chats}개</b>
+            </li>
+            <li>
+              쿠폰 <b className="num">{counts.coupons}장</b>
+            </li>
+            <li>
+              주문 <b className="num">{counts.orders}건</b>
+            </li>
+            <li>
+              알림 <b className="num">{counts.notis}개</b>
+            </li>
+            <li>활동 기록과 손님이 올린 사진</li>
+          </ul>
+        </div>
+        <div className={cx(es.resetBox, es.resetKeep)}>
+          <p className={es.resetHead}>그대로 남는 것</p>
+          <ul className={es.resetList}>
+            <li>매장 정보, 지도 위치, 테이블 수</li>
+            <li>메뉴와 메뉴별 크레딧</li>
+            <li>쿠폰 설정</li>
+            <li>채팅과 크레딧 정책</li>
+            <li>홍보 문구와 트리 이벤트 설정</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <Button variant="berry" icon={<Trash2 />} onClick={() => setOpen(true)}>
+          테스트 데이터 지우기
+        </Button>
+      </div>
+
+      <Sheet open={open} onClose={close} title="테스트 데이터를 지울까요?">
+        <form className={s.sheetBody} onSubmit={submit}>
+          <p>
+            참여 중인 {counts.groups}테이블과 쪽지 {counts.notes}장, 채팅 {counts.chats}개, 쿠폰 {counts.coupons}장, 주문 {counts.orders}건, 알림이 모든 폰에서 사라져요. 매장 정보와 메뉴, 쿠폰 설정, 정책은 남아요.
+          </p>
+          <Field label="관리자 PIN (선택)" htmlFor={pinId} hint="서버에 PIN을 정해 두었다면 입력해 주세요. 정하지 않았다면 비워 두세요.">
+            <input
+              id={pinId}
+              className={inputClass}
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={32}
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+            />
+          </Field>
+          {error && (
+            <p className={s.warn} role="alert">
+              <CircleAlert aria-hidden />
+              {error}
+            </p>
+          )}
+          <div className={s.sheetActions}>
+            <Button variant="ghost" onClick={close} disabled={busy}>
+              그대로 두기
+            </Button>
+            <Button type="submit" variant="berry" icon={<Trash2 />} disabled={busy}>
+              {busy ? '지우는 중이에요' : '모두 지우기'}
+            </Button>
+          </div>
+        </form>
+      </Sheet>
+    </Panel>
   )
 }
 

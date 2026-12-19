@@ -35,7 +35,7 @@ export const PROPOSER_BLURB: Record<Proposer, string> = {
  */
 export const EXTRA_WHERE: Record<string, { label: string; to?: string }[]> = {
   P1: [{ label: '상단 PoC 바' }],
-  P2: [{ label: '상단 바의 데모' }, { label: '시연 가이드', to: '/demo' }],
+  P2: [{ label: '상단 바의 데모' }, { label: '시연 가이드', to: '/guide' }],
   P4: [{ label: '채팅', to: '/s/:storeId/chats' }],
   P6: [{ label: '알림 센터', to: '/s/:storeId/tree' }],
 }

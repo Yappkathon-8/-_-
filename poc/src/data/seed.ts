@@ -3,7 +3,8 @@
 
 import type { GroupProfile } from '../domain/logic'
 import { DEFAULT_POLICY } from '../domain/policy'
-import type { DB, Gender, Group, Member, MenuItem, NotePaper, Outfit, Store, TableSpot, TreeNote } from '../domain/types'
+import { makeTables } from '../domain/layout'
+import type { DB, Gender, Group, Member, MenuItem, NotePaper, Outfit, Store, TreeNote } from '../domain/types'
 import { int, pick, pickN, rngFor, type Rng } from '../lib/random'
 import {
   ACCESSORIES,
@@ -24,20 +25,7 @@ import {
 export const DEMO_STORE_ID = 'st-rudolph'
 export const DEMO_TABLES = [3, 7] as const
 
-// 매장 평면(가로 14m × 세로 10m)의 테이블 자리. 트리는 (0, -3.6)에 선다.
-const SLOTS: [number, number][] = [
-  [-5.2, -3.0], [5.2, -3.0], [-5.2, -0.2], [-2.6, 0.3], [0, 0.6], [2.6, 0.3], [5.2, -0.2],
-  [-5.2, 2.8], [-2.6, 3.1], [0, 3.4], [2.6, 3.1], [5.2, 2.8], [-2.6, -2.4], [2.6, -2.4],
-]
-
-function tables(n: number): TableSpot[] {
-  return SLOTS.slice(0, n).map(([x, z], i) => {
-    const seats = (i % 3 === 0 ? 2 : i % 3 === 1 ? 4 : 6) as 2 | 4 | 6
-    return { no: i + 1, x, z, seats, shape: seats === 2 ? 'round' : i % 5 === 4 ? 'bar' : 'square' }
-  })
-}
-
-function menu(items: [string, '술' | '안주', number][]): MenuItem[] {
+export function menu(items: [string, '술' | '안주', number][]): MenuItem[] {
   return items.map(([name, kind, price], i) => ({ id: `m${i + 1}`, name, kind, price, credit: kind === '술' ? 1 : 2 }))
 }
 
@@ -47,6 +35,8 @@ interface StoreDef {
   category: string
   area: string
   map: [number, number]
+  /** 실제 지도 좌표 [위도, 경도] */
+  geo: [number, number]
   hours: string
   mood: string[]
   priceLevel: 1 | 2 | 3
@@ -76,6 +66,7 @@ const STORE_DEFS: StoreDef[] = [
     category: '펍',
     area: '연남동',
     map: [250, 190],
+    geo: [37.5622, 126.9242],
     hours: '18:00 – 02:00',
     mood: ['왁자지껄', '게임하며'],
     priceLevel: 2,
@@ -95,6 +86,7 @@ const STORE_DEFS: StoreDef[] = [
     category: '와인바',
     area: '연남동',
     map: [385, 118],
+    geo: [37.5609, 126.9208],
     hours: '19:00 – 01:00',
     mood: ['조용히 대화', '음악 들으며'],
     priceLevel: 3,
@@ -114,6 +106,7 @@ const STORE_DEFS: StoreDef[] = [
     category: '하이볼 바',
     area: '홍대',
     map: [520, 335],
+    geo: [37.5551, 126.9228],
     hours: '17:00 – 03:00',
     mood: ['음악 들으며', '왁자지껄'],
     priceLevel: 1,
@@ -133,6 +126,7 @@ const STORE_DEFS: StoreDef[] = [
     category: '포차',
     area: '홍대',
     map: [645, 245],
+    geo: [37.5568, 126.9259],
     hours: '18:00 – 05:00',
     mood: ['왁자지껄', '게임하며'],
     priceLevel: 1,
@@ -152,6 +146,7 @@ const STORE_DEFS: StoreDef[] = [
     category: '이자카야',
     area: '합정',
     map: [290, 522],
+    geo: [37.5497, 126.9137],
     hours: '18:00 – 02:00',
     mood: ['조용히 대화', '게임하며'],
     priceLevel: 2,
@@ -171,6 +166,7 @@ const STORE_DEFS: StoreDef[] = [
     category: '칵테일 바',
     area: '상수',
     map: [742, 545],
+    geo: [37.5476, 126.9226],
     hours: '19:00 – 03:00',
     mood: ['음악 들으며', '조용히 대화'],
     priceLevel: 3,
@@ -194,6 +190,7 @@ function makeStore(def: StoreDef, now: number): Store {
     area: def.area,
     address: `서울 마포구 ${def.area} (가상 주소)`,
     map: { x: def.map[0], y: def.map[1] },
+    geo: { lat: def.geo[0], lng: def.geo[1] },
     hours: def.hours,
     mood: def.mood,
     priceLevel: def.priceLevel,
@@ -206,7 +203,7 @@ function makeStore(def: StoreDef, now: number): Store {
       match: { title: '합석 축하 쿠폰', benefit: def.matchBenefit, validMinutes: 120, enabled: true },
       welcome: { title: '2차 웰컴 쿠폰', benefit: def.welcomeBenefit, validMinutes: 180, enabled: true },
     },
-    tables: tables(def.tableCount),
+    tables: makeTables(def.tableCount),
     treeSpot: { x: 0, z: -3.6 },
     base: {
       matchesToday: def.matchesToday,

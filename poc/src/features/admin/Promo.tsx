@@ -4,7 +4,7 @@
 
 import { Heart, MapPin, Megaphone, RotateCcw, Smartphone } from 'lucide-react'
 import { useId, useMemo, useState, type FormEvent } from 'react'
-import { Button, cx, Field, Fur, GenderBar, inputClass, Pill } from '../../components/ui'
+import { Button, cx, Field, GenderBar, inputClass, Pill } from '../../components/ui'
 import { storeKpis, storeLive, type StoreLive } from '../../domain/selectors'
 import type { Store } from '../../domain/types'
 import { pct } from '../../lib/time'
@@ -222,7 +222,6 @@ function StorePagePreview({ store, live, promo }: { store: Store; live: StoreLiv
           <p className={p.phArea}>
             {store.category}, {store.area}
           </p>
-          <Fur height={20} className={p.phFur} />
         </div>
         <div className={p.phBody}>
           <p className={p.phHero}>

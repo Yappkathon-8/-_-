@@ -4,7 +4,7 @@
 import { Footprints, Heart, Snowflake, Ticket as TicketIcon } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Mark } from '../../components/mark/Mark'
-import { Button, ButtonLink, Sheet, TableTag, Ticket } from '../../components/ui'
+import { Button, ButtonLink, Sheet, TableTag, Ticket, cx } from '../../components/ui'
 import type { Coupon } from '../../domain/types'
 import s from './celebrate.module.css'
 
@@ -58,7 +58,8 @@ interface Props {
   coupon: Coupon | undefined
   storeName: string | undefined
   couponsTo: string
-  secondTo: string
+  /** 2차 가게 화면. 2차로 갈 다른 매장이 없으면(라이브) 비운다. */
+  secondTo?: string
   secondChosen: boolean
 }
 
@@ -91,18 +92,22 @@ export function Celebration({ open, onClose, myNo, otherNo, coupon, storeName, c
           <p className={s.fine}>이 매장은 지금 합석 쿠폰을 쉬고 있어요.</p>
         )}
 
-        <div className={s.actions}>
+        <div className={cx(s.actions, !secondTo && s.actionsOne)}>
           <ButtonLink to={couponsTo} icon={<TicketIcon />}>
             쿠폰 보기
           </ButtonLink>
-          <ButtonLink to={secondTo} variant="berry" icon={<Footprints />}>
-            {secondChosen ? '2차 가게 보기' : '2차 가게 고르기'}
-          </ButtonLink>
+          {secondTo && (
+            <ButtonLink to={secondTo} variant="berry" icon={<Footprints />}>
+              {secondChosen ? '2차 가게 보기' : '2차 가게 고르기'}
+            </ButtonLink>
+          )}
         </div>
-        <div className={s.markRow}>
-          <span className={s.fine}>2차 가게를 고르면 두 테이블 모두 웰컴 쿠폰을 받아요</span>
-          <Mark items={['D6', 'W8']} />
-        </div>
+        {secondTo && !secondChosen && (
+          <div className={s.markRow}>
+            <span className={s.fine}>2차 가게를 고르면 두 테이블 모두 웰컴 쿠폰을 받아요</span>
+            <Mark items={['D6', 'W8']} />
+          </div>
+        )}
         <Button variant="ghost" block onClick={onClose}>
           대화 계속하기
         </Button>

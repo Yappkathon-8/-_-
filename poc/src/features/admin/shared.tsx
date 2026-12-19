@@ -77,7 +77,6 @@ export function PageHead({ title, marks, sub, aside }: { title: string; marks?: 
     <header className={s.head}>
       <div className={s.headText}>
         <div className={s.titleRow}>
-          <Holly className={s.holly} />
           <h1 className={s.title}>{title}</h1>
           {marks && <Mark items={marks} />}
         </div>
@@ -211,9 +210,6 @@ export function Ring({ value, size = 96, stroke = 13, color = 'var(--berry)', ch
   const c = 2 * Math.PI * r
   const v = Math.max(0, Math.min(1, value))
   const mid = size / 2
-  // 채워진 호 위에만 바느질 땀을 놓는다 (마지막 간격을 둘레보다 길게 해서 반복되지 않게)
-  const stitches = Math.floor((c * v - 6) / 7)
-  const stitchDash = stitches >= 1 ? [...Array<string>(stitches - 1).fill('2.5 4.5'), `2.5 ${c}`].join(' ') : ''
   return (
     <div className={s.ring} style={{ width: size, height: size }}>
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden>
@@ -228,20 +224,6 @@ export function Ring({ value, size = 96, stroke = 13, color = 'var(--berry)', ch
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={`${c * v} ${c}`}
-            transform={`rotate(-90 ${mid} ${mid})`}
-          />
-        )}
-        {stitchDash && (
-          <circle
-            cx={mid}
-            cy={mid}
-            r={r}
-            fill="none"
-            stroke="rgba(255,255,255,.6)"
-            strokeWidth={1.8}
-            strokeLinecap="round"
-            strokeDasharray={stitchDash}
-            strokeDashoffset={-3}
             transform={`rotate(-90 ${mid} ${mid})`}
           />
         )}

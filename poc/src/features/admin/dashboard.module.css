@@ -18,21 +18,11 @@
   display: grid;
   align-content: start;
   gap: 6px;
-  padding: 22px 24px 42px;
-  margin-bottom: 14px;
-  border-radius: var(--r-l) var(--r-l) 20px 20px;
+  padding: calc(var(--card-pad) + 4px);
+  border-radius: var(--r-l);
   color: #fff;
-  background: radial-gradient(130% 150% at 12% 0%, #e5505f 0%, var(--berry) 52%, #bd2a3d 100%);
+  background: var(--berry);
   box-shadow: var(--shadow-2);
-}
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.16) 1.6px, transparent 2.2px);
-  background-size: 28px 28px;
-  pointer-events: none;
 }
 .heroLabel {
   position: relative;
@@ -60,7 +50,6 @@
   z-index: -1;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff, #fff 55%, #f3d9d2);
-  filter: url(#fuzz);
 }
 .heroHeart svg {
   width: 19px;
@@ -70,14 +59,15 @@
 .heroNum {
   position: relative;
   margin-top: 6px;
-  font-family: var(--font-display);
-  font-size: clamp(60px, 9cqi, 86px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: clamp(52px, 8cqi, 72px);
   line-height: 0.95;
   font-variant-numeric: tabular-nums;
 }
 .heroNum small {
-  font-family: var(--font-body);
-  font-size: 22px;
+  font-size: 20px;
+  letter-spacing: 0;
   font-weight: 800;
   margin-left: 6px;
 }
@@ -100,9 +90,8 @@
   font-size: 14px;
 }
 .heroTotal b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 20px;
+  font-weight: 800;
+  font-size: 18px;
   line-height: 1;
 }
 .heroFur {
@@ -136,13 +125,12 @@
   font-size: 14.5px;
 }
 .fValue {
-  font-family: var(--font-display);
-  font-size: 22px;
+  font-weight: 800;
+  font-size: 20px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .fValue small {
-  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 800;
   color: var(--ink-2);
@@ -177,7 +165,7 @@
   display: grid;
   gap: 6px;
   padding-top: 12px;
-  border-top: 1.5px dashed var(--line);
+  border-top: 1px solid var(--line);
   font-size: 13.5px;
   color: var(--ink-2);
 }
@@ -230,7 +218,7 @@
 .kpiNote {
   font-size: 13.5px;
   color: var(--ink-2);
-  border-top: 1.5px dashed var(--line);
+  border-top: 1px solid var(--line);
   padding-top: 10px;
 }
 .kpiBody {
@@ -246,8 +234,8 @@
   gap: 16px;
 }
 .ringPct {
-  font-family: var(--font-display);
-  font-size: 24px;
+  font-weight: 800;
+  font-size: 21px;
   font-variant-numeric: tabular-nums;
 }
 .ringText {
@@ -356,7 +344,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  border-top: 1.5px dashed var(--line);
+  border-top: 1px solid var(--line);
 }
 .feedItem:first-child {
   border-top: 0;
@@ -398,9 +386,8 @@
   gap: 2px;
 }
 .nowItem b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 30px;
+  font-weight: 800;
+  font-size: 28px;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }

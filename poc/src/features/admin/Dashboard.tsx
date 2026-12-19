@@ -2,8 +2,9 @@
 
 import { ArrowDownLeft, ArrowUpRight, Heart, Radio } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { IS_LIVE } from '../../app/mode'
 import { Mark } from '../../components/mark/Mark'
-import { Button, ButtonLink, cx, Empty, Fur, GenderBar, Mitten } from '../../components/ui'
+import { Button, ButtonLink, cx, Empty, GenderBar } from '../../components/ui'
 import { storeKpis, storeLive } from '../../domain/selectors'
 import { ago, hm, pct, useNow, won } from '../../lib/time'
 import { useDB } from '../../store/useDB'
@@ -20,6 +21,14 @@ export function Dashboard({ storeId }: { storeId: string }) {
   const k = useMemo(() => storeKpis(db, storeId), [db, storeId])
   const live = useMemo(() => storeLive(db, storeId), [db, storeId])
   const events = useMemo(() => db.events.filter((e) => e.storeId === storeId), [db.events, storeId])
+  const single = useDB((st) => Object.keys(st.db.stores).length <= 1)
+  const chats = useMemo(() => {
+    let rooms = 0
+    for (const r of Object.values(db.rooms)) if (r.storeId === storeId) rooms++
+    let spent = 0
+    for (const x of db.txs) if (x.storeId === storeId && x.reason === 'chat') spent -= x.delta
+    return { rooms, spent }
+  }, [db.rooms, db.txs, storeId])
   const [more, setMore] = useState(false)
   const now = useNow(20_000)
 
@@ -57,7 +66,6 @@ export function Dashboard({ storeId }: { storeId: string }) {
           <p className={d.heroTotal}>
             누적 <b className="num">{live.matchesTotal}</b>쌍
           </p>
-          <Fur height={26} className={d.heroFur} />
         </section>
 
         <Panel title="참여 흐름" sub="오늘 온 테이블이 트리 참여를 거쳐 합석까지 이어진 흐름이에요.">
@@ -103,6 +111,12 @@ export function Dashboard({ storeId }: { storeId: string }) {
           <div className={d.kpiHead}>
             <h3>2차 유입·유출</h3>
           </div>
+          {single ? (
+            <div className={d.kpiBody}>
+              <p className={d.net}>아직 제휴 매장이 없어요</p>
+              <p className={d.kpiNote}>근처 제휴 매장이 생기면 2차로 오간 팀이 여기에 보여요.</p>
+            </div>
+          ) : (
           <div className={d.kpiBody}>
             <div className={d.flowRow}>
               <span className={d.flowLabel}>
@@ -122,6 +136,7 @@ export function Dashboard({ storeId }: { storeId: string }) {
             </div>
             <p className={d.net}>{net > 0 ? `${net}팀 더 들어왔어요` : net < 0 ? `${-net}팀 더 나갔어요` : '들어온 팀과 나간 팀이 같아요'}</p>
           </div>
+          )}
           <p className={d.kpiNote}>근처 제휴 매장과 2차 손님을 주고받은 팀 수예요.</p>
         </article>
 
@@ -132,11 +147,6 @@ export function Dashboard({ storeId }: { storeId: string }) {
           </div>
           <div className={d.kpiBody}>
             <p className={s.big}>
-              <span className={d.coins} aria-hidden>
-                <i className={d.coin} />
-                <i className={d.coin} />
-                <i className={d.coin} />
-              </span>
               {k.creditOrders}
               <small>건</small>
             </p>
@@ -148,21 +158,39 @@ export function Dashboard({ storeId }: { storeId: string }) {
           <p className={d.kpiNote}>크레딧을 준 주문이에요. 채팅 크레딧이 모자란 소인원 테이블도 한 번 더 주문하게 돼요.</p>
         </article>
 
-        <article className={cx('patch', d.kpi)}>
-          <div className={d.kpiHead}>
-            <h3>신규 손님</h3>
-            <Mark items={['Y8']} />
-          </div>
-          <div className={d.kpiBody}>
-            <p className={s.big}>{pct(k.newGuestRate)}</p>
-            <div className={d.mittens} role="img" aria-label={`손님 10명 중 ${newOfTen}명이 처음 왔어요`}>
-              {Array.from({ length: 10 }, (_, i) => (
-                <Mitten key={i} color={i < newOfTen ? '#d63447' : '#f6d9cc'} />
-              ))}
+        {IS_LIVE ? (
+          // 라이브는 신규 손님 비율(시드 값)이 없어서 실제 기록인 채팅 수를 보여준다
+          <article className={cx('patch', d.kpi)}>
+            <div className={d.kpiHead}>
+              <h3>오늘 건 채팅</h3>
             </div>
-          </div>
-          <p className={d.kpiNote}>이벤트를 보고 우리 매장에 처음 온 손님 비율이에요.</p>
-        </article>
+            <div className={d.kpiBody}>
+              <p className={s.big}>
+                {chats.rooms}
+                <small>번</small>
+              </p>
+              <p className={d.money}>
+                <span>크레딧 {chats.spent}개를 썼어요</span>
+              </p>
+            </div>
+            <p className={d.kpiNote}>테이블끼리 채팅을 건 횟수예요. 채팅을 걸 때 쓴 크레딧도 함께 세요.</p>
+          </article>
+        ) : (
+          <article className={cx('patch', d.kpi)}>
+            <div className={d.kpiHead}>
+              <h3>신규 손님</h3>
+              <Mark items={['Y8']} />
+            </div>
+            <div className={d.kpiBody}>
+              <p className={s.big}>{pct(k.newGuestRate)}</p>
+              <Yarn value={k.newGuestRate} color="var(--berry)" label={`손님 10명 중 ${newOfTen}명이 처음 왔어요`} />
+              <p className={d.money}>
+                <span>손님 10명 중 {newOfTen}명이 처음 왔어요</span>
+              </p>
+            </div>
+            <p className={d.kpiNote}>이벤트를 보고 우리 매장에 처음 온 손님 비율이에요.</p>
+          </article>
+        )}
       </div>
 
       <div className={d.bottom}>

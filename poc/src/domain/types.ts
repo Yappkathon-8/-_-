@@ -81,8 +81,10 @@ export interface Store {
   category: string
   area: string
   address: string
-  /** 일러스트 지도 좌표 (viewBox 0 0 1000 700) */
+  /** 일러스트 지도 좌표 (viewBox 0 0 1000 700) — 데모의 그림 지도용 */
   map: { x: number; y: number }
+  /** 실제 지도 좌표 (매장 밖 지도 마커) */
+  geo: { lat: number; lng: number }
   hours: string
   /** 분위기 태그 — AI 2차 추천에 쓰인다 */
   mood: string[]
@@ -161,6 +163,10 @@ export interface Group {
   /** 예원: 오늘의 목표 (연애 목적이 아니어도 된다) */
   goal: string
   credits: number
+  /** 예원: 어필 모달 — 우리 테이블 사진 (URL 또는 data URL) */
+  photo?: string
+  /** 예원·시우: 어필 모달 — 인스타 같은 SNS 와 공개 범위 */
+  sns?: MetaField
 }
 
 export type NotePaper = 'kraft' | 'snow' | 'berry' | 'pine'
@@ -183,7 +189,8 @@ export interface TreeNote {
 
 export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'cancelled'
 
-/** 크레딧 채팅 신청 (결정 7: 수락제, 거절·무응답 환불) */
+/** 크레딧 채팅 신청 기록. 수정사항(사용자 결정): 거절 단계 없이 신청하면 바로 채팅방이 열리고, 크레딧은 환불하지 않는다.
+ *  지금은 status 'accepted' 로만 만들어진다 (pending 등은 예전 데이터 호환용). */
 export interface ChatRequest {
   id: string
   storeId: StoreId

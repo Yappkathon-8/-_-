@@ -14,6 +14,8 @@ export function notiLink(n: Notification, storeId: string): string {
     case 'note-tag':
       return `/s/${storeId}/tree${n.ref?.noteId ? `?note=${n.ref.noteId}` : ''}`
     case 'chat-request':
+      // 지금은 신청하면 바로 채팅방이 열린다
+      return n.ref?.roomId ? `/s/${storeId}/chat/${n.ref.roomId}` : `/s/${storeId}/chats`
     case 'chat-declined':
     case 'chat-expired':
     case 'chat-cancelled':

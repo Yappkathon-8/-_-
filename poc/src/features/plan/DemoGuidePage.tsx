@@ -79,7 +79,7 @@ export function DemoGuidePage() {
       title: `${storeName} 3번 테이블 QR 입장`,
       marks: ['D1', 'H1', 'H5'],
       window: 3,
-      doIt: '테이블 QR을 찍은 것처럼 입장해서 질문지에 답하고 아바타를 꾸며요. 시간이 없으면 빠른 입장을 누르세요.',
+      doIt: '테이블 QR을 찍은 것처럼 들어가서 등록하기를 한 번 눌러요. 바로 첫 쪽지를 쓰고, 어필하기에서 사진·인원·소개를 더할 수 있어요.',
       see: '트리에 3번 테이블 오너먼트가 걸리고 입장 크레딧이 들어와요.',
       actions: (
         <>
@@ -122,28 +122,28 @@ export function DemoGuidePage() {
       ),
     },
     {
-      title: '3D 매장에서 채팅 신청',
+      title: '3D 매장에서 채팅 걸기',
       marks: ['S8', 'S11', 'S2'],
       needsMe: true,
       window: 3,
-      doIt: '3D 매장에서 7번 테이블을 누르거나, 조이스틱으로 다가가 말을 걸어요. 채팅 신청하기를 누르면 크레딧이 빠져요.',
-      see: '7번 창이 진동하고 수락할지 묻는 알림이 떠요.',
+      doIt: '3D 매장에서 7번 테이블을 누르거나, 조이스틱으로 다가가 말을 걸어요. 채팅 걸기를 누르면 크레딧이 들어가고 바로 채팅방이 열려요.',
+      see: '7번 창이 진동하고 채팅 알림이 떠요. 크레딧은 돌려받지 않아요.',
       actions: (
         <>
           <ButtonLink to={`/s/${SID}/floor`} size="s">3D 매장 열기</ButtonLink>
-          <Button size="s" icon={<MessageCircle size={16} />} onClick={() => run(demoBotRequestsMe(), '봇 테이블이 채팅을 신청했어요')}>
-            혼자라면: 봇이 채팅 신청하기
+          <Button size="s" icon={<MessageCircle size={16} />} onClick={() => run(demoBotRequestsMe(), '봇 테이블이 채팅을 걸었어요')}>
+            혼자라면: 봇이 채팅 걸기
           </Button>
         </>
       ),
     },
     {
-      title: '수락하고 5분 채팅',
+      title: '5분 채팅',
       marks: ['H7', 'P7'],
       needsMe: true,
       window: 7,
-      doIt: '7번 창에서 수락해요. 시간이 빠듯하면 남은 시간을 15초로 줄여요.',
-      see: '두 테이블만 보는 채팅방이 열리고 시간이 줄어들어요. 거절하거나 답이 없으면 크레딧이 돌아가요.',
+      doIt: '7번 창에서 상단의 채팅 아이콘을 눌러 답장해요. 시간이 빠듯하면 남은 시간을 15초로 줄여요.',
+      see: '두 테이블만 보는 채팅방에서 남은 시간이 줄어들어요.',
       actions: (
         <>
           <ButtonLink to={`/s/${SID}/chats`} size="s">채팅 열기</ButtonLink>

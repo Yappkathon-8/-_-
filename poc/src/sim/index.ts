@@ -3,6 +3,7 @@
 // 2) 봇 테이블이 받은 채팅 신청에 수락/거절, 채팅방에서 첫마디·답장·합석하기
 // 3) 7~13초마다 주변 활동: 다른 매장 매칭, 봇 쪽지, 봇 입장/퇴장, 봇끼리 합석
 
+import { IS_LIVE } from '../app/mode'
 import { botOpener, botReply } from '../ai'
 import * as L from '../domain/logic'
 import { activeGroups } from '../domain/selectors'
@@ -154,8 +155,9 @@ function ambient() {
 
 let started = false
 
+/** 데모 전용. 라이브(얍식당)에는 봇이 없고, 채팅방 만료는 서버가 처리한다. */
 export function startSim() {
-  if (started) return
+  if (started || IS_LIVE) return
   started = true
   window.setInterval(() => {
     if (!isLeader()) return

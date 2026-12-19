@@ -1,12 +1,13 @@
-// 화면 조이스틱 — 펠트 받침에 털방울 손잡이. 터치·마우스 모두 포인터 이벤트로 받는다 (성빈 S11).
+// 화면 조이스틱 — 크랜베리 받침에 털방울 손잡이. 터치·마우스 모두 포인터 이벤트로 받는다 (성빈 S11).
 
 import { useRef, useState, type MutableRefObject, type PointerEvent } from 'react'
 import type { WalkInput } from './FloorScene'
 import s from './floor.module.css'
 
-const R = 40
+/** 손잡이가 움직일 수 있는 반지름(px) — floor.module.css 의 .stick 크기와 맞춘다 */
+const R = 34
 
-export function Joystick({ input }: { input: MutableRefObject<WalkInput> }) {
+export function Joystick({ input, onStart }: { input: MutableRefObject<WalkInput>; onStart?: () => void }) {
   const base = useRef<HTMLDivElement>(null)
   const active = useRef<number | null>(null)
   const [knob, setKnob] = useState({ x: 0, y: 0 })
@@ -38,10 +39,11 @@ export function Joystick({ input }: { input: MutableRefObject<WalkInput> }) {
       ref={base}
       className={s.stick}
       role="application"
-      aria-label="조이스틱 — 끌어서 내 아바타를 움직여요"
+      aria-label="조이스틱. 끌어서 내 아바타를 움직여요"
       onPointerDown={(e) => {
         active.current = e.pointerId
         e.currentTarget.setPointerCapture(e.pointerId)
+        onStart?.()
         move(e)
       }}
       onPointerMove={(e) => {

@@ -46,13 +46,18 @@ export function ButtonLink({ to, variant = 'snow', size = 'm', block, icon, chil
 export function Sheet({ open, onClose, title, children, light }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; light?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
+  // 부모가 다시 그려지며 onClose 가 바뀌어도 포커스를 다시 가져가지 않도록 최신 onClose 는 ref 로만 본다
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  }, [onClose])
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
     window.addEventListener('keydown', onKey)
     ref.current?.focus()
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  }, [open])
   if (!open) return null
   return (
     <div className={s.backdrop} onClick={onClose}>
@@ -216,7 +221,7 @@ export function Mitten({ className, color = '#d63447' }: { className?: string; c
       <ellipse cx="38.5" cy="26" rx="6" ry="9.5" transform="rotate(35 38.5 26)" fill={color} />
       <rect x="12" y="5" width="25" height="39" rx="12.5" fill={color} />
       <path d="M24.5 19.6c-1.7-2.5-5.3-1.5-5.3 1.3 0 2.3 5.3 5.3 5.3 5.3s5.3-3 5.3-5.3c0-2.8-3.6-3.8-5.3-1.3z" fill="#fff7f2" />
-      <rect x="9" y="39" width="31" height="12" rx="6" fill="#fff" style={{ filter: 'url(#fuzz) drop-shadow(0 2px 2px rgba(74,43,34,.2))' }} />
+      <rect x="9" y="39" width="31" height="12" rx="6" fill="#fff" style={{ filter: 'drop-shadow(0 2px 2px rgba(74,43,34,.2))' }} />
     </svg>
   )
 }

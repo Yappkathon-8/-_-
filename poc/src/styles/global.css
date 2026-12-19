@@ -37,7 +37,14 @@
 
   --r-s: 12px;
   --r-m: 18px;
-  --r-l: 26px;
+  --r-l: 22px;
+
+  /* 여백 규칙 — 모든 화면이 같은 값을 쓴다 (대현·성빈: 영역마다 패딩이 제각각) */
+  --page-x: 20px; /* 화면 좌우 여백 */
+  --page-y: 20px; /* 화면 위아래 여백 */
+  --section-gap: 28px; /* 섹션 사이 */
+  --card-pad: 16px; /* 카드 안쪽 */
+  --stack-gap: 12px; /* 카드·줄 사이 */
 
   --font-display: 'Bagel Fat One', 'Pretendard Variable', system-ui, sans-serif;
   --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
@@ -78,18 +85,25 @@ p {
   margin: 0;
 }
 
-h1,
-h2 {
+/* 큰 제목만 통통한 글꼴, 나머지 제목은 읽기 쉬운 본문 글꼴 (가독성 수정사항) */
+h1 {
   font-family: var(--font-display);
   font-weight: 400;
-  line-height: 1.15;
+  line-height: 1.2;
   letter-spacing: -0.005em;
 }
 
+h2,
 h3,
 h4 {
+  font-family: var(--font-body);
   font-weight: 800;
   line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 20px;
 }
 
 a {
@@ -185,7 +199,7 @@ textarea {
   height: 20px;
   padding: 0 5px;
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -193,27 +207,32 @@ textarea {
 .pom::before {
   content: '';
   position: absolute;
-  inset: -2px;
+  inset: -1px;
   z-index: -1;
   border-radius: 999px;
-  background: radial-gradient(circle at 35% 30%, var(--pom-hi), var(--pom) 58%, var(--pom-lo));
-  filter: url(#fuzz);
+  background: var(--pom);
+  box-shadow: 0 0 0 2px #fff;
 }
 
-/* 펠트 패치 — 흰 펠트에 안쪽 바느질선 */
+/* 카드 — 흰 면에 은은한 그림자. 안쪽 여백은 --card-pad (바느질 점선은 글자와 겹쳐서 뺐다) */
 .patch {
   position: relative;
   background: var(--surface);
   border-radius: var(--r-l);
   box-shadow: var(--shadow-1);
+  padding: var(--card-pad);
 }
-.patch::after {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 1.5px dashed var(--stitch);
-  border-radius: calc(var(--r-l) - 5px);
-  pointer-events: none;
+
+/* 화면 본문 — 모든 페이지가 이 여백으로 시작한다 */
+.page {
+  display: grid;
+  align-content: start;
+  gap: var(--section-gap);
+  padding: var(--page-y) var(--page-x) calc(var(--page-y) + 12px);
+}
+.section {
+  display: grid;
+  gap: var(--stack-gap);
 }
 
 /* 눈송이 물방울 무늬 바탕 */
@@ -226,10 +245,10 @@ textarea {
   background-position: 0 0, 13px 19px;
 }
 
-/* 바느질 구분선 */
+/* 구분선 */
 .seam {
   border: 0;
-  border-top: 1.5px dashed var(--stitch);
+  border-top: 1px solid var(--line);
   margin: 0;
 }
 

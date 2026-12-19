@@ -1,113 +1,171 @@
-.page { display: flex; flex-direction: column; gap: 22px; padding: 16px 16px 40px; }
+/* 홈 — 제출용 첫 화면. 여백은 전역 .page / .section / .patch 를 따른다. */
 
-/* ── hero ── */
+/* ── 서비스 소개 ── */
 .hero {
-  position: relative;
-  border-radius: var(--r-l);
-  padding: 28px 20px 24px;
-  text-align: center;
-  box-shadow: var(--shadow-2);
-  overflow: hidden;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding-top: 8px;
 }
-.kicker { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 6px; color: var(--pine); font-size: 18px; }
-.heroTitle {
-  position: relative;
-  margin: 0;
-  font-size: 26px;
-  line-height: 1.25;
+.logo {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--berry);
+  color: #fff;
+  box-shadow: var(--shadow-1);
+}
+.logo svg {
+  width: 28px;
+  height: 28px;
+}
+.brand {
+  font-size: 34px;
   color: var(--ink);
+}
+.pitch {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+/* ── 손님용·매장용 입구 ── */
+.entry {
+  display: grid;
+  gap: var(--stack-gap);
+}
+.entryHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.entryIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.entryIcon svg {
+  width: 22px;
+  height: 22px;
+}
+.guestIcon {
+  background: var(--berry-100);
+  color: var(--berry-600);
+}
+.ownerIcon {
+  background: var(--pine-100);
+  color: var(--pine-600);
+}
+.entryTitle {
+  font-size: 18px;
+}
+.entryText {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+/* ── 핵심 기능 ── */
+.h2 {
+  font-size: 20px;
+}
+.features {
+  display: grid;
+  gap: 4px;
+}
+.group {
+  padding-top: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-3);
+}
+.group + .list {
+  margin-bottom: 8px;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+}
+.item + .item {
+  border-top: 1px solid var(--line);
+}
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.icon svg {
+  width: 20px;
+  height: 20px;
+}
+.berry .icon {
+  background: var(--berry-100);
+  color: var(--berry-600);
+}
+.pine .icon {
+  background: var(--pine-100);
+  color: var(--pine-600);
+}
+.itemBody {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.itemTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.itemText {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+
+/* ── 아래 작은 링크 ── */
+.foot {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  word-break: keep-all;
+}
+.footLink {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-}
-.heroHat { width: 38px; height: 34px; flex: none; transform: rotate(-12deg) translateY(-4px); }
-.counter { position: relative; margin: 22px auto 0; width: fit-content; }
-.counterBall {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 4px;
-  min-width: 190px;
-  padding: 22px 30px 30px;
-  border-radius: 999px 999px 40px 40px;
-  background: radial-gradient(120% 90% at 30% 20%, #e8505f 0%, var(--berry) 55%, var(--berry-600) 100%);
-  color: #fff;
-  box-shadow: var(--shadow-2), inset 0 -6px 0 rgba(0, 0, 0, 0.08);
-}
-.counterNum { font-size: 64px; line-height: 1; letter-spacing: -0.02em; }
-.counterUnit { font-family: var(--font-display); font-size: 22px; }
-.counterFur { position: absolute; left: -10px; right: -10px; bottom: -12px; }
-.heroSub { margin: 24px 0 0; font-weight: 700; font-size: 17px; color: var(--ink); }
-
-/* ── back to my table ── */
-.back {
-  display: flex; align-items: center; gap: 12px;
-  padding: 14px 16px; min-height: 64px;
-  color: var(--ink); text-decoration: none;
-}
-.backIcon {
-  display: grid; place-items: center; width: 44px; height: 44px; flex: none;
-  border-radius: 50%; background: var(--pine-100); color: var(--pine);
-}
-.backText { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.backMeta { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 14px; }
-
-/* ── demo ── */
-.demo { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
-.demoHint { margin: 0; text-align: center; color: var(--ink-3); font-size: 16px; }
-
-/* ── sections ── */
-.section { display: flex; flex-direction: column; gap: 12px; }
-.head { display: flex; align-items: center; gap: 8px; }
-.h2 { margin: 0; font-size: 21px; color: var(--ink); }
-.lead { margin: -4px 0 0; color: var(--ink-2); font-size: 14px; }
-
-.stores { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.store {
-  display: flex; align-items: center; gap: 14px;
-  padding: 14px 14px 14px 12px;
-  background: var(--surface);
-  border-radius: var(--r-m);
-  box-shadow: var(--shadow-1);
-  color: var(--ink); text-decoration: none;
-  transition: transform 0.15s ease;
-}
-.store:active { transform: scale(0.98); }
-.storeBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.storeName { font-weight: 800; font-size: 16px; }
-.storeArea { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-3); font-size: 13px; }
-.storeNums { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink-2); }
-.storeNums > span { display: inline-flex; align-items: center; gap: 4px; }
-.matchNum { color: var(--berry); font-weight: 700; }
-.chev { color: var(--ink-3); flex: none; }
-
-/* ── steps ── */
-.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; position: relative; }
-.steps::before {
-  content: ''; position: absolute; left: 21px; top: 24px; bottom: 24px;
-  border-left: 3px dashed var(--stitch);
-}
-.step { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; }
-.stepNo {
-  position: relative; flex: none; width: 44px; height: 44px;
-  display: grid; place-items: center;
-  font-family: var(--font-display); font-size: 18px;
-}
-.stepBody { flex: 1; display: flex; flex-direction: column; gap: 3px; padding-top: 4px; }
-.stepBody strong { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink); }
-.stepBody span { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
-
-/* ── soon ── */
-.soon { display: flex; align-items: center; gap: 12px; padding: 14px 16px; opacity: 0.92; }
-.soonIcon {
-  display: grid; place-items: center; width: 40px; height: 40px; flex: none;
-  border-radius: 50%; background: var(--gold-100); color: var(--gold-600);
-}
-.soonTitle { margin: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--ink-2); }
-.soonText { margin: 2px 0 0; font-size: 17px; color: var(--ink); }
-.soon > div { flex: 1; }
-
-@media (prefers-reduced-motion: reduce) {
-  .store { transition: none; }
+  min-height: 44px;
+  padding: 0 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

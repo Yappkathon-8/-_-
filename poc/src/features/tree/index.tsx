@@ -1,7 +1,9 @@
-// 트리 화면 (/s/:storeId/tree) — 3D 트리가 주인공.
-// 오너먼트 = 테이블 어필(대현 H3·H4, 시우 W5), 쪽지 = 공개 쪽지(초안 D2, 성빈 S6), 별 = AI 산타(시우 W9).
+// 트리 화면 (/s/:storeId/tree) — 3D 트리가 주인공. 화면 위 HUD 는 최소로 (예원 문제2).
+// 오너먼트 = 테이블 하나 (시우: 누르면 바텀시트에서 소개 보고 바로 채팅, 이전/다음으로 계속 둘러보기).
+// 쪽지 = 공개 쪽지 (초안 D2, 성빈 S6), 별 = AI 산타 (시우 W9).
+// '?compose=1' 로 들어오면 (QR 등록 직후) 쪽지 쓰기 시트가 바로 열린다 (예원).
 
-import { Gift, List, MessageCircle, Snowflake, Sparkles, Users } from 'lucide-react'
+import { Heart, PenLine, Sparkles, StickyNote, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { Mark } from '../../components/mark/Mark'
@@ -10,7 +12,9 @@ import { activeGroups, notesOf, storeLive } from '../../domain/selectors'
 import type { Group } from '../../domain/types'
 import { useDB, useMe } from '../../store/useDB'
 import { NOTE_SLOTS, TreeStage, type StageNote, type StageOrnament } from '../../three/TreeStage'
-import { ComposeSheet, NoteListSheet, NoteSheet, OrnamentSheet, SantaSheet } from './TreeSheets'
+import { AppealSheet } from '../entry'
+import { TableSheet } from './TableSheet'
+import { ComposeSheet, NoteListSheet, NoteSheet, SantaSheet } from './TreeSheets'
 import s from './tree.module.css'
 
 export type TreeSel =
@@ -35,10 +39,16 @@ export function TreePage() {
 
 const seenKey = (id: string) => `tt-santa-seen:${id}`
 
+/** 어필 모달을 한 번이라도 채웠는지 (사진, 인원, 소개 중 하나라도) */
+function hasAppeal(g: Group) {
+  return !!g.photo || g.members.length > 0 || !!(g.intro ?? '').trim()
+}
+
 function Tree({ storeId, me }: { storeId: string; me: Group }) {
   const db = useDB((st) => st.db)
   const store = db.stores[storeId]
   const [sel, setSel] = useState<TreeSel | null>(null)
+  const [appealOpen, setAppealOpen] = useState(false)
   const [params, setParams] = useSearchParams()
   const [santaSeen, setSantaSeen] = useState(() => {
     try {
@@ -54,6 +64,16 @@ function Tree({ storeId, me }: { storeId: string; me: Group }) {
     if (noteParam) setSel({ kind: 'note', id: noteParam })
   }, [noteParam])
 
+  // 등록 직후 '?compose=1' → 쪽지 쓰기를 바로 열고 주소에서는 지운다
+  const composeParam = params.get('compose')
+  useEffect(() => {
+    if (!composeParam) return
+    setSel({ kind: 'compose' })
+    const next = new URLSearchParams(params)
+    next.delete('compose')
+    setParams(next, { replace: true })
+  }, [composeParam, params, setParams])
+
   const close = useCallback(() => {
     setSel(null)
     if (params.has('note')) {
@@ -62,6 +82,9 @@ function Tree({ storeId, me }: { storeId: string; me: Group }) {
       setParams(next, { replace: true })
     }
   }, [params, setParams])
+
+  const openAppeal = useCallback(() => setAppealOpen(true), [])
+  const closeAppeal = useCallback(() => setAppealOpen(false), [])
 
   const groups = useMemo(() => activeGroups(db, storeId), [db, storeId])
   const notes = useMemo(() => notesOf(db, storeId), [db, storeId])
@@ -100,8 +123,9 @@ function Tree({ storeId, me }: { storeId: string; me: Group }) {
       /* 저장 못 해도 괜찮다 */
     }
   }, [me.id])
-  const onOrnament = useCallback((id: string) => setSel({ kind: 'ornament', id }), [])
-  const onNote = useCallback((id: string) => setSel({ kind: 'note', id }), [])
+  const openTable = useCallback((id: string) => setSel({ kind: 'ornament', id }), [])
+  const openNote = useCallback((id: string) => setSel({ kind: 'note', id }), [])
+  const openCompose = useCallback((toTable?: number) => setSel({ kind: 'compose', toTable }), [])
   const onTree = useCallback(() => setSel({ kind: 'compose' }), [])
 
   if (!store) {
@@ -112,6 +136,9 @@ function Tree({ storeId, me }: { storeId: string; me: Group }) {
     )
   }
 
+  const others = groups.length - 1
+  const appealed = hasAppeal(me)
+
   return (
     <div className={s.page}>
       <div className={s.stage}>
@@ -121,90 +148,82 @@ function Tree({ storeId, me }: { storeId: string; me: Group }) {
           slots={slots}
           mood="day"
           starHint={!santaSeen}
-          hintStar={santaSeen ? undefined : '별을 눌러봐요'}
-          hintTree={notes.length === 0 ? '여기 쪽지를 걸어요' : undefined}
-          paused={sel !== null}
-          onOrnament={onOrnament}
-          onNote={onNote}
+          hintStar={santaSeen ? undefined : 'AI 산타 추천'}
+          paused={sel !== null || appealOpen}
+          onOrnament={openTable}
+          onNote={openNote}
           onTree={onTree}
           onStar={openSanta}
         />
 
-        {/* 위: 이 매장 실시간 숫자 */}
+        {/* 위: 한 줄 숫자 + 쪽지 모아보기 */}
         <div className={s.hudTop}>
-          <div className={s.live}>
-            <span className={s.chip}>
-              <Users size={15} aria-hidden />
-              솔로 <b className="num">{live.soloGroups}</b>팀 참여 중
-            </span>
-            <span className={`${s.chip} ${s.chipBerry}`}>
-              <Gift size={15} aria-hidden />
-              오늘 <b className="num">{live.matchesToday}</b>쌍 매칭
-            </span>
-            <Mark items={['W4', 'D1']} />
+          <div className={s.topRow}>
+            <div className={s.stats}>
+              <span className={s.stat}>
+                <Users size={16} aria-hidden />
+                솔로 <b className="num">{live.soloGroups}</b>팀<span className="sr-only"> 참여 중</span>
+              </span>
+              <span className={s.statLine} aria-hidden />
+              <span className={s.stat}>
+                <Heart size={16} aria-hidden />
+                오늘 <b className="num">{live.matchesToday}</b>쌍<span className="sr-only"> 매칭</span>
+              </span>
+              <Mark items={['W4', 'D1', 'S5', 'H9', 'Y1', 'Y3']} />
+            </div>
+            <button className={s.notesBtn} onClick={() => setSel({ kind: 'notes' })} aria-label={`쪽지 모아보기, ${notes.length}장`}>
+              <StickyNote size={18} aria-hidden />
+              쪽지 <b className="num">{notes.length}</b>
+            </button>
           </div>
-          <p className={`${s.title} display`}>
-            {store.name} 트리 <Mark items={['S5', 'H9', 'Y1', 'Y3']} />
-          </p>
+          {!appealed && (
+            <button className={s.appealChip} onClick={openAppeal}>
+              <Sparkles size={16} aria-hidden />
+              우리 테이블 어필하기
+            </button>
+          )}
         </div>
 
-        <Mark items={['H3', 'H4', 'W5']} float style={{ top: 92, right: 12 }} />
+        <Mark items={['H3', 'H4', 'W5']} float style={{ top: 120, right: 12 }} />
 
-        {/* 아래: 힌트 + 쪽지 버튼 */}
+        {/* 아래: 힌트 한 줄 + 쪽지 쓰기 */}
         <div className={s.hudBottom}>
-          <ul className={`${s.hints} hand`}>
-            <li>
-              <Snowflake size={14} aria-hidden /> 트리를 누르면 쪽지를 걸 수 있어요
-            </li>
-            <li>
-              <Sparkles size={14} aria-hidden /> 꼭대기 별을 누르면 AI 산타가 추천해줘요
-            </li>
-            <li>
-              <Gift size={14} aria-hidden /> 오너먼트를 누르면 그 테이블 어필이 보여요
-            </li>
-          </ul>
-          <div className={s.actions}>
-            <Button variant="snow" size="m" icon={<List size={18} />} onClick={() => setSel({ kind: 'notes' })}>
-              쪽지 모아보기 <span className="num">{notes.length}</span>
-            </Button>
-            <Button variant="berry" size="l" icon={<MessageCircle size={20} />} onClick={() => setSel({ kind: 'compose' })}>
-              쪽지 걸기
+          <p className={s.hint}>
+            {others > 0 ? '오너먼트를 누르면 그 테이블 소개가 보여요' : '다른 테이블이 들어오면 오너먼트가 걸려요'}
+          </p>
+          <div className={s.fabRow}>
+            <Button variant="berry" size="l" className={s.fab} icon={<PenLine size={20} />} onClick={() => openCompose()}>
+              쪽지 쓰기
             </Button>
             <Mark items={['S6', 'D2']} />
           </div>
         </div>
       </div>
 
-      <OrnamentSheet
+      <TableSheet
         open={sel?.kind === 'ornament'}
         groupId={sel?.kind === 'ornament' ? sel.id : undefined}
+        groups={groups}
         me={me}
         storeId={storeId}
         onClose={close}
-        onCompose={(toTable) => setSel({ kind: 'compose', toTable })}
+        onNavigate={openTable}
+        onCompose={openCompose}
+        onAppeal={openAppeal}
       />
-      <NoteSheet open={sel?.kind === 'note'} noteId={sel?.kind === 'note' ? sel.id : undefined} me={me} onClose={close} />
+      <NoteSheet open={sel?.kind === 'note'} noteId={sel?.kind === 'note' ? sel.id : undefined} me={me} onClose={close} onOpenTable={openTable} />
       <ComposeSheet
         open={sel?.kind === 'compose'}
         initialTo={sel?.kind === 'compose' ? sel.toTable : undefined}
         me={me}
         groups={groups}
         onClose={close}
+        onAppeal={openAppeal}
       />
-      <SantaSheet
-        open={sel?.kind === 'santa'}
-        me={me}
-        storeId={storeId}
-        onClose={close}
-        onCompose={(toTable) => setSel({ kind: 'compose', toTable })}
-      />
-      <NoteListSheet
-        open={sel?.kind === 'notes'}
-        notes={notes}
-        onClose={close}
-        onOpen={(id) => setSel({ kind: 'note', id })}
-        onCompose={() => setSel({ kind: 'compose' })}
-      />
+      <SantaSheet open={sel?.kind === 'santa'} me={me} storeId={storeId} onClose={close} onOpenTable={openTable} onAppeal={openAppeal} />
+      <NoteListSheet open={sel?.kind === 'notes'} notes={notes} me={me} onClose={close} onOpen={openNote} onCompose={() => openCompose()} />
+      {/* 다른 시트 위에 겹쳐 열리도록 마지막에 둔다 */}
+      <AppealSheet open={appealOpen} onClose={closeAppeal} />
     </div>
   )
 }

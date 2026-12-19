@@ -1,7 +1,7 @@
 // 실시간 참여 관리 (시우 W14: 참여 테이블·솔로 그룹 수·당일/누적 매칭, 성빈 S3·S4)
 // + 트리 쪽지 숨김 (PoC 보완 P5). 익명 쪽지는 관리자에게도 작성 테이블을 드러내지 않는다(결정 8).
 
-import { Coins, Eye, EyeOff, Flag, Hourglass, Heart, MessageCircle } from 'lucide-react'
+import { Coins, Eye, EyeOff, Flag, Heart, MessageCircle } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Mark } from '../../components/mark/Mark'
@@ -18,27 +18,18 @@ import { EventStatus, PageHead, Panel } from './shared'
 
 interface TableInfo {
   group: Group
-  pendingIn: number
-  pendingOut: number
   rooms: { id: string; other: number; endsAt: number }[]
   matches: number
 }
 
-/** 참여 중인 테이블마다 채팅 신청·열린 채팅·매칭 상태를 모은다. */
+/** 참여 중인 테이블마다 열린 채팅·매칭 상태를 모은다. (채팅은 걸면 바로 열려서 대기 중인 신청이 없다) */
 function tableInfo(db: DB, storeId: string): Map<number, TableInfo> {
   const byNo = new Map<number, TableInfo>()
   const byId = new Map<string, TableInfo>()
   for (const g of activeGroups(db, storeId)) {
-    const x: TableInfo = { group: g, pendingIn: 0, pendingOut: 0, rooms: [], matches: 0 }
+    const x: TableInfo = { group: g, rooms: [], matches: 0 }
     byNo.set(g.tableNo, x)
     byId.set(g.id, x)
-  }
-  for (const r of Object.values(db.requests)) {
-    if (r.storeId !== storeId || r.status !== 'pending') continue
-    const from = byId.get(r.from)
-    if (from) from.pendingOut++
-    const to = byId.get(r.to)
-    if (to) to.pendingIn++
   }
   for (const room of Object.values(db.rooms)) {
     if (room.storeId !== storeId || room.status !== 'open') continue
@@ -66,9 +57,10 @@ export function Live({ storeId }: { storeId: string }) {
   const store = db.stores[storeId]
   const live = useMemo(() => storeLive(db, storeId), [db, storeId])
   const info = useMemo(() => tableInfo(db, storeId), [db, storeId])
-  const pending = useMemo(
-    () => Object.values(db.requests).filter((r) => r.storeId === storeId && r.status === 'pending').length,
-    [db.requests, storeId],
+  const chatsToday = useMemo(() => Object.values(db.rooms).filter((r) => r.storeId === storeId).length, [db.rooms, storeId])
+  const unknown = useMemo(
+    () => Object.values(db.groups).filter((g) => g.active && g.storeId === storeId && g.members.length === 0).length,
+    [db.groups, storeId],
   )
   const now = useNow(20_000)
   const tables = useMemo(() => [...store.tables].sort((a, b) => a.no - b.no), [store.tables])
@@ -100,6 +92,7 @@ export function Live({ storeId }: { storeId: string }) {
             <small>명</small>
           </p>
           <GenderBar male={live.male} female={live.female} />
+          {unknown > 0 && <p className={s.hint}>인원 미정 {unknown}테이블은 빼고 셌어요</p>}
         </div>
         <div className={l.counter}>
           <p className={l.counterLabel}>
@@ -117,13 +110,13 @@ export function Live({ storeId }: { storeId: string }) {
             {live.openChats}
             <small>개 채팅 중</small>
           </p>
-          <p className={s.hint}>답을 기다리는 신청 {pending}건</p>
+          <p className={s.hint}>오늘 건 채팅 {chatsToday}번</p>
         </div>
       </section>
 
       <Panel
         title="테이블 현황"
-        sub="참여 중인 테이블은 인원과 성별, 크레딧, 입장 시각, 대화 상태를 보여줘요."
+        sub="참여 중인 테이블은 사진과 인원, 크레딧, 입장 시각, 대화 상태를 보여줘요."
         actions={
           <div className={l.legend} aria-label="범례">
             <span>
@@ -183,19 +176,17 @@ function TableCard({ spot, info, storeId, now }: { spot: TableSpot; info?: Table
         </span>
       </div>
       <div className={l.members}>
-        <span className={l.poms} aria-hidden>
-          {g.members.map((m) => (
-            <i
-              key={m.id}
-              title={`${m.nickname} (${m.gender})`}
-              style={{ background: m.outfit.topColor, boxShadow: `0 0 0 2.5px ${m.gender === '남' ? 'var(--sky)' : 'var(--blush)'}` }}
-            />
-          ))}
-        </span>
-        <span className={l.people}>
-          <b>{g.members.length}명</b>
-          남 {male}, 여 {female}
-        </span>
+        {g.photo && <img className={l.photo} src={g.photo} alt={`${spot.no}번 테이블 사진`} loading="lazy" />}
+        {g.members.length > 0 ? (
+          <span className={l.people}>
+            <b>{g.members.length}명</b>
+            남 {male}, 여 {female}
+          </span>
+        ) : (
+          <span className={l.people}>
+            <b>인원 미정</b>
+          </span>
+        )}
       </div>
       <dl className={l.facts}>
         <div>
@@ -212,7 +203,7 @@ function TableCard({ spot, info, storeId, now }: { spot: TableSpot; info?: Table
           </dd>
         </div>
       </dl>
-      {(info.rooms.length > 0 || info.pendingIn > 0 || info.pendingOut > 0 || info.matches > 0) && (
+      {(info.rooms.length > 0 || info.matches > 0) && (
         <div className={l.states}>
           {info.rooms.map((r) => (
             <span key={r.id} className={cx(l.state, l.stateChat)}>
@@ -220,18 +211,6 @@ function TableCard({ spot, info, storeId, now }: { spot: TableSpot; info?: Table
               {r.other}번과 채팅 <Countdown until={r.endsAt} />
             </span>
           ))}
-          {info.pendingIn > 0 && (
-            <span className={cx(l.state, l.statePending)}>
-              <Hourglass aria-hidden />
-              받은 신청 {info.pendingIn}건
-            </span>
-          )}
-          {info.pendingOut > 0 && (
-            <span className={cx(l.state, l.statePending)}>
-              <Hourglass aria-hidden />
-              보낸 신청 {info.pendingOut}건
-            </span>
-          )}
           {info.matches > 0 && (
             <span className={cx(l.state, l.stateMatch)}>
               <Heart aria-hidden />

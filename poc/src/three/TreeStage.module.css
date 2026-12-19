@@ -1,6 +1,6 @@
-/* 트리 위에 뜨는 DOM 라벨 (drei <Html>) — 펠트 번호표와 손글씨 말풍선 */
+/* 트리 위에 뜨는 DOM 라벨 (drei <Html>) — 테이블 번호표와 안내 말풍선 */
 
-/* 테이블 번호표: 버터 캔디색 펠트 조각 + 바느질선 */
+/* 테이블 번호표: 버터 캔디색 알약 */
 .tag {
   position: relative;
   display: inline-flex;
@@ -26,16 +26,14 @@
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
-.tag::after {
+/* 누르는 자리를 44px 가까이 넓힌다 (보이지 않음) */
+.tag::before {
   content: '';
   position: absolute;
-  inset: 2.5px;
-  border: 1.2px dashed rgba(74, 43, 34, 0.32);
-  border-radius: 999px;
-  pointer-events: none;
+  inset: -9px -6px;
 }
 .tag small {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
 }
 .tag:hover {
@@ -63,16 +61,13 @@ span.tag {
     0 2px 0 var(--berry-600),
     0 6px 14px -6px rgba(176, 37, 56, 0.7);
 }
-.tagMine::after {
-  border-color: rgba(255, 255, 255, 0.55);
-}
 .tagUs {
   margin-right: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
-/* 손글씨 말풍선 (처음 한 번만 안내) */
+/* 안내 말풍선 (처음 한 번만) */
 .bubble {
   position: relative;
   display: inline-block;
@@ -80,7 +75,7 @@ span.tag {
   border-radius: 16px;
   background: var(--surface, #fff);
   color: var(--cocoa-ink);
-  font: 700 17px/1.2 var(--font-hand);
+  font: 700 14px/1.2 var(--font-body);
   white-space: nowrap;
   pointer-events: none;
   box-shadow: 0 10px 22px -12px rgba(74, 43, 34, 0.6);

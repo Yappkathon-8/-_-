@@ -1,5 +1,7 @@
 // 3D 매장 — 꿀색 마루 미니어처 디오라마. 솔로 테이블(성빈 S2)·솔로 테이블 수(S3)·오늘 매칭(S4),
-// 테이블을 누르면 크레딧 채팅 신청(S8 조정), 조이스틱으로 걸어가 말 걸기(S11 조정), 상대 진동·푸시(S12).
+// 테이블을 누르면 크레딧 채팅 걸기(S8 조정), 조이스틱으로 걸어가 말 걸기(S11 조정), 상대 진동·푸시(S12).
+// 수정사항(대현·성빈): 모바일에서 3D 화면이 작게 나오던 문제 — 헤더와 하단 탭 사이를 꽉 채우고,
+// 통계는 화면 위에 작은 칩으로 띄운다.
 
 import { Canvas } from '@react-three/fiber'
 import { Heart, Sparkles, Users } from 'lucide-react'
@@ -8,9 +10,11 @@ import { useParams } from 'react-router-dom'
 import { Mark } from '../../components/mark/Mark'
 import { activeGroups, storeLive } from '../../domain/selectors'
 import { useDB, useMe } from '../../store/useDB'
-import { FloorScene, type WalkInput } from './FloorScene'
+import { DEFAULT_OUTFIT } from '../../three/Avatar3D'
+import { FloorScene, type WalkerLook, type WalkInput } from './FloorScene'
 import { GroupSheet } from './GroupSheet'
 import { Joystick } from './Joystick'
+import { FOV } from './layout'
 import s from './floor.module.css'
 
 const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'])
@@ -27,15 +31,23 @@ export function FloorPage() {
       Object.values(db.matches)
         .filter((m) => m.storeId === storeId)
         .sort((a, b) => b.at - a.at)
-        .slice(0, 4)
+        .slice(0, 2)
         .map((m) => ({ id: m.id, a: db.groups[m.a]?.tableNo, b: db.groups[m.b]?.tableNo })),
     [db, storeId],
   )
+  // 조이스틱으로 걷는 사람 = 우리 일행 첫 번째. 일행 정보가 없으면 기본 착장으로 걷고 테이블에는 아무도 앉지 않는다.
+  const first = me?.members?.[0]
+  const walker = useMemo<WalkerLook | undefined>(
+    () => (me ? (first ? { memberId: first.id, outfit: first.outfit } : { outfit: DEFAULT_OUTFIT }) : undefined),
+    [me, first],
+  )
   const [picked, setPicked] = useState<string | null>(null)
+  const [walked, setWalked] = useState(false)
   const input = useRef<WalkInput>({ x: 0, y: 0 })
   const keys = useRef<Set<string>>(new Set())
   const onPick = useCallback((id: string) => setPicked(id), [])
   const close = useCallback(() => setPicked(null), [])
+  const onWalk = useCallback(() => setWalked(true), [])
 
   useEffect(() => {
     const typing = (e: KeyboardEvent) => {
@@ -46,6 +58,7 @@ export function FloorPage() {
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key
       if (!MOVE_KEYS.has(k) || typing(e) || picked) return
       keys.current.add(k)
+      setWalked(true)
       if (k.startsWith('Arrow')) e.preventDefault()
     }
     const up = (e: KeyboardEvent) => {
@@ -67,29 +80,37 @@ export function FloorPage() {
 
   return (
     <div className={s.page}>
+      <div className={s.stage}>
+        <Canvas dpr={[1, 2]} shadows camera={{ fov: FOV, near: 0.1, far: 160, position: [14, 12, 8] }} gl={{ antialias: true }}>
+          <color attach="background" args={['#fff7f2']} />
+          <fog attach="fog" args={['#fff7f2', 36, 90]} />
+          <Suspense fallback={null}>
+            <FloorScene store={store} groups={groups} meId={me?.id} walker={walker} input={input} keys={keys} onPick={onPick} />
+          </Suspense>
+        </Canvas>
+      </div>
+
       <div className={s.hud}>
-        <div className={s.hudStats}>
-          <div className={s.stat}>
-            <span className={s.statIcon} aria-hidden>
-              <Users size={16} strokeWidth={2.4} />
-            </span>
-            <span>
-              솔로 테이블 <b className="num">{live.soloGroups}</b>개
-            </span>
-            <Mark items={['S2', 'S3']} />
-          </div>
-          <div className={`${s.stat} ${s.statBerry}`}>
-            <span className={s.statIcon} aria-hidden>
-              <Sparkles size={16} strokeWidth={2.4} />
-            </span>
-            <span>
-              오늘 매칭 <b className="num">{live.matchesToday}</b>팟
-            </span>
-            <Mark items={['S4']} />
-          </div>
+        <div className={s.stat}>
+          <span className={s.statIcon} aria-hidden>
+            <Users size={15} strokeWidth={2.4} />
+          </span>
+          <span>
+            솔로 테이블 <b className="num">{live.soloGroups}</b>
+          </span>
+          <Mark items={['S2', 'S3']} />
+        </div>
+        <div className={`${s.stat} ${s.statBerry}`}>
+          <span className={s.statIcon} aria-hidden>
+            <Sparkles size={15} strokeWidth={2.4} />
+          </span>
+          <span>
+            오늘 매칭 <b className="num">{live.matchesToday}</b>
+          </span>
+          <Mark items={['S4']} />
         </div>
         {matches.length > 0 && (
-          <ul className={s.matches} aria-label="오늘 이 매장에서 합석한 테이블">
+          <ul className={s.matches} aria-label="최근 이 매장에서 합석한 테이블">
             {matches.map((m) => (
               <li key={m.id} className={s.match}>
                 {m.a ?? '?'}번 <Heart size={12} fill="currentColor" aria-hidden /> <span className={s.sr}>와</span> {m.b ?? '?'}번
@@ -98,38 +119,23 @@ export function FloorPage() {
           </ul>
         )}
       </div>
+      <Mark items={['S2', 'S8', 'S9']} float style={{ top: 60, right: 12 }} />
 
-      <div className={s.stage}>
-        <Canvas dpr={[1, 2]} shadows camera={{ fov: 36, near: 0.1, far: 80, position: [12, 10, 6] }} gl={{ antialias: true }}>
-          <color attach="background" args={['#fff7f2']} />
-          <fog attach="fog" args={['#fff7f2', 26, 46]} />
-          <Suspense fallback={null}>
-            <FloorScene
-              store={store}
-              groups={groups}
-              meId={me?.id}
-              myOutfit={me?.members[0]?.outfit}
-              input={input}
-              keys={keys}
-              onPick={onPick}
-            />
-          </Suspense>
-        </Canvas>
-        <Mark items={['S2', 'S8', 'S9']} float style={{ top: 12, right: 12 }} />
-
-        {me && (
-          <div className={s.controls}>
-            <Joystick input={input} />
-            <div className={`hand ${s.howto}`}>
-              <span>
+      {me && (
+        <div className={s.controls}>
+          <Joystick input={input} onStart={onWalk} />
+          {!walked && (
+            <div className={s.howto}>
+              <strong>
                 끌어서 걸어가요 <Mark items={['S11']} />
+              </strong>
+              <span>
+                테이블 가까이 가면 ‘말 걸기’가 떠요. 테이블을 눌러도 돼요. <Mark items={['S12']} />
               </span>
-              <span>테이블에 다가가 말을 걸면 상대 핸드폰이 진동하고 푸시가 가요</span>
-              <Mark items={['S12']} />
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       <GroupSheet db={db} store={store} me={me} groupId={picked} onClose={close} />
     </div>

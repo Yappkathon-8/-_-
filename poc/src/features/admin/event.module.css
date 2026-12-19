@@ -24,7 +24,7 @@
   }
 }
 .statusOn {
-  background: radial-gradient(120% 140% at 0% 0%, #fff6d9 0%, var(--gold-100) 45%, var(--pine-100) 100%);
+  background: var(--pine-100);
 }
 .statusOff {
   background: var(--wool);
@@ -37,9 +37,9 @@
   filter: grayscale(0.55) opacity(0.75);
 }
 .statusTitle {
-  font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 1.15;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
 }
 .statusText {
   margin-top: 4px;
@@ -48,18 +48,6 @@
 }
 .statusAction {
   justify-self: start;
-}
-
-.w0 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-family: var(--font-hand);
-  font-size: 21px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--berry-600);
 }
 
 .nameRow {
@@ -142,8 +130,8 @@
   height: 62px;
 }
 .themeLabel {
-  font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 16px;
+  font-weight: 800;
   line-height: 1.1;
   align-self: end;
 }
@@ -216,25 +204,14 @@
   content: '';
   position: absolute;
   inset: 5px;
-  border: 1.5px dashed var(--stitch);
+  border: 1px solid var(--line);
   border-radius: 17px;
   pointer-events: none;
 }
-.qrCard::before {
-  /* 위쪽 크랜베리 띠 */
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 7px;
-  background: repeating-linear-gradient(90deg, var(--berry) 0 12px, var(--pine) 12px 24px);
-}
 .qrStore {
-  margin-top: 4px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
 }
 .qrNo {
   display: flex;
@@ -244,9 +221,8 @@
   font-weight: 800;
 }
 .qrNo span {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 34px;
+  font-weight: 800;
+  font-size: 30px;
   line-height: 1;
   color: var(--berry);
 }
@@ -271,10 +247,9 @@
   font-weight: 700;
 }
 .qrCaption {
-  font-family: var(--font-hand);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--ink-2);
 }
 .qrFoot {
@@ -340,8 +315,7 @@
   color: #7a5246;
 }
 .printHead b {
-  font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 800;
   font-size: 18pt;
   color: #4a2b22;
 }
@@ -381,4 +355,168 @@
 .printCard .qrCaption {
   font-size: 12pt;
   color: #4a2b22;
+}
+
+/* ───────── 매장 정보 ───────── */
+.infoForm {
+  display: grid;
+  gap: var(--card-pad);
+}
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--stack-gap) var(--card-pad);
+}
+.infoWide {
+  grid-column: 1 / -1;
+}
+@container (max-width: 560px) {
+  .infoGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.geo {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: var(--card-pad);
+  border: 0;
+  border-radius: var(--r-s);
+  background: var(--wool);
+}
+.geoLegend {
+  float: left;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+.geoLegend + * {
+  clear: both;
+}
+.geoRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--stack-gap);
+}
+@container (max-width: 640px) {
+  .geoRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .mapLink,
+  .mapOff {
+    grid-column: 1 / -1;
+  }
+}
+.coord {
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.coord::-webkit-outer-spin-button,
+.coord::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.coord[aria-invalid='true'] {
+  border-color: var(--berry);
+}
+.mapLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--pine-600);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1.5px var(--pine-100);
+}
+.mapLink:hover {
+  background: var(--pine-100);
+}
+.mapLink svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.mapOff {
+  align-self: center;
+  font-size: 13px;
+  color: var(--ink-2);
+  max-width: 24ch;
+}
+.infoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.countRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--stack-gap) 20px;
+}
+.countText {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 260px;
+}
+.countLabel {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* ───────── 테스트 데이터 지우기 (라이브 전용, 위험 구역) ───────── */
+.danger.danger {
+  box-shadow:
+    inset 0 0 0 2px var(--berry-100),
+    var(--shadow-1);
+}
+.danger h2 {
+  color: var(--berry-600);
+}
+.resetGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--stack-gap);
+}
+@container (max-width: 560px) {
+  .resetGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.resetBox {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: var(--card-pad);
+  border-radius: var(--r-s);
+  background: #fff5f5;
+}
+.resetKeep {
+  background: var(--pine-100);
+}
+.resetHead {
+  font-size: 15px;
+  font-weight: 800;
+}
+.resetList {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.resetList b {
+  margin-left: 4px;
+  color: var(--ink);
+  font-weight: 800;
 }

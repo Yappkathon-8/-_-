@@ -3,6 +3,7 @@
 // 반환값에는 draft 객체를 넣지 않는다(produce 가 끝나면 무효화된다). 문자열·숫자·복사본만 돌려준다.
 
 import { newCouponCode, newId, normalizeCode } from './ids'
+import { makeTables, MAX_TABLES } from './layout'
 import { MESSAGE_MAX, NOTE_MAX, POLICY_LIMITS } from './policy'
 import type {
   ActivityKind,
@@ -21,6 +22,7 @@ import type {
   OrderLine,
   Policy,
   Result,
+  Store,
   StoreEvent,
   StoreId,
 } from './types'
@@ -89,7 +91,7 @@ export type GroupProfile = Pick<
   'members' | 'ornament' | 'answers' | 'interests' | 'mood' | 'intro' | 'budget' | 'goal'
 >
 
-/** 테이블 QR 로 들어와 그룹 등록 (초안 QR 진입 + 대현 어필 + 시우 어필 + 성빈 아바타) */
+/** 테이블 QR 로 들어와 그룹 등록. 예원 수정사항: 원탭 등록이라 인원(members)은 비어 있을 수 있고, 어필 모달에서 채운다. */
 export function joinTable(
   d: DB,
   args: { storeId: StoreId; tableNo: number; profile: GroupProfile; isBot?: boolean; id?: string },
@@ -101,7 +103,6 @@ export function joinTable(
   if (!store.event.active) return fail('no-event', '지금은 이 매장의 트리 이벤트가 열려 있지 않아요.')
   if (activeGroupAt(d, args.storeId, args.tableNo))
     return fail('occupied', `${t(args.tableNo)}은 이미 참여 중이에요.`)
-  if (args.profile.members.length === 0) return fail('no-members', '인원을 1명 이상 입력해주세요.')
   const id = args.id ?? newId('g')
   d.groups[id] = {
     id,
@@ -118,26 +119,23 @@ export function joinTable(
   return ok(id)
 }
 
-export function updateGroup(d: DB, groupId: GroupId, patch: Partial<GroupProfile>): Result {
+/** 프로필 수정. photo·sns 를 지우려면 빈 문자열/값을 보낸다 (JSON 으로 오가서 undefined 는 전해지지 않는다). */
+export type GroupPatch = Partial<GroupProfile & Pick<Group, 'photo' | 'sns'>>
+
+export function updateGroup(d: DB, groupId: GroupId, patch: GroupPatch): Result {
   const g = d.groups[groupId]
   if (!g) return fail('no-group', '테이블 정보를 찾을 수 없어요.')
   Object.assign(g, patch)
   return ok(undefined)
 }
 
-/** 퇴장. 대기 중인 신청은 취소·환불하고 열린 채팅은 닫는다. */
+/** 퇴장. 남은 신청은 취소하고(환불 없음) 열린 채팅은 닫는다. */
 export function leaveTable(d: DB, groupId: GroupId, now: number): Result {
   const g = d.groups[groupId]
   if (!g || !g.active) return fail('no-group', '이미 퇴장한 테이블이에요.')
   g.active = false
   for (const r of Object.values(d.requests)) {
-    if (r.status === 'pending' && (r.from === groupId || r.to === groupId)) {
-      r.status = 'cancelled'
-      if (!r.refunded) {
-        addTx(d, r.from, r.cost, 'refund', now, '상대 테이블 퇴장으로 환불')
-        r.refunded = true
-      }
-    }
+    if (r.status === 'pending' && (r.from === groupId || r.to === groupId)) r.status = 'cancelled'
   }
   for (const room of Object.values(d.rooms)) {
     if (room.status === 'open' && (room.a === groupId || room.b === groupId)) {
@@ -216,6 +214,11 @@ export function reportNote(d: DB, noteId: string): Result {
 
 // ───────────────────────── 크레딧 채팅 (결정 3·4·7) ─────────────────────────
 
+/**
+ * 채팅 신청 (대현 1회성 채팅 + 수정사항: 거절 없음·환불 없음).
+ * 신청하면 크레딧이 들어가고 바로 두 테이블만 보는 채팅방이 열린다. 상대 폰에는 진동·알림이 간다.
+ * 돌려주는 값은 채팅방 id.
+ */
 export function requestChat(d: DB, args: { from: GroupId; to: GroupId }, now: number): Result<string> {
   const a = d.groups[args.from]
   const b = d.groups[args.to]
@@ -223,102 +226,21 @@ export function requestChat(d: DB, args: { from: GroupId; to: GroupId }, now: nu
   if (!b || !b.active) return fail('no-target', '상대 테이블이 지금 참여 중이 아니에요.')
   if (a.id === b.id) return fail('self', '우리 테이블에는 신청할 수 없어요.')
   if (a.storeId !== b.storeId) return fail('other-store', '같은 매장 안의 테이블에만 신청할 수 있어요.')
-  const k = pairKey(a.id, b.id)
-  const pending = Object.values(d.requests).find((r) => r.status === 'pending' && pairKey(r.from, r.to) === k)
-  if (pending)
-    return fail('pending', pending.from === a.id ? '이미 답을 기다리는 신청이 있어요.' : `${t(b.tableNo)}이 먼저 채팅을 신청했어요. 채팅 탭에서 수락해보세요.`)
-  if (openRoomBetween(d, a.id, b.id)) return fail('open', '이미 대화 중인 테이블이에요.')
+  const existing = openRoomBetween(d, a.id, b.id)
+  if (existing) return fail('open', '이미 대화 중인 테이블이에요. 채팅 목록에서 이어서 이야기해요.')
   const policy = d.stores[a.storeId].policy
   if (a.credits < policy.chatCost)
-    return fail('credits', `크레딧이 부족해요. 채팅 1회에 ${policy.chatCost}크레딧이 필요해요.`)
+    return fail('credits', `크레딧이 부족해요. 채팅 1회에 ${policy.chatCost}크레딧이 필요해요. 술이나 안주를 주문하면 직원이 크레딧을 넣어줘요.`)
   addTx(d, a.id, -policy.chatCost, 'chat', now, `${t(b.tableNo)}에 채팅 신청`)
-  const id = newId('req')
-  d.requests[id] = {
-    id,
-    storeId: a.storeId,
-    from: a.id,
-    to: b.id,
-    createdAt: now,
-    expiresAt: now + policy.requestTimeoutSec * 1000,
-    status: 'pending',
-    cost: policy.chatCost,
-    refunded: false,
-  }
-  notify(
-    d,
-    b.id,
-    'chat-request',
-    `${t(a.tableNo)}이 채팅을 신청했어요`,
-    `${policy.chatMinutes}분 동안 두 테이블만 보는 채팅이에요. ${policy.requestTimeoutSec}초 안에 수락하거나 거절해주세요.`,
-    now,
-    true,
-    { requestId: id },
-  )
-  pushEvent(d, a.storeId, 'chat', `${t(a.tableNo)}이 ${t(b.tableNo)}에 채팅을 신청했어요`, now)
-  return ok(id)
-}
-
-function refund(d: DB, requestId: string, now: number, note: string) {
-  const r = d.requests[requestId]
-  if (!r || r.refunded) return
-  addTx(d, r.from, r.cost, 'refund', now, note)
-  r.refunded = true
-}
-
-/** 신청자가 대기 중인 신청을 취소 (PoC 보완: 취소도 환불) */
-export function cancelRequest(d: DB, args: { requestId: string; by: GroupId }, now: number): Result {
-  const r = d.requests[args.requestId]
-  if (!r || r.status !== 'pending') return fail('not-pending', '이미 처리된 신청이에요.')
-  if (r.from !== args.by) return fail('forbidden', '신청한 테이블만 취소할 수 있어요.')
-  r.status = 'cancelled'
-  refund(d, r.id, now, '신청 취소 환불')
-  const from = d.groups[r.from]
-  notify(d, r.to, 'chat-cancelled', `${t(from.tableNo)}이 채팅 신청을 취소했어요`, '', now, false, { requestId: r.id })
-  return ok(undefined)
-}
-
-export function respondRequest(
-  d: DB,
-  args: { requestId: string; by: GroupId; accept: boolean },
-  now: number,
-): Result<string | undefined> {
-  const r = d.requests[args.requestId]
-  if (!r || r.status !== 'pending') return fail('not-pending', '이미 처리된 신청이에요.')
-  if (r.to !== args.by) return fail('forbidden', '신청받은 테이블만 답할 수 있어요.')
-  const from = d.groups[r.from]
-  const to = d.groups[r.to]
-  if (now >= r.expiresAt) {
-    expireRequest(d, r.id, now)
-    return fail('expired', '응답 시간이 지나서 신청이 만료됐어요.')
-  }
-  if (!from?.active) {
-    r.status = 'cancelled'
-    refund(d, r.id, now, '상대 테이블 퇴장으로 환불')
-    return fail('gone', '신청한 테이블이 퇴장했어요.')
-  }
-  if (!args.accept) {
-    r.status = 'declined'
-    refund(d, r.id, now, '거절되어 환불')
-    notify(
-      d,
-      r.from,
-      'chat-declined',
-      `${t(to.tableNo)}이 이번엔 거절했어요`,
-      `크레딧 ${r.cost}개를 돌려드렸어요.`,
-      now,
-      false,
-      { requestId: r.id },
-    )
-    return ok(undefined)
-  }
-  const minutes = d.stores[r.storeId].policy.chatMinutes
+  const reqId = newId('req')
   const roomId = newId('room')
+  const minutes = policy.chatMinutes
   const room: ChatRoom = {
     id: roomId,
-    storeId: r.storeId,
-    requestId: r.id,
-    a: r.from,
-    b: r.to,
+    storeId: a.storeId,
+    requestId: reqId,
+    a: a.id,
+    b: b.id,
     startedAt: now,
     endsAt: now + minutes * 60_000,
     status: 'open',
@@ -327,49 +249,64 @@ export function respondRequest(
   }
   systemMessage(
     room,
-    `${t(from.tableNo)}과 ${t(to.tableNo)}의 ${minutes}분 채팅이 시작됐어요. 서로 마음에 들면 둘 다 ‘합석하기’를 눌러주세요.`,
+    `${t(a.tableNo)}이 ${t(b.tableNo)}에 채팅을 걸었어요. ${minutes}분 동안 두 테이블만 볼 수 있어요. 서로 마음에 들면 둘 다 ‘합석하기’를 눌러주세요.`,
     now,
   )
   d.rooms[roomId] = room
-  r.status = 'accepted'
-  r.roomId = roomId
+  d.requests[reqId] = {
+    id: reqId,
+    storeId: a.storeId,
+    from: a.id,
+    to: b.id,
+    createdAt: now,
+    expiresAt: now,
+    status: 'accepted',
+    cost: policy.chatCost,
+    refunded: false,
+    roomId,
+  }
   notify(
     d,
-    r.from,
-    'chat-accepted',
-    `${t(to.tableNo)}이 채팅을 수락했어요`,
-    `지금부터 ${minutes}분 동안 대화할 수 있어요.`,
+    b.id,
+    'chat-request',
+    `${t(a.tableNo)}이 채팅을 걸었어요`,
+    `지금부터 ${minutes}분 동안 두 테이블만 보는 채팅이에요. 답장해 보세요.`,
     now,
     true,
-    { roomId, requestId: r.id },
+    { roomId, requestId: reqId },
   )
+  pushEvent(d, a.storeId, 'chat', `${t(a.tableNo)}이 ${t(b.tableNo)}에 채팅을 걸었어요`, now)
   return ok(roomId)
 }
 
-function expireRequest(d: DB, requestId: string, now: number) {
-  const r = d.requests[requestId]
-  if (!r || r.status !== 'pending') return
-  r.status = 'expired'
-  refund(d, r.id, now, '응답이 없어 환불')
-  const to = d.groups[r.to]
-  notify(
-    d,
-    r.from,
-    'chat-expired',
-    `${t(to?.tableNo ?? 0)}의 응답이 없었어요`,
-    `크레딧 ${r.cost}개를 돌려드렸어요.`,
-    now,
-    false,
-    { requestId: r.id },
-  )
+/** 예전 데이터 호환: 대기 중인 신청 취소 (환불 없음) */
+export function cancelRequest(d: DB, args: { requestId: string; by: GroupId }, _now: number): Result {
+  const r = d.requests[args.requestId]
+  if (!r || r.status !== 'pending') return fail('not-pending', '이미 처리된 신청이에요.')
+  if (r.from !== args.by) return fail('forbidden', '신청한 테이블만 취소할 수 있어요.')
+  r.status = 'cancelled'
+  return ok(undefined)
 }
 
-/** 만료된 신청(환불)과 시간이 다 된 채팅방을 정리한다. 바뀐 개수를 돌려준다. */
+/** 예전 데이터 호환: 대기 중인 신청에 답하기. 지금은 신청하면 바로 채팅방이 열려서 쓰이지 않는다. */
+export function respondRequest(
+  d: DB,
+  args: { requestId: string; by: GroupId; accept: boolean },
+  _now: number,
+): Result<string | undefined> {
+  const r = d.requests[args.requestId]
+  if (!r || r.status !== 'pending') return fail('not-pending', '이미 처리된 신청이에요.')
+  if (r.to !== args.by) return fail('forbidden', '신청받은 테이블만 답할 수 있어요.')
+  r.status = args.accept ? 'accepted' : 'declined'
+  return ok(r.roomId)
+}
+
+/** 시간이 다 된 채팅방을 닫는다 (예전 대기 신청은 환불 없이 만료). 바뀐 개수를 돌려준다. */
 export function expireDue(d: DB, now: number): number {
   let n = 0
   for (const r of Object.values(d.requests)) {
     if (r.status === 'pending' && now >= r.expiresAt) {
-      expireRequest(d, r.id, now)
+      r.status = 'expired'
       n++
     }
   }
@@ -638,6 +575,33 @@ export function updateEvent(d: DB, storeId: StoreId, patch: Partial<StoreEvent>,
   const wasActive = s.event.active
   Object.assign(s.event, patch)
   if (!wasActive && s.event.active) s.event.startedAt = now
+  return ok(undefined)
+}
+
+/** 매장 정보·위치 (라이브 얍식당의 주소·지도 좌표를 관리자에서 정한다) */
+export function updateStoreInfo(
+  d: DB,
+  storeId: StoreId,
+  patch: Partial<Pick<Store, 'name' | 'category' | 'area' | 'address' | 'hours' | 'signature' | 'geo'>>,
+): Result {
+  const s = d.stores[storeId]
+  if (!s) return fail('no-store', '없는 매장이에요.')
+  if (patch.name !== undefined && !patch.name.trim()) return fail('empty', '매장 이름을 입력해주세요.')
+  if (patch.geo && (!Number.isFinite(patch.geo.lat) || !Number.isFinite(patch.geo.lng)))
+    return fail('geo', '위도·경도를 숫자로 입력해주세요.')
+  Object.assign(s, patch)
+  return ok(undefined)
+}
+
+/** 테이블 수 바꾸기 (1~14). 참여 중인 테이블이 있는 번호는 줄일 수 없다. */
+export function setTableCount(d: DB, storeId: StoreId, count: number): Result {
+  const s = d.stores[storeId]
+  if (!s) return fail('no-store', '없는 매장이에요.')
+  const n = Math.round(count)
+  if (n < 1 || n > MAX_TABLES) return fail('range', `테이블은 1~${MAX_TABLES}개까지 둘 수 있어요.`)
+  const busy = Object.values(d.groups).filter((g) => g.active && g.storeId === storeId && g.tableNo > n)
+  if (busy.length) return fail('busy', `${busy.map((g) => g.tableNo).join(', ')}번 테이블이 참여 중이라 줄일 수 없어요.`)
+  s.tables = makeTables(n)
   return ok(undefined)
 }
 

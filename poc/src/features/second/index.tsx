@@ -1,7 +1,7 @@
 // 2차 가게 고르기 (초안 D6 2차 송객 + 시우 W8 2차 매장 연계·웰컴 쿠폰 + 시우 W11 AI 2차 추천 + 예원 Y4 함께 즐길 추억).
 // 매칭된 두 테이블 중 누구나 한 번 고를 수 있고, 고르면 두 테이블 모두 그 가게 웰컴 쿠폰을 받는다 (PoC 판단).
 
-import { Check, ChevronDown, ChevronLeft, Footprints, Gamepad2, Heart, Info, MapPin, Sparkles, Star, Store as StoreIcon, Ticket as TicketIcon, Users, Wallet, Wine } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, Footprints, Gamepad2, Heart, Info, MapPin, MessageCircle, Sparkles, Star, Store as StoreIcon, Ticket as TicketIcon, Users, Wallet, Wine } from 'lucide-react'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { secondStoreRecommend, type SecondPick } from '../../ai'
@@ -13,6 +13,7 @@ import type { DB, Group, Match, Store } from '../../domain/types'
 import { hm } from '../../lib/time'
 import { toast } from '../../lib/toast'
 import { actions, useDB, useMe } from '../../store/useDB'
+import { useHasSecondStore } from '../chat/parts'
 import p from '../chat/parts.module.css'
 import { shortBudget, withRo } from '../chat/text'
 import s from './second.module.css'
@@ -29,6 +30,7 @@ function Second({ me, storeId, matchId }: { me: Group; storeId: string; matchId:
   const match: Match | undefined = db.matches[matchId]
   const mine = !!match && (match.a === me.id || match.b === me.id)
   const base = `/s/${storeId}`
+  const canSecond = useHasSecondStore(storeId)
   const picks = useMemo(() => (match && mine && !match.second ? secondStoreRecommend(db, match.id) : []), [db, match, mine])
 
   if (!match || !mine) {
@@ -51,9 +53,47 @@ function Second({ me, storeId, matchId }: { me: Group; storeId: string; matchId:
   const other: Group | undefined = db.groups[otherSide(match, me.id)]
   const origin: Store | undefined = db.stores[match.storeId]
 
+  // 라이브는 얍식당 한 곳뿐이라 2차로 갈 다른 매장이 없다
+  if (!match.second && !canSecond) {
+    return (
+      <div className={p.page}>
+        <header className={p.head}>
+          <Link to={`${base}/chats`} className={p.back}>
+            <ChevronLeft aria-hidden />
+            채팅 목록
+          </Link>
+          <div className={p.titleRow}>
+            <h1 className={p.title}>2차 가게</h1>
+            <Mark items={['D6', 'W8']} />
+          </div>
+        </header>
+        <section className={cx('patch', s.solo)} aria-labelledby="second-solo">
+          <span className={s.soloIcon}>
+            <StoreIcon aria-hidden />
+          </span>
+          <h2 id="second-solo" className={s.soloTitle}>
+            지금은 {origin?.name ?? '이 매장'}만 함께하고 있어요
+          </h2>
+          <p className={s.soloText}>
+            다른 제휴 매장이 생기면 합석한 두 테이블이 함께 갈 2차 가게를 AI가 골라드리고, 두 테이블 모두 웰컴 쿠폰을 받아요. 오늘은{' '}
+            {origin?.name ?? '여기'}에서 즐거운 합석 되세요.
+          </p>
+          <div className={s.soloActions}>
+            <ButtonLink to={`${base}/chat/${match.roomId}`} variant="berry" icon={<MessageCircle />}>
+              대화로 돌아가기
+            </ButtonLink>
+            <ButtonLink to={`${base}/coupons`} icon={<TicketIcon />}>
+              쿠폰함 보기
+            </ButtonLink>
+          </div>
+        </section>
+      </div>
+    )
+  }
+
   return (
     <div className={p.page}>
-      <header className={s.top}>
+      <header className={p.head}>
         <Link to={`${base}/chats`} className={p.back}>
           <ChevronLeft aria-hidden />
           채팅 목록

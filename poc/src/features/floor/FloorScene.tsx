@@ -1,11 +1,12 @@
 // 3D 매장 장면 — 방, 트리, 테이블, 조이스틱으로 걷는 내 아바타, 카메라(OrbitControls)와 '말 걸기' 말풍선.
+// 수정사항(대현·성빈): 조이스틱으로 걷는 일행은 우리 테이블에 앉아 있지 않는다. 카메라는 화면 비율(세로 폰)에 맞춰 잡는다.
 
 import { Html, OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { MessageCircle } from 'lucide-react'
-import { useMemo, useRef, useState, type MutableRefObject } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import * as THREE from 'three'
-import type { Group, Outfit, Store } from '../../domain/types'
+import type { Group, Outfit, Store, TableSpot } from '../../domain/types'
 import { Avatar3D } from '../../three/Avatar3D'
 import { ChristmasTree } from '../../three/ChristmasTree'
 import { FloorRoom } from './FloorRoom'
@@ -14,9 +15,9 @@ import { calm, COLORS } from './kit'
 import {
   AV,
   CAM_AZ,
-  CAM_POLAR,
   collides,
   distTo,
+  frameCamera,
   roomFor,
   roomObstacles,
   spawnNear,
@@ -34,11 +35,17 @@ export interface WalkInput {
   y: number
 }
 
+/** 조이스틱으로 걷는 내 아바타. memberId 가 있으면 그 일행은 우리 테이블 자리에서 빠진다 */
+export interface WalkerLook {
+  memberId?: string
+  outfit: Outfit
+}
+
 interface SceneProps {
   store: Store
   groups: Group[]
   meId?: string
-  myOutfit?: Outfit
+  walker?: WalkerLook
   input: MutableRefObject<WalkInput>
   keys: MutableRefObject<Set<string>>
   onPick: (groupId: string) => void
@@ -53,42 +60,41 @@ const SPEED = 2.1
 
 type Controls = { target: THREE.Vector3; update: () => void }
 
-export function FloorScene({ store, groups, meId, myOutfit, input, keys, onPick }: SceneProps) {
+export function FloorScene({ store, groups, meId, walker, input, keys, onPick }: SceneProps) {
   const room = useMemo(() => roomFor(store), [store])
   const placed = useMemo<Placed[]>(() => {
     const byNo = new Map(groups.map((g) => [g.tableNo, g]))
     return store.tables.map((t) => {
       const g = byNo.get(t.no)
-      return { geo: tableGeo(t, g?.members.length ?? 0), group: g }
+      return { geo: tableGeo(t, g?.members?.length ?? 0), group: g }
     })
   }, [store.tables, groups])
   const obstacles = useMemo(() => [...roomObstacles(room), ...placed.map((p) => p.geo.block)], [room, placed])
   const bounds = useMemo(() => walkBounds(room), [room])
   const myGeo = placed.find((p) => p.group?.id === meId)?.geo
   const start = useMemo(() => spawnNear(myGeo, obstacles, bounds), [myGeo, obstacles, bounds])
-  const cx = (room.minX + room.maxX) / 2
-  const cz = (room.minZ + room.maxZ) / 2
-  const dist = 15.5
-  const camPos: [number, number, number] = [
-    cx + Math.sin(CAM_POLAR) * Math.sin(CAM_AZ) * dist,
-    Math.cos(CAM_POLAR) * dist,
-    cz + Math.sin(CAM_POLAR) * Math.cos(CAM_AZ) * dist,
-  ]
 
   return (
     <>
-      <CameraRig position={camPos} target={[cx, 0.4, cz]} />
+      <CameraRig tables={store.tables} focusX={myGeo?.x} focusZ={myGeo?.z} />
       <FloorRoom room={room} />
       <group position={[room.tree.x, 0, room.tree.z]}>
         <ChristmasTree height={TREE_H} />
       </group>
       {placed.map((p) => (
-        <FloorTable key={p.geo.no} geo={p.geo} group={p.group} mine={!!meId && p.group?.id === meId} onPick={onPick} />
+        <FloorTable
+          key={p.geo.no}
+          geo={p.geo}
+          group={p.group}
+          mine={!!meId && p.group?.id === meId}
+          awayId={!!meId && p.group?.id === meId ? walker?.memberId : undefined}
+          onPick={onPick}
+        />
       ))}
-      {meId && myOutfit && (
+      {meId && walker && (
         <Walker
           key={`${store.id}:${meId}`}
-          outfit={myOutfit}
+          outfit={walker.outfit}
           start={start}
           placed={placed}
           meId={meId}
@@ -103,23 +109,43 @@ export function FloorScene({ store, groups, meId, myOutfit, input, keys, onPick 
   )
 }
 
-function CameraRig({ position, target }: { position: [number, number, number]; target: [number, number, number] }) {
+/** 화면 비율에 맞춰 카메라를 한 번 잡는다. 폰을 돌려 가로·세로가 바뀔 때만 다시 잡는다
+ *  (주소창이 접히는 정도의 높이 변화나 서버 동기화로는 카메라가 튀지 않게). */
+function CameraRig({ tables, focusX, focusZ }: { tables: TableSpot[]; focusX?: number; focusZ?: number }) {
   const camera = useThree((st) => st.camera)
-  const placedOnce = useRef(false)
-  const [initialTarget] = useState(target)
-  if (!placedOnce.current) {
-    camera.position.set(...position)
-    placedOnce.current = true
-  }
+  const controls = useThree((st) => st.controls) as unknown as Controls | null
+  const width = useThree((st) => st.size.width)
+  const height = useThree((st) => st.size.height)
+  const [aspect, setAspect] = useState(0)
+  useLayoutEffect(() => {
+    if (!width || !height) return
+    const a = width / height
+    setAspect((prev) => (prev > 0 && (prev < 1) === (a < 1) ? prev : a))
+  }, [width, height])
+  const tablesRef = useRef(tables)
+  tablesRef.current = tables
+  const sig = tables.map((t) => `${t.no}:${t.x}:${t.z}`).join('|')
+  const frame = useMemo(
+    () => (aspect ? frameCamera(tablesRef.current, aspect, focusX === undefined || focusZ === undefined ? undefined : { x: focusX, z: focusZ }) : null),
+    [sig, aspect, focusX, focusZ],
+  )
+  useLayoutEffect(() => {
+    if (!frame) return
+    camera.position.set(...frame.position)
+    camera.lookAt(...frame.target)
+    if (controls) {
+      controls.target.set(...frame.target)
+      controls.update()
+    }
+  }, [frame, camera, controls])
   return (
     <OrbitControls
       makeDefault
-      target={initialTarget}
       enablePan={false}
       enableDamping
       dampingFactor={0.08}
-      minDistance={7}
-      maxDistance={19}
+      minDistance={6}
+      maxDistance={frame?.maxDist ?? 30}
       minPolarAngle={0.35}
       maxPolarAngle={1.12}
       rotateSpeed={0.6}
