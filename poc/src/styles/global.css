@@ -4,36 +4,49 @@
    시그니처: 산타 모자 털 장식(.fur)과 폼폼(.pom). 카드 대신 바느질선이 있는 펠트 패치(.patch).
    매장 TV 화면처럼 어두운 면이 필요하면 .night 안에서 따뜻한 코코아 밤으로 바뀐다. */
 
-:root {
-  --bg: #fff7f2; /* 마시멜로 플리스 — 페이지 바탕 */
-  --surface: #ffffff; /* 펠트 패치 */
-  --wool: #fce9e1; /* 로지 울 — 보조 면 */
-  --wool-2: #f6d9cc; /* 진한 울 — 눌림, 구분 */
-  --ink: #4a2b22; /* 핫코코아 — 본문 */
-  --ink-2: #7a5246;
-  --ink-3: #a5806f;
-  --line: rgba(74, 43, 34, 0.12);
-  --stitch: rgba(74, 43, 34, 0.24);
+/* 여기어때 잘난체 — 제목용 (무료·상업 사용 가능, 여기어때컴퍼니) */
+@font-face {
+  font-family: 'Jalnan';
+  src: url('./fonts/Jalnan.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
 
-  --berry: #d63447; /* 크랜베리 — 주요 행동, 매칭 */
-  --berry-600: #b02538;
-  --berry-100: #ffe0e3;
-  --pine: #2e7a57; /* 솔잎 */
-  --pine-600: #1f5c41;
-  --pine-100: #dcefe3;
-  --gold: #ffc447; /* 버터 골드 — 크레딧, 별 */
-  --gold-600: #e09e18;
-  --gold-100: #fff0c8;
+:root {
+  /* 흰 바탕 + 포인트만 와인·포레스트 그린 + 샴페인 골드.
+     (진한 레드 밤 팔레트, 그 전 마시멜로 팔레트는 git 기록에 있다) */
+  --bg: #ffffff; /* 페이지 바탕 */
+  --surface: #ffffff; /* 카드 */
+  --wool: #f5f2ee; /* 옅은 보조 면 */
+  --wool-2: #ebe6e0; /* 눌림, 구분 */
+  --ink: #241612; /* 본문 */
+  --ink-2: #5e4d45; /* 보조 글자 */
+  --ink-3: #94837a;
+  --line: rgba(36, 22, 18, 0.1);
+  --stitch: rgba(138, 26, 38, 0.3);
+
+  --wine: #d63a36; /* 포인트 레드 */
+  --forest: #17492b; /* 포인트 포레스트 그린 */
+
+  --berry: #d63a36; /* 와인 레드 — 주요 행동, 매칭 */
+  --berry-600: #b8292a; /* 흰 면 위 레드 글자 */
+  --berry-100: #fce8e6; /* 와인 틴트 면 */
+  --pine: #1f6a40; /* 솔잎 */
+  --pine-600: #17492b; /* 흰 면 위 그린 글자 */
+  --pine-100: #e4f0e8; /* 그린 틴트 면 */
+  --gold: #f6c95c; /* 샴페인 골드 — 크레딧, 별, 강조 */
+  --gold-600: #d9a43a;
+  --gold-100: #fdf1d4; /* 골드 틴트 면 */
   --sky: #86bfe8; /* 성비: 남 */
   --blush: #ff9fb6; /* 성비: 여, 볼터치 */
-  --cocoa: #3b2119; /* 어두운 면 (PoC 바, 매장 스크린) */
-  --cocoa-2: #5a3529;
-  --cocoa-ink: #4a2b22; /* 밝은 면 위 글자 (테마가 바뀌어도 고정) */
+  --cocoa: #2a0609; /* 가장 어두운 면 (PoC 바, 매장 스크린) */
+  --cocoa-2: #4a0d13;
+  --cocoa-ink: #3a1a0e; /* 밝은 면(골드·흰색) 위 글자 (테마가 바뀌어도 고정) */
   --fur: #ffffff;
   --kraft: #e2bf94;
 
-  --shadow-1: 0 1px 0 rgba(74, 43, 34, 0.05), 0 6px 14px -8px rgba(74, 43, 34, 0.32);
-  --shadow-2: 0 2px 0 rgba(74, 43, 34, 0.05), 0 18px 36px -18px rgba(74, 43, 34, 0.5);
+  --shadow-1: 0 1px 2px rgba(36, 22, 18, 0.05), 0 0 0 1px rgba(36, 22, 18, 0.07);
+  --shadow-2: 0 4px 12px -6px rgba(36, 22, 18, 0.16), 0 0 0 1px rgba(36, 22, 18, 0.06);
 
   --r-s: 12px;
   --r-m: 18px;
@@ -42,16 +55,16 @@
   /* 여백 규칙 — 모든 화면이 같은 값을 쓴다 (대현·성빈: 영역마다 패딩이 제각각) */
   --page-x: 20px; /* 화면 좌우 여백 */
   --page-y: 20px; /* 화면 위아래 여백 */
-  --section-gap: 28px; /* 섹션 사이 */
+  --section-gap: 32px; /* 섹션 사이 */
   --card-pad: 16px; /* 카드 안쪽 */
   --stack-gap: 12px; /* 카드·줄 사이 */
 
-  --font-display: 'Bagel Fat One', 'Pretendard Variable', system-ui, sans-serif;
+  --font-display: 'Jalnan', 'Pretendard Variable', system-ui, sans-serif;
   --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
   --font-hand: 'Gaegu', 'Pretendard Variable', cursive;
 
   --bar-h: 52px;
-  --tab-h: 66px;
+  --tab-h: 80px; /* 떠 있는 글래스 탭(62px) + 아래 여백 */
   --app-w: 440px;
 
   color-scheme: light;
@@ -70,7 +83,7 @@ body,
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--ink);
   font: 16px/1.55 var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -179,7 +192,7 @@ textarea {
   background:
     radial-gradient(circle at 9px 0, var(--fur) 8.5px, transparent 9px) 0 calc(var(--fur-h) - 13px) / 18px 13px repeat-x,
     linear-gradient(var(--fur), var(--fur)) 0 0 / 100% calc(var(--fur-h) - 12px) no-repeat;
-  filter: url(#fuzz) drop-shadow(0 2px 2px rgba(74, 43, 34, 0.2));
+  filter: url(#fuzz) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.1));
   pointer-events: none;
 }
 .fur-up {
@@ -237,10 +250,11 @@ textarea {
 
 /* 눈송이 물방울 무늬 바탕 */
 .snowdots {
-  background-color: var(--wool);
+  background-color: var(--forest);
+  color: #fff3da;
   background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.95) 2.2px, transparent 2.8px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.6) 1.4px, transparent 2px);
+    radial-gradient(circle, rgba(255, 243, 218, 0.4) 2.2px, transparent 2.8px),
+    radial-gradient(circle, rgba(255, 243, 218, 0.22) 1.4px, transparent 2px);
   background-size: 38px 38px, 26px 26px;
   background-position: 0 0, 13px 19px;
 }

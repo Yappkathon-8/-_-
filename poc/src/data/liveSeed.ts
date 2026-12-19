@@ -10,7 +10,7 @@ import { menu } from './seed'
 export function createLiveStore(now: number, keep?: Partial<Pick<Store, 'name' | 'address' | 'area' | 'category' | 'hours' | 'geo' | 'tables'>>): Store {
   return {
     id: LIVE_STORE_ID,
-    name: '얍식당',
+    name: '술로지옥',
     category: '해커톤 식당',
     area: '행사장',
     address: '얍 해커톤 행사장',
@@ -20,8 +20,8 @@ export function createLiveStore(now: number, keep?: Partial<Pick<Store, 'name' |
     mood: ['왁자지껄', '게임하며'],
     priceLevel: 2,
     signature: '얍 하이볼',
-    promo: '오늘 밤 얍식당 트리에 쪽지를 걸어보세요. 합석하면 두 테이블 모두 안주 쿠폰!',
-    event: { name: '얍식당 크리스마스 트리', active: true, startedAt: now, theme: 'classic' },
+    promo: '오늘 밤 술로지옥 트리에 쪽지를 걸어보세요. 합석하면 두 테이블 모두 안주 쿠폰!',
+    event: { name: '술로지옥 크리스마스 트리', active: true, startedAt: now, theme: 'classic' },
     policy: { ...DEFAULT_POLICY },
     menu: menu([
       ['생맥주', '술', 5000],

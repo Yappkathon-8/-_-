@@ -65,10 +65,11 @@ function StoreHeader({ storeId }: { storeId: string }) {
   const [open, setOpen] = useState(false)
   return (
     <div className={s.storeHead}>
-      <span className={s.storeName}>{store.name}</span>
-      <TableTag no={me.tableNo} />
+      <span className={s.headLead} aria-label={`${store.name} ${me.tableNo}번 테이블`}>
+        <TableTag no={me.tableNo} />
+      </span>
       <Link to={`/s/${storeId}/me`} aria-label={`크레딧 ${me.credits}개, 내역 보기`} style={{ textDecoration: 'none' }}>
-        <CreditPill credits={me.credits} />
+        <CreditPill credits={me.credits} glass />
       </Link>
       <Link to={`/s/${storeId}/chats`} className={s.bell} aria-label={chats ? `채팅, 새 소식 ${chats}개` : '채팅'}>
         <MessageCircle size={22} />

@@ -17,14 +17,14 @@ export function LiveStatus() {
         zIndex: 120,
         padding: '8px 14px',
         borderRadius: 999,
-        background: 'var(--cocoa)',
+        background: '#222222',
         color: '#fff7f2',
         fontSize: 13,
         fontWeight: 700,
         boxShadow: 'var(--shadow-2)',
       }}
     >
-      {status === 'connecting' ? '얍식당 서버에 연결하는 중이에요' : '연결이 끊겼어요. 다시 연결하는 중이에요'}
+      {status === 'connecting' ? '술로지옥 서버에 연결하는 중이에요' : '연결이 끊겼어요. 다시 연결하는 중이에요'}
     </div>
   )
 }

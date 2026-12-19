@@ -2,11 +2,14 @@
 // 시연 가이드·기획 반영표·매장 스크린 링크는 넣지 않는다 (팀 수정사항).
 
 import { ChartColumn, Map as MapIcon, MapPin, MessageCircle, QrCode, Star, Store as StoreIcon, Ticket, TreePine, Users } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { HOME_STORE_ID, IS_LIVE, modeUrl } from '../../app/mode'
 import { Mark } from '../../components/mark/Mark'
 import { ButtonLink, cx } from '../../components/ui'
+import { activeGroups, notesOf } from '../../domain/selectors'
+import { useDB } from '../../store/useDB'
+import { NOTE_SLOTS, TreeStage, type StageNote, type StageOrnament } from '../../three/TreeStage'
 import s from './home.module.css'
 
 interface Feature {
@@ -91,15 +94,48 @@ function FeatureList({ items, tone }: { items: Feature[]; tone: 'berry' | 'pine'
   )
 }
 
+/** 히어로 카드 안 트리 미리보기 — 기본 매장의 지금 트리 (번호표 없이 천천히 돈다) */
+function HeroTree() {
+  const db = useDB((st) => st.db)
+  const store = db.stores[HOME_STORE_ID]
+  const groups = useMemo(() => activeGroups(db, HOME_STORE_ID), [db])
+  const notes = useMemo(() => notesOf(db, HOME_STORE_ID), [db])
+  const ornaments = useMemo<StageOrnament[]>(
+    () => groups.map((g) => ({ id: g.id, tableNo: g.tableNo, shape: g.ornament.shape, color: g.ornament.color, at: g.createdAt })),
+    [groups],
+  )
+  const stageNotes = useMemo<StageNote[]>(
+    () => notes.slice(-NOTE_SLOTS).map((n, i) => ({ id: n.id, paper: n.paper, slot: i % NOTE_SLOTS, at: n.createdAt })),
+    [notes],
+  )
+  return (
+    <div className={s.heroTree} aria-hidden>
+      <TreeStage
+        ornaments={ornaments}
+        notes={stageNotes}
+        slots={store?.tables.length ?? 12}
+        mood="night"
+        interactive={false}
+        labels={false}
+        distance={8.2}
+        lift={0.25}
+        snow={140}
+        spin={0.18}
+      />
+    </div>
+  )
+}
+
 export function HomePage() {
   return (
     <div className="page">
-      <header className={s.hero}>
+      <header className={cx(s.hero, 'snowdots')}>
         <span className={s.logo} aria-hidden>
           <TreePine />
         </span>
-        <h1 className={s.brand}>테이블 트리</h1>
+        <h1 className={cx(s.brand, 'display')}>테이블 트리</h1>
         <p className={s.pitch}>술집 테이블 QR로 들어와 크리스마스 트리에 쪽지를 걸고, 마음에 드는 테이블과 채팅하고 합석하는 서비스</p>
+        <HeroTree />
       </header>
 
       <section className="section" aria-label="들어가기">
@@ -109,11 +145,11 @@ export function HomePage() {
               <Users />
             </span>
             <div>
-              <h2 className={s.entryTitle}>손님용</h2>
+              <h2 className={cx(s.entryTitle, 'display')}>손님용</h2>
               <p className={s.entryText}>근처 매장 분위기를 보고, 테이블 QR로 트리에 들어가요.</p>
             </div>
           </div>
-          <ButtonLink to="/map" variant="berry" size="l" block icon={<MapIcon aria-hidden />}>
+          <ButtonLink to="/map" variant="berry" size="l" block className={s.ctaYellow} icon={<MapIcon aria-hidden />}>
             주변 매장 보기
           </ButtonLink>
           <ButtonLink to={`/tables/${HOME_STORE_ID}`} variant="snow" block icon={<QrCode aria-hidden />}>
@@ -127,7 +163,7 @@ export function HomePage() {
               <StoreIcon />
             </span>
             <div>
-              <h2 className={s.entryTitle}>매장용</h2>
+              <h2 className={cx(s.entryTitle, 'display')}>매장용</h2>
               <p className={s.entryText}>트리 이벤트를 열고 참여, 쿠폰, 성과를 관리해요.</p>
             </div>
           </div>
@@ -138,7 +174,7 @@ export function HomePage() {
       </section>
 
       <section className="section" aria-labelledby="home-b2c">
-        <h2 id="home-b2c" className={s.h2}>
+        <h2 id="home-b2c" className={cx(s.h2, 'display')}>
           B2C 핵심 기능
         </h2>
         <div className={cx('patch', s.features)}>
@@ -150,7 +186,7 @@ export function HomePage() {
       </section>
 
       <section className="section" aria-labelledby="home-b2b">
-        <h2 id="home-b2b" className={s.h2}>
+        <h2 id="home-b2b" className={cx(s.h2, 'display')}>
           B2B 핵심 기능
         </h2>
         <div className={cx('patch', s.features)}>

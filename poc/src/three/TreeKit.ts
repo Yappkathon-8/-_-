@@ -197,7 +197,7 @@ export function woodTexture(night: boolean): THREE.Texture {
   const hit = woodCache.get(night)
   if (hit) return hit
   const { c, ctx } = canvas(256, 256)
-  const tones = night ? ['#6a3f2e', '#5f3828', '#714532', '#653b2b'] : ['#ecc8a4', '#e6bf98', '#f0cfad', '#e9c39e']
+  const tones = night ? ['#4a2a18', '#432514', '#52301b', '#3e2214'] : ['#ecc8a4', '#e6bf98', '#f0cfad', '#e9c39e']
   const plankH = 32
   const plankW = 128 // 256 을 나누어 떨어지게 해서 반복해도 이음매가 맞는다
   const wave = (Math.PI * 2 * 2) / 256
@@ -209,11 +209,11 @@ export function woodTexture(night: boolean): THREE.Texture {
       const parity = ((seg % 2) + 2) % 2
       ctx.fillStyle = tones[(row + parity * 2) % tones.length]
       ctx.fillRect(x, y, plankW, plankH)
-      ctx.fillStyle = night ? 'rgba(20,8,4,0.35)' : 'rgba(150,90,55,0.22)'
+      ctx.fillStyle = night ? 'rgba(0,0,0,0.3)' : 'rgba(150,90,55,0.22)'
       ctx.fillRect(x, y, 2, plankH)
     }
     // 나뭇결
-    ctx.strokeStyle = night ? 'rgba(255,200,160,0.06)' : 'rgba(160,100,60,0.12)'
+    ctx.strokeStyle = night ? 'rgba(255,200,140,0.07)' : 'rgba(160,100,60,0.12)'
     ctx.lineWidth = 1
     for (let k = 0; k < 3; k++) {
       ctx.beginPath()
@@ -221,7 +221,7 @@ export function woodTexture(night: boolean): THREE.Texture {
       for (let x = 0; x <= 256; x += 8) ctx.lineTo(x, gy + Math.sin(x * wave + row * 1.3 + k) * 1.6)
       ctx.stroke()
     }
-    ctx.fillStyle = night ? 'rgba(10,4,2,0.45)' : 'rgba(140,85,50,0.28)'
+    ctx.fillStyle = night ? 'rgba(0,0,0,0.35)' : 'rgba(140,85,50,0.28)'
     ctx.fillRect(0, y + plankH - 2, 256, 2)
   }
   const t = finish(c, [7, 7])
@@ -234,13 +234,18 @@ const wallCache = new Map<boolean, THREE.Texture>()
 export function wallpaperTexture(night: boolean): THREE.Texture {
   const hit = wallCache.get(night)
   if (hit) return hit
+  if (night) {
+    const t = pubBrickTexture()
+    wallCache.set(night, t)
+    return t
+  }
   const { c, ctx } = canvas(128, 128)
-  const [a, b] = night ? ['#52301f', '#4a2b1d'] : ['#fbe2d7', '#f7d6c9']
+  const [a, b] = night ? ['#1a4233', '#183e30'] : ['#fbe2d7', '#f7d6c9']
   ctx.fillStyle = a
   ctx.fillRect(0, 0, 128, 128)
   ctx.fillStyle = b
   ctx.fillRect(64, 0, 64, 128)
-  ctx.fillStyle = night ? 'rgba(255,214,170,0.16)' : 'rgba(255,255,255,0.75)'
+  ctx.fillStyle = night ? 'rgba(210,255,230,0.06)' : 'rgba(255,255,255,0.75)'
   for (const [x, y, r] of [
     [32, 24, 3.2],
     [32, 88, 3.2],
@@ -252,7 +257,7 @@ export function wallpaperTexture(night: boolean): THREE.Texture {
     ctx.fill()
   }
   // 작은 하트
-  ctx.fillStyle = night ? 'rgba(255,150,130,0.2)' : 'rgba(214,52,71,0.2)'
+  ctx.fillStyle = night ? 'rgba(210,255,230,0.0)' : 'rgba(214,52,71,0.2)'
   const heart = (x: number, y: number, s: number) => {
     ctx.beginPath()
     ctx.moveTo(x, y + s * 0.35)
@@ -322,4 +327,48 @@ export function candyTexture(color: string): THREE.Texture {
   const t = finish(c, [5, 1])
   candyCache.set(color, t)
   return t
+}
+
+/** 따뜻한 술집 벽 — 그을린 붉은 벽돌 + 줄전구 불빛 번짐 */
+function pubBrickTexture(): THREE.Texture {
+  const W = 256
+  const H = 256
+  const { c, ctx } = canvas(W, H)
+  ctx.fillStyle = '#2a140c' // 줄눈
+  ctx.fillRect(0, 0, W, H)
+  const bricks = ['#6b2f1c', '#74361f', '#5f2918', '#7a3b22', '#663019']
+  const bh = 21
+  const bw = 64
+  let i = 0
+  for (let row = 0; row * bh < H; row++) {
+    const off = row % 2 ? bw / 2 : 0
+    for (let x = -bw; x < W + bw; x += bw) {
+      ctx.fillStyle = bricks[(row * 3 + i++) % bricks.length]
+      ctx.fillRect(x + off + 1.5, row * bh + 1.5, bw - 3, bh - 3)
+    }
+  }
+  // 위로 갈수록 어둡게 (천장 쪽 그늘)
+  const g = ctx.createLinearGradient(0, 0, 0, H)
+  g.addColorStop(0, 'rgba(20,8,4,0.55)')
+  g.addColorStop(0.6, 'rgba(20,8,4,0.15)')
+  g.addColorStop(1, 'rgba(20,8,4,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, W, H)
+  // 줄전구 — 살짝 처진 줄을 따라 호박색 불빛
+  for (const [y0, sag] of [
+    [46, 10],
+    [96, 8],
+  ] as const) {
+    for (let k = 0; k < 4; k++) {
+      const x = 32 + k * 64
+      const y = y0 + Math.sin(((k + 0.5) / 4) * Math.PI) * sag
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, 14)
+      glow.addColorStop(0, 'rgba(255,214,140,0.95)')
+      glow.addColorStop(0.25, 'rgba(255,170,80,0.55)')
+      glow.addColorStop(1, 'rgba(255,140,50,0)')
+      ctx.fillStyle = glow
+      ctx.fillRect(x - 14, y - 14, 28, 28)
+    }
+  }
+  return finish(c, [10, 3])
 }

@@ -156,6 +156,8 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  /* 글래스 탭바 밑으로 본문 끝이 가려지지 않게 */
+  padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom));
 }
 
 /* 매장 안 헤더 — 산타 모자: 크랜베리 벨벳 + 아래 털 장식 */
@@ -167,21 +169,29 @@
   align-items: center;
   gap: 10px;
   padding: 11px 14px 9px;
-  background: radial-gradient(130% 160% at 20% 0%, #e5505f 0%, var(--berry) 55%, #bd2a3d 100%);
+  background: linear-gradient(180deg, #ef3d3d 0%, var(--berry) 55%, #c41f25 100%);
   color: #fff;
 }
+/* 아래 털(레이스) 장식 — 헤더 바로 밑에 딱 붙여 본문 위로 살짝 겹친다 */
 .storeHead::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -13px;
+  top: 100%;
+  margin-top: -1px;
   height: 22px;
   background:
     radial-gradient(circle at 9px 0, var(--fur) 8.5px, transparent 9px) 0 9px / 18px 13px repeat-x,
     linear-gradient(var(--fur), var(--fur)) 0 0 / 100% 10px no-repeat;
   filter: url(#fuzz) drop-shadow(0 2px 2px rgba(74, 43, 34, 0.22));
   pointer-events: none;
+}
+.headLead {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
 }
 .storeName {
   font-family: var(--font-display);
@@ -214,9 +224,9 @@
   top: 4px;
   right: 3px;
 }
-/* 헤더 털 장식만큼 본문 위를 띄운다 */
+/* 털 장식은 본문 위에 겹치므로 따로 띄우지 않는다 */
 .headSpacer {
-  height: 12px;
+  height: 0;
   flex: none;
 }
 
@@ -228,9 +238,29 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   height: calc(var(--tab-h) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--surface);
-  border-top: 1px solid var(--line);
+  /* 애플식 떠 있는 글래스 캡슐 — 바깥 상자는 투명, 캡슐은 ::before 로 그린다 */
+  padding: 6px 21px calc(12px + env(safe-area-inset-bottom));
+  margin-top: calc(-1 * (var(--tab-h) + env(safe-area-inset-bottom)));
+  pointer-events: none;
+}
+.tabs::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 6px 16px calc(12px + env(safe-area-inset-bottom));
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.42));
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 8px 28px rgba(36, 22, 18, 0.16),
+    0 1px 3px rgba(36, 22, 18, 0.08);
+}
+.tabs > * {
+  pointer-events: auto;
 }
 .tab {
   position: relative;
@@ -239,25 +269,48 @@
   align-content: center;
   gap: 2px;
   text-decoration: none;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(36, 22, 18, 0.42);
+  margin: 5px 0;
+  border-radius: 999px;
+  transition: background 0.2s ease, transform 0.15s ease;
   -webkit-tap-highlight-color: transparent;
+}
+.tab:active {
+  transform: scale(0.94);
 }
 .tab svg {
   width: 22px;
   height: 22px;
-  box-sizing: content-box;
-  padding: 4px 14px;
-  border-radius: 999px;
-  transition: background 0.15s ease;
+  stroke-width: 1.75;
 }
 .tab[aria-current='page'] {
   color: var(--ink);
+  font-weight: 700;
+  background: rgba(36, 22, 18, 0.07);
 }
 .tab[aria-current='page'] svg {
-  color: var(--berry);
-  background: var(--berry-100);
+  color: var(--ink);
+}
+/* 어두운 화면(트리) 위에서는 어두운 글래스로 — 배경에 녹아들게 */
+:global(body:has([data-dark-tabs])) .tabs::before {
+  background: linear-gradient(180deg, rgba(70, 60, 56, 0.55), rgba(30, 24, 22, 0.5));
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 30px rgba(0, 0, 0, 0.45);
+}
+:global(body:has([data-dark-tabs])) .tab {
+  color: rgba(255, 255, 255, 0.45);
+}
+:global(body:has([data-dark-tabs])) .tab[aria-current='page'] {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+:global(body:has([data-dark-tabs])) .tab[aria-current='page'] svg {
+  color: #fff;
 }
 .tabDot {
   position: absolute;

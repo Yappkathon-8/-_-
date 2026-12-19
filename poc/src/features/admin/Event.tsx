@@ -302,7 +302,7 @@ function StoreInfoPanel({ store, busy }: { store: Store; busy: Set<number> }) {
     <Panel title="매장 정보" sub="손님 지도와 매장 소개, 매장 스크린에 보이는 정보예요. 고친 뒤 저장하기를 눌러주세요.">
       <form className={es.infoForm} onSubmit={save} noValidate>
         <div className={es.infoGrid}>
-          {text('name', '매장 이름', '예: 얍식당', 20)}
+          {text('name', '매장 이름', '예: 술로지옥', 20)}
           {text('category', '분류', '예: 이자카야', 20)}
           {text('area', '동네', '예: 연남동', 20)}
           {text('hours', '영업시간', '예: 18:00 – 24:00', 30)}

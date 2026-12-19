@@ -9,7 +9,7 @@
   height: calc(100dvh - var(--bar-h) - 76px - var(--tab-h) - env(safe-area-inset-bottom));
   min-height: 340px;
   overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 30%, #fff, var(--bg) 60%, var(--wool));
+  background: radial-gradient(120% 90% at 50% 30%, #f3e8d8, #e6d6c0 70%);
 }
 
 .stage {
@@ -530,4 +530,16 @@
   .badge {
     transition: none;
   }
+}
+
+/* 하단 글래스 탭 아래까지 장면을 깔아 탭 뒤로 비치게 + 칩은 레이스 아래로 */
+.page {
+  height: calc(100dvh - var(--bar-h) - 76px);
+  margin-bottom: calc(-1 * (var(--tab-h) + env(safe-area-inset-bottom)));
+}
+.hud {
+  top: 30px;
+}
+.controls {
+  bottom: calc(var(--stack-gap) + var(--tab-h) + env(safe-area-inset-bottom));
 }

@@ -326,7 +326,7 @@ export function ChristmasTree({ height = 4, lights = true, onStarClick, onTreeCl
 
   // 크랜베리 리본 — 층을 감싸며 올라가고 위층 치맛단 아래로 숨어든다
   const ribbonGeo = useMemo(() => {
-    const tube = 0.011
+    const tube = 0.007
     const y0 = TIERS[0].y0 + TIERS[0].h * 0.14
     const y1 = TIERS[3].y0 + TIERS[3].h * 0.6
     const turns = 3.6

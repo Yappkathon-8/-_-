@@ -118,9 +118,9 @@ export function TableTag({ no }: { no: number }) {
   )
 }
 
-export function CreditPill({ credits }: { credits: number }) {
+export function CreditPill({ credits, glass = false }: { credits: number; glass?: boolean }) {
   return (
-    <span className={s.credit} aria-label={`크레딧 ${credits}개`}>
+    <span className={glass ? `${s.credit} ${s.creditGlass}` : s.credit} aria-label={`크레딧 ${credits}개`}>
       <span className={s.coin} aria-hidden />
       {credits}
     </span>

@@ -2,10 +2,32 @@
 
 /* ── 서비스 소개 ── */
 .hero {
+  position: relative;
   display: grid;
-  justify-items: start;
+  justify-items: center;
+  text-align: center;
   gap: 10px;
-  padding-top: 8px;
+  padding: 28px 20px 0;
+  border-radius: 28px;
+  overflow: hidden;
+}
+.hero .brand { color: #fff3da; }
+.hero .pitch { color: rgba(255, 243, 218, 0.78); }
+.hero .logo { background: var(--wine); }
+/* 트리 미리보기 — 카드 아래쪽을 꽉 채우고 가장자리는 초록으로 스며들게 */
+.heroTree {
+  position: relative;
+  width: calc(100% + 40px);
+  height: 400px;
+  margin: 0 -20px;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 14%, #000 88%, transparent),
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 14%, #000 88%, transparent),
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
 }
 .logo {
   display: grid;
@@ -23,6 +45,7 @@
 }
 .brand {
   font-size: 34px;
+  font-weight: 400;
   color: var(--ink);
 }
 .pitch {
@@ -169,3 +192,19 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* 손님용 카드 — 빨간 패치, 매장용 — 초록 패치 */
+.entry:first-child {
+  background: radial-gradient(120% 140% at 20% 0%, #ea5a52 0%, var(--wine) 60%, #a82322 100%);
+  box-shadow: none;
+  color: #fff;
+}
+.entry:first-child .entryText { color: rgba(255, 255, 255, 0.85); }
+.entry:first-child .entryTitle { color: #fff; }
+.entry:first-child .guestIcon { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.ctaYellow.ctaYellow {
+  --bg: #ffdd95;
+  --fg: var(--cocoa-ink);
+  --edge: #e8c06a;
+}
+.entryTitle, .h2 { font-weight: 400; }

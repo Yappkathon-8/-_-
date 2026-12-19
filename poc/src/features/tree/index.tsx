@@ -3,7 +3,7 @@
 // 쪽지 = 공개 쪽지 (초안 D2, 성빈 S6), 별 = AI 산타 (시우 W9).
 // '?compose=1' 로 들어오면 (QR 등록 직후) 쪽지 쓰기 시트가 바로 열린다 (예원).
 
-import { Heart, PenLine, Sparkles, StickyNote, Users } from 'lucide-react'
+import { PencilLine, StickyNote } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { Mark } from '../../components/mark/Mark'
@@ -38,11 +38,6 @@ export function TreePage() {
 }
 
 const seenKey = (id: string) => `tt-santa-seen:${id}`
-
-/** 어필 모달을 한 번이라도 채웠는지 (사진, 인원, 소개 중 하나라도) */
-function hasAppeal(g: Group) {
-  return !!g.photo || g.members.length > 0 || !!(g.intro ?? '').trim()
-}
 
 function Tree({ storeId, me }: { storeId: string; me: Group }) {
   const db = useDB((st) => st.db)
@@ -136,17 +131,19 @@ function Tree({ storeId, me }: { storeId: string; me: Group }) {
     )
   }
 
-  const others = groups.length - 1
-  const appealed = hasAppeal(me)
 
   return (
-    <div className={s.page}>
+    <div className={s.page} data-dark-tabs>
       <div className={s.stage}>
+        <div className={s.canvasArea}>
         <TreeStage
           ornaments={ornaments}
           notes={stageNotes}
           slots={slots}
-          mood="day"
+          mood="night"
+          bloom
+          distance={9.4}
+          lift={0.05}
           starHint={!santaSeen}
           hintStar={santaSeen ? undefined : 'AI 산타 추천'}
           paused={sel !== null || appealOpen}
@@ -155,44 +152,39 @@ function Tree({ storeId, me }: { storeId: string; me: Group }) {
           onTree={onTree}
           onStar={openSanta}
         />
+        </div>
 
-        {/* 위: 한 줄 숫자 + 쪽지 모아보기 */}
+        {/* 위: 왼쪽에 실시간 숫자 두 줄, 오른쪽에 쪽지 모아보기 */}
         <div className={s.hudTop}>
-          <div className={s.topRow}>
-            <div className={s.stats}>
-              <span className={s.stat}>
-                <Users size={16} aria-hidden />
-                솔로 <b className="num">{live.soloGroups}</b>팀<span className="sr-only"> 참여 중</span>
+          <div className={s.topBar}>
+          <div className={s.stats}>
+            <div className={s.stat}>
+              <span className={s.statLabel}>지금 참여 중인 솔로</span>
+              <span className={s.statValue}>
+                <b className="num">{live.soloGroups}</b>팀
               </span>
-              <span className={s.statLine} aria-hidden />
-              <span className={s.stat}>
-                <Heart size={16} aria-hidden />
-                오늘 <b className="num">{live.matchesToday}</b>쌍<span className="sr-only"> 매칭</span>
-              </span>
-              <Mark items={['W4', 'D1', 'S5', 'H9', 'Y1', 'Y3']} />
             </div>
-            <button className={s.notesBtn} onClick={() => setSel({ kind: 'notes' })} aria-label={`쪽지 모아보기, ${notes.length}장`}>
-              <StickyNote size={18} aria-hidden />
-              쪽지 <b className="num">{notes.length}</b>
-            </button>
+            <div className={s.stat}>
+              <span className={s.statLabel}>오늘 이어진 인연</span>
+              <span className={s.statValue}>
+                <b className="num">{live.matchesToday}</b>쌍
+              </span>
+            </div>
+            <Mark items={['W4', 'D1', 'S5', 'H9', 'Y1', 'Y3']} />
           </div>
-          {!appealed && (
-            <button className={s.appealChip} onClick={openAppeal}>
-              <Sparkles size={16} aria-hidden />
-              우리 테이블 어필하기
-            </button>
-          )}
+          <button type="button" className={s.notesPill} onClick={() => setSel({ kind: 'notes' })} aria-label={`쪽지 모아보기, ${notes.length}장`}>
+            <StickyNote size={18} aria-hidden />
+            쪽지 <b className="num">{notes.length}</b>
+          </button>
+          </div>
         </div>
 
         <Mark items={['H3', 'H4', 'W5']} float style={{ top: 120, right: 12 }} />
 
-        {/* 아래: 힌트 한 줄 + 쪽지 쓰기 */}
+        {/* 아래: 쪽지 쓰기 */}
         <div className={s.hudBottom}>
-          <p className={s.hint}>
-            {others > 0 ? '오너먼트를 누르면 그 테이블 소개가 보여요' : '다른 테이블이 들어오면 오너먼트가 걸려요'}
-          </p>
-          <div className={s.fabRow}>
-            <Button variant="berry" size="l" className={s.fab} icon={<PenLine size={20} />} onClick={() => openCompose()}>
+          <div className={s.panel}>
+            <Button variant="gold" size="l" block icon={<PencilLine size={20} aria-hidden />} onClick={() => openCompose()}>
               쪽지 쓰기
             </Button>
             <Mark items={['S6', 'D2']} />

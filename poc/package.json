@@ -13,7 +13,6 @@
     "server": "vite build --ssr server/index.ts --outDir dist-server && node dist-server/index.js"
   },
   "dependencies": {
-    "@fontsource/bagel-fat-one": "^5.3.1",
     "@fontsource/gaegu": "^5.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",

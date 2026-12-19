@@ -4,6 +4,8 @@
 // 통계는 화면 위에 작은 칩으로 띄운다.
 
 import { Canvas } from '@react-three/fiber'
+import { Bloom, EffectComposer, HueSaturation, ToneMapping, Vignette } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
 import { Heart, Sparkles, Users } from 'lucide-react'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
@@ -82,11 +84,18 @@ export function FloorPage() {
     <div className={s.page}>
       <div className={s.stage}>
         <Canvas dpr={[1, 2]} shadows camera={{ fov: FOV, near: 0.1, far: 160, position: [14, 12, 8] }} gl={{ antialias: true }}>
-          <color attach="background" args={['#fff7f2']} />
-          <fog attach="fog" args={['#fff7f2', 36, 90]} />
+          <color attach="background" args={['#e6d6c0']} />
+          <fog attach="fog" args={['#e6d6c0', 36, 90]} />
           <Suspense fallback={null}>
             <FloorScene store={store} groups={groups} meId={me?.id} walker={walker} input={input} keys={keys} onPick={onPick} />
           </Suspense>
+          {/* 트리처럼 은은한 필터 — 전구 빛번짐 + 살짝 따뜻하게 + 가장자리 어둡게 */}
+          <EffectComposer multisampling={4}>
+            <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.82} luminanceSmoothing={0.3} radius={0.7} />
+            <HueSaturation saturation={0.08} />
+            <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+            <Vignette offset={0.3} darkness={0.45} />
+          </EffectComposer>
         </Canvas>
       </div>
 
